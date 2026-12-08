@@ -78,6 +78,8 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 .charSelectPanel{max-width:760px;margin:auto}.charSectionTitle{font-weight:950;color:#71431f;margin:14px 0 6px}
 .charSelectActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 .roomPanel{max-width:620px;margin:auto}.roomField{margin:12px 0}.roomField label{display:block;font-weight:900;margin-bottom:5px;color:#70411e}.roomField input[type=checkbox]{width:auto;margin-right:7px}.roomField input:not([type=checkbox]),.roomField select{width:100%;padding:11px;border:2px solid #e2b65f;border-radius:10px;font-size:16px;background:#fffdf4;color:#49321a}.roomRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.roomList{display:grid;gap:8px;margin-top:12px}.roomItem{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff8df;border:2px solid #edc36d;border-radius:10px;padding:10px;color:#624522}.roomItem small{display:block;color:#815b36}.roomStatus{padding:9px;border-radius:9px;background:#fff3cc;color:#65451f;font-size:12px;line-height:1.6}.charTag{display:inline-block;background:#fff;border-radius:99px;padding:3px 8px;font-size:10px;font-weight:900;color:#70431e;margin-top:5px}
+.onlineRoomPanel{max-width:620px;margin:auto}.roomCodeDisplay{font-size:clamp(30px,9vw,46px);font-weight:1000;letter-spacing:.18em;text-align:center;padding:18px 8px;background:#fff8df;border:3px dashed #d99a37;border-radius:14px;color:#70411e;margin:12px 0}.participantList,.quickChatList{display:grid;gap:7px;margin:10px 0}.participant{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#fff8df;border:2px solid #edc36d;border-radius:10px;color:#624522}.quickChatButtons{display:grid;grid-template-columns:1fr 1fr;gap:7px}.quickChatButtons button{font-size:12px;padding:10px 5px}.chatLine{padding:7px 9px;background:#fff8df;border-radius:8px;color:#624522;font-size:13px}.roomActions{display:flex;gap:8px;flex-wrap:wrap}.roomActions button{flex:1;min-width:120px}
+
 
 @media(min-width:650px){.duoControls{display:none}}
 @media(min-width:650px){.menuGrid{grid-template-columns:1fr 1fr}.gameLayout{max-width:450px;margin:auto}.controls{display:none}}
@@ -163,6 +165,25 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <button class="alt" id="internetBackBtn" style="width:100%;margin-top:10px">メニューへ戻る</button>
  </div>
 </section>
+<section id="onlineRoom" class="screen">
+ <div class="menuTitle"><h2>ルーム待機所</h2><small>対戦相手が参加するのを待っています</small></div>
+ <div class="panel onlineRoomPanel">
+  <div class="charSectionTitle">ルームコード</div><div class="roomCodeDisplay" id="activeRoomCode">------</div>
+  <p class="note" style="text-align:center">この6桁のコードを対戦相手に伝えてください。</p>
+  <div class="charSectionTitle">対戦設定</div><div class="roomStatus" id="activeRoomDetails">設定を読み込み中…</div>
+  <div class="charSectionTitle">参加者</div><div id="onlineParticipants" class="participantList"><div class="participant">参加者を読み込み中…</div></div>
+  <div class="charSectionTitle">クイックチャット</div>
+  <div class="quickChatButtons" id="quickChatButtons">
+   <button class="alt" data-chat="よろしくお願いします！">よろしくお願いします！</button><button class="alt" data-chat="お手柔らかにお願いします！">お手柔らかにお願いします！</button>
+   <button class="alt" data-chat="がんばりましょう！">がんばりましょう！</button><button class="alt" data-chat="ナイスファイト！">ナイスファイト！</button>
+   <button class="alt" data-chat="ありがとうございます！">ありがとうございます！</button><button class="alt" data-chat="ドンマイ！">ドンマイ！</button>
+   <button class="alt" data-chat="対戦ありがとうございました！">対戦ありがとうございました！</button>
+  </div>
+  <div id="onlineChatMessages" class="quickChatList"><div class="chatLine">メッセージはまだありません。</div></div>
+  <div class="roomActions"><button class="alt" id="copyRoomCodeBtn">コードをコピー</button><button id="leaveOnlineRoomBtn">ルームを退出</button></div>
+  <p class="note">※参加者とチャットを確認できます。対戦盤面のリアルタイム同期はまだ未実装です。</p>
+ </div>
+</section>
 <section id="characterSelect" class="screen">
  <div class="menuTitle"><h2>キャラクター選択</h2><small id="charSelectSubtitle">一緒に遊ぶキャラクターを選んでください</small></div>
  <div class="panel charSelectPanel">
@@ -226,14 +247,76 @@ const types=Object.keys(SH),$=id=>document.getElementById(id);
 // Firebase web configuration supplied by the project owner.
 const firebaseConfig={apiKey:"AIzaSyDwMQvOeWMrSrGDuLIPkgNfWpwvVW4Dh9Y",authDomain:"tetris-studio.firebaseapp.com",databaseURL:"https://tetris-studio-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"tetris-studio",storageBucket:"tetris-studio.firebasestorage.app",messagingSenderId:"874393842457",appId:"1:874393842457:web:d61f37a54ac65aeeaf0b88",measurementId:"G-TH8MN68SDP"};
 let fbAuth=null,fbDb=null,fbUser=null,fbReady=Promise.resolve(false),roomListListener=null;
+let activeRoomCode=null,activeRoomMeta=null,playersListener=null,chatListener=null;
 function setFirebaseStatus(msg){const el=$("firebaseStatus");if(el)el.textContent=msg}
 function initFirebase(){if(!window.firebase){setFirebaseStatus("Firebase SDKを読み込めません。オンライン機能にはインターネット接続が必要です。");return}try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.database();fbReady=new Promise(resolve=>{const unsub=fbAuth.onAuthStateChanged(async user=>{if(user){fbUser=user;unsub();setFirebaseStatus("Firebaseに接続しました。匿名アカウントで利用中です。");resolve(true)}else{try{await fbAuth.signInAnonymously()}catch(e){unsub();setFirebaseStatus("認証エラー："+e.message);resolve(false)}}})})}catch(e){setFirebaseStatus("Firebase初期化エラー："+e.message)}}
 async function passwordDigest(password,salt){const data=new TextEncoder().encode(salt+":"+password);const hash=await crypto.subtle.digest("SHA-256",data);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function makeRoomCode(){return String(Math.floor(100000+Math.random()*900000))}
 function showRoomList(snapshot){const root=$("publicRoomList");if(!root)return;root.innerHTML="";const rooms=[];snapshot.forEach(child=>{const v=child.val();if(v&&v.status==="waiting")rooms.push({id:child.key,...v})});rooms.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));if(!rooms.length){root.innerHTML='<div class="roomItem">現在、公開ルームはありません。</div>';return}rooms.slice(0,20).forEach(r=>{const row=document.createElement("div");row.className="roomItem";const info=document.createElement("div");const title=document.createElement("b");title.textContent=`${r.passwordProtected?"🔒":"🌐"} ${r.id}`;const detail=document.createElement("small");detail.textContent=`${r.modeLabel} ／ ${r.sets}セット・${r.rounds}本`;info.append(title,detail);const btn=document.createElement("button");btn.textContent="参加";btn.onclick=()=>{$("joinRoomCode").value=r.id;$ ("joinRoomPassword").focus()};row.append(info,btn);root.appendChild(row)})}
 async function refreshPublicRooms(){if(!fbDb||!await fbReady)return;try{if(roomListListener)roomListListener.off();roomListListener=fbDb.ref("publicRooms").orderByChild("createdAt").limitToLast(30);roomListListener.on("value",showRoomList,e=>setFirebaseStatus("ルーム一覧エラー："+e.message))}catch(e){setFirebaseStatus("ルーム一覧エラー："+e.message)}}
-async function createOnlineRoom(){if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。通信環境とFirebase設定を確認してください。");return}const sets=Math.max(1,Math.min(99,parseInt($("roomSets").value,10)||1));const rounds=Math.max(1,Math.min(100,parseInt($("roomRounds").value,10)||1));$("roomSets").value=sets;$("roomRounds").value=rounds;const enabled=$("roomPasswordEnabled").checked;const password=$("roomPassword").value;if(enabled&&(password.length<4||password.length>32)){alert("パスワードは4〜32文字で設定してください。");return}const code=makeRoomCode(),salt=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();const mode=$("roomMode").value;const modeLabel={battle:"通常対戦","40line":"40 LINE対決",survival:"サバイバル対戦"}[mode];const meta={hostUid:fbUser.uid,hostName:"プレイヤー",mode,modeLabel,sets,rounds,passwordProtected:enabled,passwordSalt:enabled?salt:"",passwordHash:enabled?await passwordDigest(password,salt):"",spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};const publicInfo={hostUid:fbUser.uid,modeLabel,sets,rounds,passwordProtected:enabled,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};try{const updates={};updates[`rooms/${code}/meta`]=meta;updates[`rooms/${code}/players/${fbUser.uid}`]={role:"host",character:selectedChar1,joinedAt:firebase.database.ServerValue.TIMESTAMP};updates[`publicRooms/${code}`]=publicInfo;await fbDb.ref().update(updates);alert(`ルームを作成しました！\nルームコード：${code}\nこのコードを対戦相手に伝えてください。`);$("joinRoomCode").value=code;refreshPublicRooms()}catch(e){alert("ルーム作成に失敗しました："+e.message+"\nFirebaseのRealtime Databaseルールが未設定の可能性があります。")}}
-async function joinOnlineRoom(codeOverride){if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return}const code=(codeOverride||$("joinRoomCode").value).trim();if(!/^\d{6}$/.test(code)){alert("6桁のルームコードを入力してください。");return}try{const snap=await fbDb.ref(`rooms/${code}/meta`).once("value");if(!snap.exists()){alert("ルームが見つかりません。");return}const meta=snap.val();if(meta.status!=="waiting"){alert("このルームは現在参加できません。");return}if(meta.passwordProtected){const pass=$("joinRoomPassword").value;if(!pass){alert("パスワードを入力してください。");return}const digest=await passwordDigest(pass,meta.passwordSalt);if(digest!==meta.passwordHash){alert("パスワードが違います。");return}}await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:"player",character:selectedChar1,joinedAt:firebase.database.ServerValue.TIMESTAMP});alert(`ルーム ${code} に参加しました。\n対戦盤面の同期機能は次の実装段階です。`)}catch(e){alert("参加に失敗しました："+e.message)}}
+async function enterOnlineRoom(code,meta){
+ activeRoomCode=code;activeRoomMeta=meta||null;
+ $("activeRoomCode").textContent=code;
+ $("activeRoomDetails").textContent=meta?`${meta.modeLabel} ／ ${meta.sets}セット・${meta.rounds}本 ／ ${meta.passwordProtected?"🔒 パスワードあり":"🔓 パスワードなし"}`:"ルーム情報を読み込み中…";
+ $("onlineParticipants").innerHTML='<div class="participant">参加者を読み込み中…</div>';
+ $("onlineChatMessages").innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
+ show("onlineRoom");
+ if(playersListener)playersListener.off();if(chatListener)chatListener.off();
+ playersListener=fbDb.ref(`rooms/${code}/players`);
+ playersListener.on("value",snap=>{
+  const root=$("onlineParticipants");root.innerHTML="";let count=0;
+  snap.forEach(child=>{count++;const v=child.val()||{};const row=document.createElement("div");row.className="participant";
+   const name=document.createElement("b");name.textContent=v.role==="host"?"👑 ホスト":"👤 プレイヤー";
+   const tag=document.createElement("span");tag.textContent=getChar(v.character).name;row.append(name,tag);root.appendChild(row);
+  });
+  if(!count)root.innerHTML='<div class="participant">参加者はいません。</div>';
+ },e=>{$("activeRoomDetails").textContent="参加者一覧エラー："+e.message});
+ chatListener=fbDb.ref(`rooms/${code}/chat`).limitToLast(30);
+ chatListener.on("value",snap=>{
+  const root=$("onlineChatMessages");root.innerHTML="";let count=0;
+  snap.forEach(child=>{count++;const v=child.val()||{};const line=document.createElement("div");line.className="chatLine";line.textContent=`${v.name||"プレイヤー"}：${v.text||""}`;root.appendChild(line)});
+  if(!count)root.innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
+ },()=>{});
+}
+async function createOnlineRoom(){
+ if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。通信環境とFirebase設定を確認してください。");return}
+ const sets=Math.max(1,Math.min(99,parseInt($("roomSets").value,10)||1)),rounds=Math.max(1,Math.min(100,parseInt($("roomRounds").value,10)||1));
+ $("roomSets").value=sets;$("roomRounds").value=rounds;
+ const enabled=$("roomPasswordEnabled").checked,password=$("roomPassword").value;
+ if(enabled&&(password.length<4||password.length>32)){alert("パスワードは4〜32文字で設定してください。");return}
+ const code=makeRoomCode(),salt=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+ const mode=$("roomMode").value,modeLabel={battle:"通常対戦","40line":"40 LINE対決",survival:"サバイバル対戦"}[mode];
+ const meta={hostUid:fbUser.uid,hostName:"プレイヤー",mode,modeLabel,sets,rounds,passwordProtected:enabled,passwordSalt:enabled?salt:"",passwordHash:enabled?await passwordDigest(password,salt):"",spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
+ const publicInfo={hostUid:fbUser.uid,modeLabel,sets,rounds,passwordProtected:enabled,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
+ try{
+  const updates={};updates[`rooms/${code}/meta`]=meta;
+  updates[`rooms/${code}/players/${fbUser.uid}`]={role:"host",character:selectedChar1,name:"プレイヤー",joinedAt:firebase.database.ServerValue.TIMESTAMP};
+  updates[`publicRooms/${code}`]=publicInfo;await fbDb.ref().update(updates);
+  $("joinRoomCode").value=code;await enterOnlineRoom(code,meta);refreshPublicRooms();
+ }catch(e){alert("ルーム作成に失敗しました："+e.message+"\nFirebaseのRealtime Databaseルールが未設定の可能性があります。")}
+}
+async function joinOnlineRoom(codeOverride){
+ if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return}
+ const code=(codeOverride||$("joinRoomCode").value).trim();
+ if(!/^\d{6}$/.test(code)){alert("6桁のルームコードを入力してください。");return}
+ try{
+  const snap=await fbDb.ref(`rooms/${code}/meta`).once("value");if(!snap.exists()){alert("ルームが見つかりません。");return}
+  const meta=snap.val();if(meta.status!=="waiting"){alert("このルームは現在参加できません。");return}
+  if(meta.passwordProtected){const pass=$("joinRoomPassword").value;if(!pass){alert("パスワードを入力してください。");return}
+   const digest=await passwordDigest(pass,meta.passwordSalt);if(digest!==meta.passwordHash){alert("パスワードが違います。");return}}
+  await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:"player",character:selectedChar1,name:"プレイヤー",joinedAt:firebase.database.ServerValue.TIMESTAMP});
+  await enterOnlineRoom(code,meta);
+ }catch(e){alert("参加に失敗しました："+e.message)}
+}
+async function sendQuickChat(message){
+ if(!activeRoomCode||!fbDb||!fbUser)return;
+ try{await fbDb.ref(`rooms/${activeRoomCode}/chat`).push({uid:fbUser.uid,name:"プレイヤー",text:message,createdAt:firebase.database.ServerValue.TIMESTAMP})}
+ catch(e){alert("メッセージを送信できませんでした："+e.message)}
+}
+function leaveOnlineRoom(){
+ if(playersListener)playersListener.off();if(chatListener)chatListener.off();
+ playersListener=null;chatListener=null;activeRoomCode=null;activeRoomMeta=null;show("internetLobby");refreshPublicRooms();
+}
 
 const CHARACTERS=[
  {id:"momo",name:"モモ",emoji:"🐰",color:"linear-gradient(145deg,#ffc7d8,#ff8db3)",style:"はじめて向け",desc:"ゆっくり考えるCPU。まずは対戦に慣れよう！",delay:1250,level:0},
@@ -516,7 +599,7 @@ function openCharacterSelect(m){pendingMode=m;const isDuo=m==="duo",isCpu=m==="c
 function beginPendingMode(){if(pendingMode==="duo")duoStart();else if(pendingMode==="free"){free=empty();$("freeCharName").textContent=`プレイヤー：${getChar(selectedChar1).name}`;show("free");drawFree()}else start(pendingMode)}
 function requestMode(m){openCharacterSelect(m)}
 
-$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("refreshRoomsBtn").onclick=refreshPublicRooms;$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("refreshRoomsBtn").onclick=refreshPublicRooms;$("quickChatButtons").querySelectorAll("button[data-chat]").forEach(b=>b.onclick=()=>sendQuickChat(b.dataset.chat));$("leaveOnlineRoomBtn").onclick=leaveOnlineRoom;$("copyRoomCodeBtn").onclick=()=>{if(!activeRoomCode)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRoomCode).then(()=>alert("ルームコードをコピーしました。")).catch(()=>alert("ルームコード："+activeRoomCode));else alert("ルームコード："+activeRoomCode)};$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 $("soundOn").addEventListener("change",()=>{$("seEnabled").checked=$("soundOn").checked;});
 
 $("tspinSupport").addEventListener("change",()=>{try{localStorage.setItem("ts_tspin_support",$("tspinSupport").checked?"1":"0")}catch(e){}if(g)render()});

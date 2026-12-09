@@ -160,8 +160,10 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <div class="roomField"><label for="joinRoomCode">ルームコードで参加</label><input id="joinRoomCode" inputmode="numeric" maxlength="6" placeholder="6桁のコード"></div>
   <div class="roomField"><label for="joinRoomPassword">ルームパスワード（設定されている場合）</label><input id="joinRoomPassword" type="password" placeholder="パスワード"></div>
   <button class="alt" id="joinRoomBtn" style="width:100%">コードで参加</button>
+  <button class="alt" id="watchRoomBtn" style="width:100%;margin-top:7px">コードで観戦する</button>
+  <button id="autoMatchBtn" style="width:100%;margin-top:8px">自動マッチング</button>
   <div class="charSectionTitle">公開ルーム</div><button class="alt" id="refreshRoomsBtn">一覧を更新</button><div id="publicRoomList" class="roomList"><div class="roomItem">公開ルームを読み込みます…</div></div>
-  <p class="note">※現在の段階ではルーム作成・参加と設定の共有までの接続試作です。対戦盤面のリアルタイム同期、マッチング、観戦画面はまだ未実装です。パスワード照合もクライアント側の試作方式であり、公開運用向けの強固な保護ではありません。</p>
+  <p class="note">ルーム対戦では盤面・ライン数・お邪魔攻撃をリアルタイム同期します。自動マッチングと観戦にも対応しています。対戦プレイヤーは2人までです。セット・本数の勝敗管理とサバイバル専用ルールは未対応です。パスワード照合はクライアント側の方式です。</p>
   <button class="alt" id="internetBackBtn" style="width:100%;margin-top:10px">メニューへ戻る</button>
  </div>
 </section>
@@ -181,7 +183,8 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   </div>
   <div id="onlineChatMessages" class="quickChatList"><div class="chatLine">メッセージはまだありません。</div></div>
   <div class="roomActions"><button class="alt" id="copyRoomCodeBtn">コードをコピー</button><button id="leaveOnlineRoomBtn">ルームを退出</button></div>
-  <p class="note">※参加者とチャットを確認できます。対戦盤面のリアルタイム同期はまだ未実装です。</p>
+  <button id="startOnlineMatchBtn" style="width:100%;margin-top:12px" class="hidden">対戦を開始する</button>
+  <p class="note" id="onlineRoomHint">ホストは2人そろったら対戦を開始できます。参加者は開始されると自動で対戦画面へ移動します。</p>
  </div>
 </section>
 <section id="characterSelect" class="screen">
@@ -248,6 +251,7 @@ const types=Object.keys(SH),$=id=>document.getElementById(id);
 const firebaseConfig={apiKey:"AIzaSyDwMQvOeWMrSrGDuLIPkgNfWpwvVW4Dh9Y",authDomain:"tetris-studio.firebaseapp.com",databaseURL:"https://tetris-studio-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"tetris-studio",storageBucket:"tetris-studio.firebasestorage.app",messagingSenderId:"874393842457",appId:"1:874393842457:web:d61f37a54ac65aeeaf0b88",measurementId:"G-TH8MN68SDP"};
 let fbAuth=null,fbDb=null,fbUser=null,fbReady=Promise.resolve(false),roomListListener=null;
 let activeRoomCode=null,activeRoomMeta=null,playersListener=null,chatListener=null,roomMetaListener=null,leavingRoom=false;
+let onlineMatchListener=null,onlineStatesListener=null,onlineOpponentState=null,onlineOpponentUid=null,onlineRole=null,onlineAttackSeq=0,onlineLastAttackSeq=0,onlineLastPublish=0,onlineMatchStarted=false,onlineResultWritten=false,onlineCurrentMatchId=null;onlinePlayerUids=[];onlineSpectatorStates=[];
 function setFirebaseStatus(msg){const el=$("firebaseStatus");if(el)el.textContent=msg}
 function initFirebase(){if(!window.firebase){setFirebaseStatus("Firebase SDKを読み込めません。オンライン機能にはインターネット接続が必要です。");return}try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.database();fbReady=new Promise(resolve=>{const unsub=fbAuth.onAuthStateChanged(async user=>{if(user){fbUser=user;unsub();setFirebaseStatus("Firebaseに接続しました。匿名アカウントで利用中です。");resolve(true)}else{try{await fbAuth.signInAnonymously()}catch(e){unsub();setFirebaseStatus("認証エラー："+e.message);resolve(false)}}})})}catch(e){setFirebaseStatus("Firebase初期化エラー："+e.message)}}
 async function passwordDigest(password,salt){const data=new TextEncoder().encode(salt+":"+password);const hash=await crypto.subtle.digest("SHA-256",data);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -283,7 +287,9 @@ async function showRoomList(snapshot){
   info.append(title,detail);
   const btn=document.createElement("button");btn.textContent="参加";
   btn.onclick=()=>{$("joinRoomCode").value=r.id;$("joinRoomPassword").focus()};
-  row.append(info,btn);root.appendChild(row);
+  const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="6px";actions.append(btn);
+  if(r.spectatorPolicy!=="closed"){const watch=document.createElement("button");watch.className="alt";watch.textContent="観戦";watch.onclick=()=>{joinOnlineRoom(r.id,"spectator")};actions.append(watch);}
+  row.append(info,actions);root.appendChild(row);
  });
 }
 async function refreshPublicRooms(){if(!fbDb||!await fbReady)return;try{if(roomListListener)roomListListener.off();roomListListener=fbDb.ref("publicRooms").orderByChild("createdAt").limitToLast(30);roomListListener.on("value",snap=>showRoomList(snap).catch(e=>setFirebaseStatus("ルーム一覧エラー："+e.message)),e=>setFirebaseStatus("ルーム一覧エラー："+e.message))}catch(e){setFirebaseStatus("ルーム一覧エラー："+e.message)}}
@@ -301,7 +307,9 @@ function stopOnlineRoomListeners(){
  if(playersListener)playersListener.off();
  if(chatListener)chatListener.off();
  if(roomMetaListener)roomMetaListener.off();
- playersListener=null;chatListener=null;roomMetaListener=null;
+ if(onlineMatchListener)onlineMatchListener.off();
+ if(onlineStatesListener)onlineStatesListener.off();
+ playersListener=null;chatListener=null;roomMetaListener=null;onlineMatchListener=null;onlineStatesListener=null;
 }
 async function handleRoomClosed(code){
  if(activeRoomCode!==code||leavingRoom)return;
@@ -312,7 +320,8 @@ async function handleRoomClosed(code){
  alert("ホストが退出したため、ルームは終了しました。");
 }
 async function enterOnlineRoom(code,meta){
- activeRoomCode=code;activeRoomMeta=meta||null;
+ activeRoomCode=code;activeRoomMeta=meta||null;onlineMatchStarted=false;onlineOpponentState=null;onlineOpponentUid=null;onlineRole=null;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineResultWritten=false;
+ const myPlayerSnap=await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).once("value");onlineRole=(myPlayerSnap.val()||{}).role||null;
  $("activeRoomCode").textContent=code;
  $("activeRoomDetails").textContent=meta?`${meta.modeLabel} ／ ${meta.sets}セット・${meta.rounds}本 ／ ${meta.passwordProtected?"🔒 パスワードあり":"🔓 パスワードなし"}`:"ルーム情報を読み込み中…";
  $("onlineParticipants").innerHTML='<div class="participant">参加者を読み込み中…</div>';
@@ -324,11 +333,17 @@ async function enterOnlineRoom(code,meta){
  playersListener=fbDb.ref(`rooms/${code}/players`);
  playersListener.on("value",snap=>{
   const root=$("onlineParticipants");root.innerHTML="";let count=0;
-  snap.forEach(child=>{const v=child.val()||{};if(v.online!==true)return;count++;const row=document.createElement("div");row.className="participant";
-   const name=document.createElement("b");name.textContent=v.role==="host"?"👑 ホスト":"👤 プレイヤー";
+  const onlinePlayers=[];snap.forEach(child=>{const v=child.val()||{};if(v.online!==true)return;onlinePlayers.push({uid:child.key,...v});});
+  const me=onlinePlayers.find(p=>p.uid===fbUser.uid);onlineRole=me?.role||null;
+  const others=onlinePlayers.filter(p=>p.uid!==fbUser.uid&&p.role!=="spectator");onlineOpponentUid=others[0]?.uid||null;
+  count=onlinePlayers.length;onlinePlayerUids=onlinePlayers.filter(p=>p.role!=="spectator").map(p=>p.uid);
+  onlinePlayers.forEach(v=>{const row=document.createElement("div");row.className="participant";
+   const name=document.createElement("b");name.textContent=v.role==="host"?"👑 ホスト":v.role==="spectator"?"👁 観戦者":"👤 プレイヤー";
    const tag=document.createElement("span");tag.textContent=getChar(v.character).name;row.append(name,tag);root.appendChild(row);
   });
   if(!count)root.innerHTML='<div class="participant">参加者はいません。</div>';
+  const startBtn=$("startOnlineMatchBtn");if(startBtn){startBtn.classList.toggle("hidden",!(onlineRole==="host"&&onlinePlayers.filter(p=>p.role!=="spectator").length>=2));}
+  if(onlineMatchStarted&&mode.startsWith("online")){$("cpuNameLabel").textContent=onlineOpponentUid?"相手":"対戦相手";if(!onlineOpponentUid&&!leavingRoom&&!onlineResultWritten)finishOnlineMatch(true,"相手が退出しました。");}
  },e=>{$("activeRoomDetails").textContent="参加者一覧エラー："+e.message});
  chatListener=fbDb.ref(`rooms/${code}/quickChat`).limitToLast(30);
  chatListener.on("value",snap=>{
@@ -336,6 +351,62 @@ async function enterOnlineRoom(code,meta){
   snap.forEach(child=>{count++;const v=child.val()||{};const line=document.createElement("div");line.className="chatLine";line.textContent=`${v.name||"プレイヤー"}：${v.text||""}`;root.appendChild(line)});
   if(!count)root.innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
  },()=>{});
+ onlineMatchListener=fbDb.ref(`rooms/${code}/match/control`);
+ onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&!onlineMatchStarted){activeRoomMeta={...(activeRoomMeta||{}),...m};startOnlineMatch(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
+}
+async function autoMatchOnline(){
+ if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return;}
+ try{
+  const snap=await fbDb.ref("publicRooms").orderByChild("createdAt").limitToLast(40).once("value");
+  const candidates=[];snap.forEach(ch=>{const v=ch.val()||{};if(ch.key!==activeRoomCode&&v.status==="waiting"&&!v.passwordProtected&&v.hostUid!==fbUser.uid)candidates.push(ch.key);});
+  for(const code of candidates.reverse()){
+   const [metaSnap,playersSnap]=await Promise.all([fbDb.ref(`rooms/${code}/meta`).once("value"),fbDb.ref(`rooms/${code}/players`).once("value")]);
+   if(!metaSnap.exists())continue;const meta=metaSnap.val();let count=0;playersSnap.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator")count++;});
+   if(meta.status==="waiting"&&count<2){$("joinRoomCode").value=code;await joinOnlineRoom(code);return;}
+  }
+  $("roomMode").value="battle";$("roomPasswordEnabled").checked=false;$("roomPassword").disabled=true;$("roomPassword").value="";
+  alert("参加できるルームが見つからなかったため、対戦ルームを作成します。相手が自動マッチングを選ぶと参加できます。");
+  await createOnlineRoom();
+ }catch(e){alert("自動マッチングに失敗しました："+e.message);}
+}
+async function beginOnlineMatch(){
+ if(!activeRoomCode||!fbDb||!fbUser||onlineRole!=="host")return;
+ const playersSnap=await fbDb.ref(`rooms/${activeRoomCode}/players`).once("value");
+ const players=[];playersSnap.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator")players.push(ch.key)});
+ if(players.length<2){alert("対戦にはプレイヤーが2人必要です。");return;}
+ try{const roundId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);const updates={};updates[`rooms/${activeRoomCode}/match/control`]={status:"playing",mode:activeRoomMeta?.mode||"battle",roundId,startedAt:firebase.database.ServerValue.TIMESTAMP,hostUid:fbUser.uid};updates[`rooms/${activeRoomCode}/meta/status`]="playing";updates[`publicRooms/${activeRoomCode}/status`]="playing";await fbDb.ref().update(updates);}
+ catch(e){alert("対戦開始に失敗しました："+e.message+"\nFirebaseルールにmatchへの書き込み許可が必要です。");}
+}
+function startOnlineMatch(match){
+ if(onlineMatchStarted||!activeRoomCode)return;
+ onlineMatchStarted=true;onlineResultWritten=false;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineOpponentState=null;onlineSpectatorStates=[];onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());onlineLastPublish=0;
+ const spectator=onlineRole==="spectator";const onlineMode=spectator?"onlineSpectator":(match.mode==="40line"?"online40":"onlineBattle");
+ start(onlineMode);
+ const names={battle:"オンライン通常対戦","40line":"オンライン40 LINE対決",survival:"オンラインサバイバル対戦（通常対戦ルール）"};
+ $("cpuModeLabel").textContent=spectator?"オンライン観戦：対戦中":(names[match.mode]||"オンライン対戦");
+ $("youNameLabel").textContent="YOU";$("cpuNameLabel").textContent="対戦相手";
+ onlineStatesListener=fbDb.ref(`rooms/${activeRoomCode}/match/states`);
+ onlineStatesListener.on("value",snap=>{
+  if(spectator){const stateMap={};snap.forEach(ch=>{const v=ch.val()||{};if(v.matchId===onlineCurrentMatchId)stateMap[ch.key]=v;});onlineSpectatorStates=onlinePlayerUids.map(uid=>stateMap[uid]).filter(Boolean);if(onlineSpectatorStates.length){$("youNameLabel").textContent=onlineSpectatorStates[0].name||"プレイヤー1";$("cpuNameLabel").textContent=onlineSpectatorStates[1]?.name||"プレイヤー2";$("youLines").textContent=onlineSpectatorStates[0].lines||0;$("cpuLines").textContent=onlineSpectatorStates[1]?.lines||0;render();}return;}
+  let found=null; snap.forEach(ch=>{if(ch.key!==fbUser.uid)found={uid:ch.key,...(ch.val()||{})};});
+  if(found&&found.matchId===onlineCurrentMatchId){onlineOpponentUid=found.uid;onlineOpponentState=found;$("cpuNameLabel").textContent=found.name||"対戦相手";$("cpuLines").textContent=found.lines||0;
+   const seq=Number(found.attackSeq||0);if(seq>onlineLastAttackSeq){const delta=Math.min(12,seq-onlineLastAttackSeq);onlineLastAttackSeq=seq;if(mode==="onlineBattle")addGarbage(g,delta);}
+   if(found.over&&!g.over&&!onlineResultWritten){finishOnlineMatch(true,"相手がゲームオーバーになりました。");}if(found.result==="win"&&!onlineResultWritten){finishOnlineMatch(false,"相手が勝利しました。");}
+  }
+ },e=>setFirebaseStatus("盤面同期エラー："+e.message));
+ publishOnlineState(true);
+}
+function onlineSnapshot(){return {matchId:onlineCurrentMatchId,name:getChar(selectedChar1).name,character:selectedChar1,board:g.board,active:g.active,hold:g.hold,q:g.q.slice(0,5),score:g.score,lines:g.lines,level:g.level,over:g.over,attackSeq:onlineAttackSeq,updatedAt:firebase.database.ServerValue.TIMESTAMP};}
+function publishOnlineState(force=false){
+ if(!activeRoomCode||!fbUser||!fbDb||!g||(mode!=="onlineBattle"&&mode!=="online40"))return;
+ const now=Date.now();if(!force&&now-onlineLastPublish<250)return;onlineLastPublish=now;
+ fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).set(onlineSnapshot()).catch(e=>setFirebaseStatus("盤面送信エラー："+e.message));
+}
+function finishOnlineMatch(won,message){
+ if(onlineResultWritten)return;onlineResultWritten=true;paused=true;
+ $("matchState").textContent=won?"YOU WIN！":"YOU LOSE…";$("stateLabel").textContent=$("matchState").textContent;
+ showCpuResult(won);if(activeRoomCode&&fbDb&&fbUser){fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:won?"win":"lose",message}).catch(()=>{});}
+ publishOnlineState(true);
 }
 async function createOnlineRoom(){
  if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。通信環境とFirebase設定を確認してください。");return}
@@ -346,7 +417,7 @@ async function createOnlineRoom(){
  const code=makeRoomCode(),salt=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
  const mode=$("roomMode").value,modeLabel={battle:"通常対戦","40line":"40 LINE対決",survival:"サバイバル対戦"}[mode];
  const meta={hostUid:fbUser.uid,hostName:"プレイヤー",mode,modeLabel,sets,rounds,passwordProtected:enabled,passwordSalt:enabled?salt:"",passwordHash:enabled?await passwordDigest(password,salt):"",spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
- const publicInfo={hostUid:fbUser.uid,modeLabel,sets,rounds,passwordProtected:enabled,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
+ const publicInfo={hostUid:fbUser.uid,modeLabel,sets,rounds,passwordProtected:enabled,spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
  try{
   const updates={};updates[`rooms/${code}/meta`]=meta;
   updates[`rooms/${code}/players/${fbUser.uid}`]={role:"host",character:selectedChar1,name:"プレイヤー",online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP};
@@ -356,16 +427,19 @@ async function createOnlineRoom(){
   if(!disconnectReady)setFirebaseStatus("ルームは作成されましたが、切断時の自動退出登録に失敗しました。");
  }catch(e){alert("ルーム作成に失敗しました："+e.message+"\nFirebaseのRealtime Databaseルールが未設定の可能性があります。")}
 }
-async function joinOnlineRoom(codeOverride){
+async function joinOnlineRoom(codeOverride,joinRole="player"){
  if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return}
  const code=(codeOverride||$("joinRoomCode").value).trim();
  if(!/^\d{6}$/.test(code)){alert("6桁のルームコードを入力してください。");return}
  try{
   const snap=await fbDb.ref(`rooms/${code}/meta`).once("value");if(!snap.exists()){alert("ルームが見つかりません。");return}
-  const meta=snap.val();if(meta.status!=="waiting"){alert("このルームは現在参加できません。");return}
-  if(meta.passwordProtected){const pass=$("joinRoomPassword").value;if(!pass){alert("パスワードを入力してください。");return}
+  const meta=snap.val();if(meta.status!=="waiting"&&!(joinRole==="spectator"&&meta.status==="playing")){alert("このルームは現在参加できません。");return}
+  if(joinRole==="spectator"&&meta.spectatorPolicy==="closed"){alert("このルームは観戦を許可していません。");return}
+  const existingPlayers=await fbDb.ref(`rooms/${code}/players`).once("value");let playerCount=0;existingPlayers.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator")playerCount++;});if(joinRole!=="spectator"&&playerCount>=2){alert("このルームは対戦プレイヤーが満員です。観戦で参加してください。");return}
+  const needPassword=joinRole==="spectator"?(meta.passwordProtected&&meta.spectatorPolicy==="password"):meta.passwordProtected;
+  if(needPassword){const pass=$("joinRoomPassword").value;if(!pass){alert("パスワードを入力してください。");return}
    const digest=await passwordDigest(pass,meta.passwordSalt);if(digest!==meta.passwordHash){alert("パスワードが違います。");return}}
-  await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:"player",character:selectedChar1,name:"プレイヤー",online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP});
+  await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:joinRole,character:selectedChar1,name:"プレイヤー",online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP});
   const disconnectReady=await registerRoomDisconnect(code,false);
   await enterOnlineRoom(code,meta);
   if(!disconnectReady)setFirebaseStatus("参加しましたが、切断時の自動退出登録に失敗しました。");
@@ -389,7 +463,7 @@ async function leaveOnlineRoom(){
   await fbDb.ref().update(updates);
  }catch(e){alert("退出処理に失敗しました："+e.message);leavingRoom=false;return}
  stopOnlineRoomListeners();
- activeRoomCode=null;activeRoomMeta=null;leavingRoom=false;
+ activeRoomCode=null;activeRoomMeta=null;leavingRoom=false;onlineMatchStarted=false;onlineOpponentState=null;onlineResultWritten=false;onlineCurrentMatchId=null;onlinePlayerUids=[];onlineSpectatorStates=[];
  show("internetLobby");refreshPublicRooms();
 }
 
@@ -453,8 +527,8 @@ function stopMusic(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
 function syncAudioSettings(){seVolume=+$('seVolume').value/100;bgmVolume=+$('bgmVolume').value/100;bgmEnabled=$('bgmEnabled').checked;$('seValue').textContent=Math.round(seVolume*100)+'%';$('bgmValue').textContent=Math.round(bgmVolume*100)+'%';$('soundOn').checked=$('seEnabled').checked;if(bgmEnabled&&bgmVolume>0&&$('game').classList.contains('active')&&!paused)startMusic();else stopMusic()}
 function snapshot(){return JSON.parse(JSON.stringify(g))}
 function record(label){if(mode!=="record")return;history=history.slice(0,cursor);history.push({label,s:snapshot()});cursor=history.length;$("historyInfo").textContent="記録 "+Math.max(0,cursor-1)}
-function start(m){mode=m;g=state();initState(g);survivalClock=0;activePower=0;activeStage=0;$("matchResultBanner").className="matchResultBanner";$("matchResultBanner").textContent="";cpu=(m==="cpu40"||m==="cpuBattle")?state():null;if(cpu)initState(cpu,12);paused=false;history=[];cursor=0;if(mode==="record"){history=[{label:"start",s:snapshot()}];cursor=1}$("historyInfo").textContent="";$("modeLabel").textContent=({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦"})[m];$("cpuModeLabel").textContent=({cpu40:"CPU対戦：40 LINE対決",cpuBattle:"CPU対戦：通常対戦"})[m]||"CPU対戦";if(cpu){const cc=getChar(selectedChar2);$("youMatchCard").dataset.avatar=getChar(selectedChar1).emoji;$("cpuMatchCard").dataset.avatar=cc.emoji;[["youMatchCard",getChar(selectedChar1)],["cpuMatchCard",cc]].forEach(([id,ch])=>{const card=$(id);let portrait=card.querySelector(".matchPortrait");if(!portrait){portrait=document.createElement("div");portrait.className="matchPortrait";card.prepend(portrait)}portrait.innerHTML=portraitSvg(ch)});$("cpuModeLabel").textContent+=` ／ CPU：${cc.name}（${cc.style}）`;$("youNameLabel").textContent=`YOU：${getChar(selectedChar1).name}`;$("cpuNameLabel").textContent=`CPU：${cc.name}`;$("youBoard").title=`${getChar(selectedChar1).name}`;$("cpuBoard").title=cc.name;}else{$("modeLabel").textContent+=` ／ ${getChar(selectedChar1).name}`;}if(m==="active")generateActiveTerrain(g);$("stateLabel").textContent="プレイ中";$("matchState").textContent="対戦中";$("soloArea").classList.toggle("hidden",(m==="cpu40"||m==="cpuBattle"));$("cpuArea").classList.toggle("hidden",!(m==="cpu40"||m==="cpuBattle"));document.querySelectorAll(".recordOnly").forEach(b=>b.classList.toggle("hidden",m!=="record"));$("pauseBtn").textContent="一時停止";show("game");render();last=0;fall=0;cpuClock=0;cpuPlan=null;cpuAnimating=false;cpuActionClock=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);startMusic()}
-function show(id){if(id!=="game"&&id!=="duoGame"){stopMusic();duoPaused=true;paused=true;}document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦"})[mode],free:"自由配置で譜面を作成",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";cancelAnimationFrame(raf)}
+function start(m){mode=m;g=state();initState(g);survivalClock=0;activePower=0;activeStage=0;$("matchResultBanner").className="matchResultBanner";$("matchResultBanner").textContent="";cpu=(m==="cpu40"||m==="cpuBattle")?state():null;if(cpu)initState(cpu,12);paused=false;history=[];cursor=0;if(mode==="record"){history=[{label:"start",s:snapshot()}];cursor=1}$("historyInfo").textContent="";$("modeLabel").textContent=({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m];$("cpuModeLabel").textContent=({cpu40:"CPU対戦：40 LINE対決",cpuBattle:"CPU対戦：通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m]||"CPU対戦";if(cpu){const cc=getChar(selectedChar2);$("youMatchCard").dataset.avatar=getChar(selectedChar1).emoji;$("cpuMatchCard").dataset.avatar=cc.emoji;[["youMatchCard",getChar(selectedChar1)],["cpuMatchCard",cc]].forEach(([id,ch])=>{const card=$(id);let portrait=card.querySelector(".matchPortrait");if(!portrait){portrait=document.createElement("div");portrait.className="matchPortrait";card.prepend(portrait)}portrait.innerHTML=portraitSvg(ch)});$("cpuModeLabel").textContent+=` ／ CPU：${cc.name}（${cc.style}）`;$("youNameLabel").textContent=`YOU：${getChar(selectedChar1).name}`;$("cpuNameLabel").textContent=`CPU：${cc.name}`;$("youBoard").title=`${getChar(selectedChar1).name}`;$("cpuBoard").title=cc.name;}else{$("modeLabel").textContent+=` ／ ${getChar(selectedChar1).name}`;}if(m==="active")generateActiveTerrain(g);$("stateLabel").textContent="プレイ中";$("matchState").textContent="対戦中";$("soloArea").classList.toggle("hidden",(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("cpuArea").classList.toggle("hidden",!(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("controls").classList.toggle("hidden",m==="onlineSpectator");$("restartBtn").classList.toggle("hidden",m==="onlineSpectator");$("pauseBtn").classList.toggle("hidden",m==="onlineSpectator");document.querySelectorAll(".recordOnly").forEach(b=>b.classList.toggle("hidden",m!=="record"));$("pauseBtn").textContent="一時停止";show("game");render();last=0;fall=0;cpuClock=0;cpuPlan=null;cpuAnimating=false;cpuActionClock=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);startMusic()}
+function show(id){if(id!=="game"&&id!=="duoGame"){stopMusic();duoPaused=true;paused=true;}document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[mode],free:"自由配置で譜面を作成",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";cancelAnimationFrame(raf)}
 function drawBoard(canvas,s,ghost=true){let c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle="#080d16";c.fillRect(0,0,canvas.width,canvas.height);let cw=canvas.width/W,ch=canvas.height/H; c.strokeStyle="#202a3e";for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*cw,0);c.lineTo(x*cw,canvas.height);c.stroke()}for(let y=0;y<=H;y++){c.beginPath();c.moveTo(0,y*ch);c.lineTo(canvas.width,y*ch);c.stroke()}s.board.forEach((r,y)=>r.forEach((v,x)=>{if(v)cell(c,x,y,v,cw,ch)}));if(s.active&&!s.over){if(ghost){
  let p={...s.active};while(valid(s,{...p,y:p.y+1}))p.y++;
  cells(p).forEach(([x,y])=>{
@@ -469,9 +543,9 @@ if(canvas.id==="board"&&s.active&&s.active.type==="T"&&$("tspinSupport")?.checke
 cells(s.active).forEach(([x,y])=>{if(y>=0)cell(c,x,y,C[s.active.type],cw,ch)})}}
 function cell(c,x,y,col,w,h,a=1){c.globalAlpha=a;c.fillStyle=col;c.fillRect(x*w+1,y*h+1,w-2,h-2);c.fillStyle="#ffffff35";c.fillRect(x*w+2,y*h+2,w-4,Math.max(2,h*.08));c.globalAlpha=1}
 function mini(el,t){el.innerHTML="";if(!t)return;let c=document.createElement("canvas");c.width=100;c.height=42;let z=14,a=SH[t],minX=Math.min(...a.map(v=>v[0])),maxX=Math.max(...a.map(v=>v[0])),minY=Math.min(...a.map(v=>v[1])),maxY=Math.max(...a.map(v=>v[1])),ox=(100-(maxX-minX+1)*z)/2,oy=(42-(maxY-minY+1)*z)/2,cc=c.getContext("2d");a.forEach(([x,y])=>{cc.fillStyle=C[t];cc.fillRect(ox+(x-minX)*z,oy+(y-minY)*z,z-2,z-2)});el.append(c)}
-function render(){if(!g)return;drawBoard($("board"),g);mini($("holdPreview"),g.hold);$("nextPreview").innerHTML="";g.q.slice(0,5).forEach(t=>{let d=document.createElement("div");d.className="nextItem";$("nextPreview").append(d);mini(d,t)});$("score").textContent=g.score;$("lines").textContent=g.lines;$("level").textContent=g.level;if(mode==="cpu40"||mode==="cpuBattle"){drawBoard($("youBoard"),g,true);drawBoard($("cpuBoard"),cpu,true);$("youLines").textContent=g.lines;$("cpuLines").textContent=cpu.lines}}
+function render(){if(!g)return;drawBoard($("board"),g);mini($("holdPreview"),g.hold);$("nextPreview").innerHTML="";g.q.slice(0,5).forEach(t=>{let d=document.createElement("div");d.className="nextItem";$("nextPreview").append(d);mini(d,t)});$("score").textContent=g.score;$("lines").textContent=g.lines;$("level").textContent=g.level;if(mode==="cpu40"||mode==="cpuBattle"){drawBoard($("youBoard"),g,true);drawBoard($("cpuBoard"),cpu,true);$("youLines").textContent=g.lines;$("cpuLines").textContent=cpu.lines}else if(mode==="onlineBattle"||mode==="online40"){drawBoard($("youBoard"),g,true);if(onlineOpponentState){drawBoard($("cpuBoard"),onlineOpponentState,true);$("cpuLines").textContent=onlineOpponentState.lines||0;}$("youLines").textContent=g.lines;}else if(mode==="onlineSpectator"){if(onlineSpectatorStates[0])drawBoard($("youBoard"),onlineSpectatorStates[0],true);if(onlineSpectatorStates[1])drawBoard($("cpuBoard"),onlineSpectatorStates[1],true);$("youLines").textContent=onlineSpectatorStates[0]?.lines||0;$("cpuLines").textContent=onlineSpectatorStates[1]?.lines||0;}}
 function addGarbage(s,n){for(let i=0;i<n;i++){s.board.shift();let row=Array(W).fill("#68758e"),hole=Math.floor(Math.random()*W);row[hole]=null;s.board.push(row)}if(s.board[0].some(Boolean))s.over=true}
-function lock(s,isCpu=false){const tspin=isCpu?isTSpin(s):isTSpin(s);cells(s.active).forEach(([x,y])=>{if(y>=0&&y<H)s.board[y][x]=C[s.active.type]});let n=0;for(let y=H-1;y>=0;y--)if(s.board[y].every(Boolean)){s.board.splice(y,1);s.board.unshift(Array(W).fill(null));n++;y++}if(tspin){s.score+=(n===0?400:n===1?800:n===2?1200:1600)*s.level;if(isCpu)$("cpuNameLabel").textContent=`CPU：${getChar(selectedChar2).name}（T-SPIN！）`;}if(n){s.lines+=n;s.score+=[0,100,300,500,800][n]*s.level;s.level=1+Math.floor(s.lines/10);if(!isCpu&&mode==="active"){activePower+=([0,1,2,4,7][n]||0);}if(mode==="cpuBattle"){let attack=tspin?(n===0?0:n===1?2:n===2?4:6):(n===2?1:n===3?2:n>=4?4:0);if(attack){if(isCpu)addGarbage(g,attack);else addGarbage(cpu,attack)}}}if(!isCpu&&mode==="active"&&!activeTerrainRemaining(s)){generateActiveTerrain(s);s.score+=500; sound(1040,.22,"triangle",.04); }spawn(s);s.lastRotate=false;if(!isCpu){record("lock");sound(tspin?880:(n?720:180),tspin?.22:(n?.18:.06),tspin?"sawtooth":(n?"triangle":"square"),.045);if(n>=4)sound(980,.2,"sawtooth",.025);if(tspin)speakEvent("tspin");else if(n>=4)speakEvent("four");else if(n)speakEvent("clear")}else if(n){sound(520,.1,"triangle",.02);speakEvent(tspin?"tspin":n>=4?"four":"clear",selectedChar2)}}
+function lock(s,isCpu=false){const tspin=isCpu?isTSpin(s):isTSpin(s);cells(s.active).forEach(([x,y])=>{if(y>=0&&y<H)s.board[y][x]=C[s.active.type]});let n=0;for(let y=H-1;y>=0;y--)if(s.board[y].every(Boolean)){s.board.splice(y,1);s.board.unshift(Array(W).fill(null));n++;y++}if(tspin){s.score+=(n===0?400:n===1?800:n===2?1200:1600)*s.level;if(isCpu)$("cpuNameLabel").textContent=`CPU：${getChar(selectedChar2).name}（T-SPIN！）`;}if(n){s.lines+=n;s.score+=[0,100,300,500,800][n]*s.level;s.level=1+Math.floor(s.lines/10);if(!isCpu&&mode==="active"){activePower+=([0,1,2,4,7][n]||0);}if(mode==="cpuBattle"){let attack=tspin?(n===0?0:n===1?2:n===2?4:6):(n===2?1:n===3?2:n>=4?4:0);if(attack){if(isCpu)addGarbage(g,attack);else addGarbage(cpu,attack)}}if(mode==="onlineBattle"&&!isCpu){const attack=tspin?(n===0?0:n===1?2:n===2?4:6):(n===2?1:n===3?2:n>=4?4:0);if(attack)onlineAttackSeq+=attack;}}if(!isCpu&&mode==="active"&&!activeTerrainRemaining(s)){generateActiveTerrain(s);s.score+=500; sound(1040,.22,"triangle",.04); }spawn(s);s.lastRotate=false;if(!isCpu){record("lock");sound(tspin?880:(n?720:180),tspin?.22:(n?.18:.06),tspin?"sawtooth":(n?"triangle":"square"),.045);if(n>=4)sound(980,.2,"sawtooth",.025);if(tspin)speakEvent("tspin");else if(n>=4)speakEvent("four");else if(n)speakEvent("clear")}else if(n){sound(520,.1,"triangle",.02);speakEvent(tspin?"tspin":n>=4?"four":"clear",selectedChar2)}if(!isCpu&&(mode==="onlineBattle"||mode==="online40"))publishOnlineState(true);}
 function kickTests(type,from,to){
  const key=from+">"+to;
  const jl={
@@ -514,10 +588,10 @@ function isTSpin(s){
  }
  return count>=3;
 }
-function playerAct(a){if(!g||g.over||paused||mode==="free")return;if(a==="left"||a==="right"||a==="down"){let p={...g.active,x:g.active.x+(a==="left"?-1:a==="right"?1:0),y:g.active.y+(a==="down"?1:0)};if(valid(g,p)){g.active=p;g.lastRotate=false;if(a==="down")g.score++;record(a);sound(a==="down"?110:240,.035,"square",.018);render()}else if(a==="down")lock(g)}
+function playerAct(a){if(!g||g.over||paused||mode==="free"||mode==="onlineSpectator")return;if(a==="left"||a==="right"||a==="down"){let p={...g.active,x:g.active.x+(a==="left"?-1:a==="right"?1:0),y:g.active.y+(a==="down"?1:0)};if(valid(g,p)){g.active=p;g.lastRotate=false;if(a==="down")g.score++;record(a);sound(a==="down"?110:240,.035,"square",.018);render()}else if(a==="down")lock(g)}
 if(a==="rotate"||a==="rotateCCW"){if(rotatePiece(g,a==="rotate"?1:-1)){record(a);sound(390,.05,"sine",.025);render()}}
 if(a==="drop"){let n=0;while(valid(g,{...g.active,y:g.active.y+1})){g.active.y++;n++}g.lastRotate=false;g.score+=n*2;sound(95,.12,"triangle",.06);lock(g);render()}
-if(a==="hold"&&!g.holdUsed){let t=g.active.type;if(g.hold){g.active=make(g.hold);g.hold=t}else{g.hold=t;spawn(g)}g.holdUsed=true;record(a);sound(330,.07,"sine",.03);render()}}
+if(a==="hold"&&!g.holdUsed){let t=g.active.type;if(g.hold){g.active=make(g.hold);g.hold=t}else{g.hold=t;spawn(g)}g.holdUsed=true;record(a);sound(330,.07,"sine",.03);render()}if(mode==="onlineBattle"||mode==="online40")publishOnlineState(true)}
 function boardAfterPlacement(s,p){
  const b=s.board.map(r=>r.slice());
  cells(p).forEach(([x,y])=>{if(y>=0&&y<H)b[y][x]=1});
@@ -666,7 +740,8 @@ function cpuStep(){
  cpuAnimating=false;cpuPlan=null;lock(cpu,true);render();
 }
 function cpuMove(){cpuBeginTurn()}
-function loop(t){if(!g||paused||!$("game").classList.contains("active"))return;pollGamepads();if(!last)last=t;let dt=t-last;last=t;fall+=dt;if(mode==="survival"&&!g.over){survivalClock+=dt;const interval=Math.max(2200,9000-g.level*420);if(survivalClock>=interval){survivalClock=0;addGarbage(g,1);sound(145,.12,"sawtooth",.035);if(g.over){$("stateLabel").textContent="サバイバル失敗！";}}}if(fall>Math.max(100,800-(g.level-1)*55)){fall=0;let p={...g.active,y:g.active.y+1};if(valid(g,p)){g.active=p;record("fall")}else lock(g)}if(mode==="cpu40"||mode==="cpuBattle"){cpuClock+=dt;if(!cpuAnimating&&cpuClock>getChar(selectedChar2).delay){cpuClock=0;cpuMove()}if(cpuAnimating){cpuActionClock+=dt;if(cpuActionClock>Math.max(96,getChar(selectedChar2).delay/4)){cpuActionClock=0;cpuStep()}}if(mode==="cpu40"?(g.over||cpu.over||g.lines>=40||cpu.lines>=40):(g.over||cpu.over)){paused=true;let msg=g.over?"CPUの勝ち！":cpu.over?"あなたの勝ち！":g.lines>=40?"あなたの勝ち！":"CPUの勝ち！";$("matchState").textContent=msg;$("stateLabel").textContent=msg;showCpuResult(msg.startsWith("あなたの勝ち")||msg.startsWith("YOU"));sound(600,.25,"triangle",.05);speakEvent(g.over?"lose":"win",selectedChar1)}}if(mode==="endless40"&&g.lines>=40){paused=true;$("stateLabel").textContent="40 LINE CLEAR！";sound(900,.3,"triangle",.05)}if(g.over&&mode!=="cpu40"&&mode!=="cpuBattle"){$("stateLabel").textContent=mode==="survival"?"サバイバル失敗！":"ゲームオーバー";sound(130,.3,"sawtooth",.04);paused=true;speakEvent("lose",selectedChar1)}render();if(!paused)raf=requestAnimationFrame(loop)}
+function loop(t){if(!g||paused||!$("game").classList.contains("active"))return;pollGamepads();if(!last)last=t;let dt=t-last;last=t;if(mode!=="onlineSpectator")fall+=dt;if(mode==="survival"&&!g.over){survivalClock+=dt;const interval=Math.max(2200,9000-g.level*420);if(survivalClock>=interval){survivalClock=0;addGarbage(g,1);sound(145,.12,"sawtooth",.035);if(g.over){$("stateLabel").textContent="サバイバル失敗！";}}}if(mode!=="onlineSpectator"&&fall>Math.max(100,800-(g.level-1)*55)){fall=0;let p={...g.active,y:g.active.y+1};if(valid(g,p)){g.active=p;record("fall")}else lock(g)}if(mode==="onlineBattle"||mode==="online40"){if(Date.now()-onlineLastPublish>300)publishOnlineState();if(mode==="online40"&&g.lines>=40)finishOnlineMatch(true,"40 LINEを先に達成しました。");if(g.over&&!onlineResultWritten)finishOnlineMatch(false,"ゲームオーバーになりました。");}
+if(mode==="cpu40"||mode==="cpuBattle"){cpuClock+=dt;if(!cpuAnimating&&cpuClock>getChar(selectedChar2).delay){cpuClock=0;cpuMove()}if(cpuAnimating){cpuActionClock+=dt;if(cpuActionClock>Math.max(96,getChar(selectedChar2).delay/4)){cpuActionClock=0;cpuStep()}}if(mode==="cpu40"?(g.over||cpu.over||g.lines>=40||cpu.lines>=40):(g.over||cpu.over)){paused=true;let msg=g.over?"CPUの勝ち！":cpu.over?"あなたの勝ち！":g.lines>=40?"あなたの勝ち！":"CPUの勝ち！";$("matchState").textContent=msg;$("stateLabel").textContent=msg;showCpuResult(msg.startsWith("あなたの勝ち")||msg.startsWith("YOU"));sound(600,.25,"triangle",.05);speakEvent(g.over?"lose":"win",selectedChar1)}}if(mode==="endless40"&&g.lines>=40){paused=true;$("stateLabel").textContent="40 LINE CLEAR！";sound(900,.3,"triangle",.05)}if(g.over&&mode!=="cpu40"&&mode!=="cpuBattle"&&mode!=="onlineBattle"&&mode!=="online40"){$("stateLabel").textContent=mode==="survival"?"サバイバル失敗！":"ゲームオーバー";sound(130,.3,"sawtooth",.04);paused=true;speakEvent("lose",selectedChar1)}render();if(!paused)raf=requestAnimationFrame(loop)}
 function togglePause(){if(!g)return;paused=!paused;if(paused)stopMusic();else startMusic();$("pauseBtn").textContent=paused?"再開":"一時停止";$("stateLabel").textContent=paused?"一時停止中":"プレイ中";if(!paused){last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}}
 function rewind(){if(mode!=="record"||cursor<=1)return;cursor--;g=JSON.parse(JSON.stringify(history[cursor-1].s));history=history.slice(0,cursor);paused=true;$("pauseBtn").textContent="再開";$("stateLabel").textContent="巻き戻し中";$("historyInfo").textContent="記録 "+(cursor-1);render()}
 function duoStart(){
@@ -694,7 +769,7 @@ function openCharacterSelect(m){pendingMode=m;const isDuo=m==="duo",isCpu=m==="c
 function beginPendingMode(){if(pendingMode==="duo")duoStart();else if(pendingMode==="free"){free=empty();$("freeCharName").textContent=`プレイヤー：${getChar(selectedChar1).name}`;show("free");drawFree()}else start(pendingMode)}
 function requestMode(m){openCharacterSelect(m)}
 
-$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("refreshRoomsBtn").onclick=refreshPublicRooms;$("quickChatButtons").querySelectorAll("button[data-chat]").forEach(b=>b.onclick=()=>sendQuickChat(b.dataset.chat));$("leaveOnlineRoomBtn").onclick=leaveOnlineRoom;$("copyRoomCodeBtn").onclick=()=>{if(!activeRoomCode)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRoomCode).then(()=>alert("ルームコードをコピーしました。")).catch(()=>alert("ルームコード："+activeRoomCode));else alert("ルームコード："+activeRoomCode)};$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("autoMatchBtn").onclick=autoMatchOnline;$("startOnlineMatchBtn").onclick=beginOnlineMatch;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("watchRoomBtn").onclick=()=>joinOnlineRoom(undefined,"spectator");$("refreshRoomsBtn").onclick=refreshPublicRooms;$("quickChatButtons").querySelectorAll("button[data-chat]").forEach(b=>b.onclick=()=>sendQuickChat(b.dataset.chat));$("leaveOnlineRoomBtn").onclick=leaveOnlineRoom;$("copyRoomCodeBtn").onclick=()=>{if(!activeRoomCode)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRoomCode).then(()=>alert("ルームコードをコピーしました。")).catch(()=>alert("ルームコード："+activeRoomCode));else alert("ルームコード："+activeRoomCode)};$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 $("soundOn").addEventListener("change",()=>{$("seEnabled").checked=$("soundOn").checked;});
 
 $("tspinSupport").addEventListener("change",()=>{try{localStorage.setItem("ts_tspin_support",$("tspinSupport").checked?"1":"0")}catch(e){}if(g)render()});

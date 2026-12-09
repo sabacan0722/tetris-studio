@@ -421,7 +421,7 @@ function cells(p){
 }
 function valid(s,p){return cells(p).every(([x,y])=>x>=0&&x<W&&y<H&&(y<0||!s.board[y][x]))}
 function spawn(s){s.active=make(s.q.shift());s.q.push(next(s));s.holdUsed=false;if(!valid(s,s.active))s.over=true}
-function initState(s){s.board=empty();s.bag=[];s.q=[];for(let i=0;i<5;i++)s.q.push(next(s));s.hold=null;s.holdUsed=false;s.score=0;s.lines=0;s.level=1;s.over=false;spawn(s)}
+function initState(s,queueSize=5){s.board=empty();s.bag=[];s.q=[];for(let i=0;i<queueSize;i++)s.q.push(next(s));s.hold=null;s.holdUsed=false;s.score=0;s.lines=0;s.level=1;s.over=false;spawn(s)}
 function generateActiveTerrain(s){
  s.board=empty();
  const rows=5+Math.floor(Math.random()*3);
@@ -453,7 +453,7 @@ function stopMusic(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
 function syncAudioSettings(){seVolume=+$('seVolume').value/100;bgmVolume=+$('bgmVolume').value/100;bgmEnabled=$('bgmEnabled').checked;$('seValue').textContent=Math.round(seVolume*100)+'%';$('bgmValue').textContent=Math.round(bgmVolume*100)+'%';$('soundOn').checked=$('seEnabled').checked;if(bgmEnabled&&bgmVolume>0&&$('game').classList.contains('active')&&!paused)startMusic();else stopMusic()}
 function snapshot(){return JSON.parse(JSON.stringify(g))}
 function record(label){if(mode!=="record")return;history=history.slice(0,cursor);history.push({label,s:snapshot()});cursor=history.length;$("historyInfo").textContent="記録 "+Math.max(0,cursor-1)}
-function start(m){mode=m;g=state();initState(g);survivalClock=0;activePower=0;activeStage=0;$("matchResultBanner").className="matchResultBanner";$("matchResultBanner").textContent="";cpu=(m==="cpu40"||m==="cpuBattle")?state():null;if(cpu)initState(cpu);paused=false;history=[];cursor=0;if(mode==="record"){history=[{label:"start",s:snapshot()}];cursor=1}$("historyInfo").textContent="";$("modeLabel").textContent=({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦"})[m];$("cpuModeLabel").textContent=({cpu40:"CPU対戦：40 LINE対決",cpuBattle:"CPU対戦：通常対戦"})[m]||"CPU対戦";if(cpu){const cc=getChar(selectedChar2);$("youMatchCard").dataset.avatar=getChar(selectedChar1).emoji;$("cpuMatchCard").dataset.avatar=cc.emoji;[["youMatchCard",getChar(selectedChar1)],["cpuMatchCard",cc]].forEach(([id,ch])=>{const card=$(id);let portrait=card.querySelector(".matchPortrait");if(!portrait){portrait=document.createElement("div");portrait.className="matchPortrait";card.prepend(portrait)}portrait.innerHTML=portraitSvg(ch)});$("cpuModeLabel").textContent+=` ／ CPU：${cc.name}（${cc.style}）`;$("youNameLabel").textContent=`YOU：${getChar(selectedChar1).name}`;$("cpuNameLabel").textContent=`CPU：${cc.name}`;$("youBoard").title=`${getChar(selectedChar1).name}`;$("cpuBoard").title=cc.name;}else{$("modeLabel").textContent+=` ／ ${getChar(selectedChar1).name}`;}if(m==="active")generateActiveTerrain(g);$("stateLabel").textContent="プレイ中";$("matchState").textContent="対戦中";$("soloArea").classList.toggle("hidden",(m==="cpu40"||m==="cpuBattle"));$("cpuArea").classList.toggle("hidden",!(m==="cpu40"||m==="cpuBattle"));document.querySelectorAll(".recordOnly").forEach(b=>b.classList.toggle("hidden",m!=="record"));$("pauseBtn").textContent="一時停止";show("game");render();last=0;fall=0;cpuClock=0;cpuPlan=null;cpuAnimating=false;cpuActionClock=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);startMusic()}
+function start(m){mode=m;g=state();initState(g);survivalClock=0;activePower=0;activeStage=0;$("matchResultBanner").className="matchResultBanner";$("matchResultBanner").textContent="";cpu=(m==="cpu40"||m==="cpuBattle")?state():null;if(cpu)initState(cpu,12);paused=false;history=[];cursor=0;if(mode==="record"){history=[{label:"start",s:snapshot()}];cursor=1}$("historyInfo").textContent="";$("modeLabel").textContent=({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦"})[m];$("cpuModeLabel").textContent=({cpu40:"CPU対戦：40 LINE対決",cpuBattle:"CPU対戦：通常対戦"})[m]||"CPU対戦";if(cpu){const cc=getChar(selectedChar2);$("youMatchCard").dataset.avatar=getChar(selectedChar1).emoji;$("cpuMatchCard").dataset.avatar=cc.emoji;[["youMatchCard",getChar(selectedChar1)],["cpuMatchCard",cc]].forEach(([id,ch])=>{const card=$(id);let portrait=card.querySelector(".matchPortrait");if(!portrait){portrait=document.createElement("div");portrait.className="matchPortrait";card.prepend(portrait)}portrait.innerHTML=portraitSvg(ch)});$("cpuModeLabel").textContent+=` ／ CPU：${cc.name}（${cc.style}）`;$("youNameLabel").textContent=`YOU：${getChar(selectedChar1).name}`;$("cpuNameLabel").textContent=`CPU：${cc.name}`;$("youBoard").title=`${getChar(selectedChar1).name}`;$("cpuBoard").title=cc.name;}else{$("modeLabel").textContent+=` ／ ${getChar(selectedChar1).name}`;}if(m==="active")generateActiveTerrain(g);$("stateLabel").textContent="プレイ中";$("matchState").textContent="対戦中";$("soloArea").classList.toggle("hidden",(m==="cpu40"||m==="cpuBattle"));$("cpuArea").classList.toggle("hidden",!(m==="cpu40"||m==="cpuBattle"));document.querySelectorAll(".recordOnly").forEach(b=>b.classList.toggle("hidden",m!=="record"));$("pauseBtn").textContent="一時停止";show("game");render();last=0;fall=0;cpuClock=0;cpuPlan=null;cpuAnimating=false;cpuActionClock=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);startMusic()}
 function show(id){if(id!=="game"&&id!=="duoGame"){stopMusic();duoPaused=true;paused=true;}document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦"})[mode],free:"自由配置で譜面を作成",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";cancelAnimationFrame(raf)}
 function drawBoard(canvas,s,ghost=true){let c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle="#080d16";c.fillRect(0,0,canvas.width,canvas.height);let cw=canvas.width/W,ch=canvas.height/H; c.strokeStyle="#202a3e";for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*cw,0);c.lineTo(x*cw,canvas.height);c.stroke()}for(let y=0;y<=H;y++){c.beginPath();c.moveTo(0,y*ch);c.lineTo(canvas.width,y*ch);c.stroke()}s.board.forEach((r,y)=>r.forEach((v,x)=>{if(v)cell(c,x,y,v,cw,ch)}));if(s.active&&!s.over){if(ghost){
  let p={...s.active};while(valid(s,{...p,y:p.y+1}))p.y++;
@@ -578,9 +578,26 @@ function enumerateCpuPlacements(s,type,allowTspin=false){
 }
 function cpuBestPlacement(s,type,allowTspin=false,lookahead=true){
  let candidates=enumerateCpuPlacements(s,type,allowTspin);
- if(lookahead&&candidates.length){
-  const nextType=s.q&&s.q.length?s.q[0]:null;
-  if(nextType){for(const c of candidates){const shadow={board:c.board};const replies=enumerateCpuPlacements(shadow,nextType,allowTspin);let best=-99999;for(const r of replies)if(r.score>best)best=r.score;c.score+=.88*(best===-99999?0:best)}}
+ if(lookahead&&candidates.length&&s.q&&s.q.length){
+  // CPU専用：現在のミノに続くNEXT最大12個をビームサーチで先読みする。
+  // 全候補を総当たりせず、各段階の上位8経路を残して負荷を抑える。
+  const beamWidth=8,depth=Math.min(12,s.q.length);
+  let beam=candidates.map(root=>({board:root.board,score:root.score,root}));
+  for(let i=0;i<depth&&beam.length;i++){
+   const nextType=s.q[i],expanded=[];
+   for(const node of beam){
+    const replies=enumerateCpuPlacements({board:node.board},nextType,allowTspin);
+    for(const r of replies){
+     expanded.push({board:r.board,score:node.score+Math.pow(.86,i+1)*r.score,root:node.root});
+    }
+   }
+   expanded.sort((a,b)=>b.score-a.score);
+   beam=expanded.slice(0,beamWidth);
+  }
+  const rootScores=new Map();
+  for(const node of beam){const old=rootScores.get(node.root);if(old===undefined||node.score>old)rootScores.set(node.root,node.score)}
+  for(const c of candidates)c.score=rootScores.has(c)?rootScores.get(c):-Infinity;
+  candidates=candidates.filter(c=>Number.isFinite(c.score));
  }
  candidates.sort((a,b)=>b.score-a.score);
  return {best:candidates[0]||null,candidates};
@@ -598,7 +615,8 @@ function cpuChoosePlan(){
  if(!cpu.holdUsed){
   const heldType=cpu.hold||cpu.q[0];
   if(heldType){
-   const alt=cpuBestPlacement(cpu,heldType,ch.level>=3).best;
+   const altState=cpu.hold?cpu:{...cpu,q:cpu.q.slice(1)};
+   const alt=cpuBestPlacement(altState,heldType,ch.level>=3).best;
    if(alt&&(!chosen||alt.score>chosen.score+1.25)){
     const old=cpu.active.type;
     if(cpu.hold){cpu.active=make(cpu.hold);cpu.hold=old;}

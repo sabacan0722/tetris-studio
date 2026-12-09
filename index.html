@@ -247,13 +247,70 @@ const types=Object.keys(SH),$=id=>document.getElementById(id);
 // Firebase web configuration supplied by the project owner.
 const firebaseConfig={apiKey:"AIzaSyDwMQvOeWMrSrGDuLIPkgNfWpwvVW4Dh9Y",authDomain:"tetris-studio.firebaseapp.com",databaseURL:"https://tetris-studio-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"tetris-studio",storageBucket:"tetris-studio.firebasestorage.app",messagingSenderId:"874393842457",appId:"1:874393842457:web:d61f37a54ac65aeeaf0b88",measurementId:"G-TH8MN68SDP"};
 let fbAuth=null,fbDb=null,fbUser=null,fbReady=Promise.resolve(false),roomListListener=null;
-let activeRoomCode=null,activeRoomMeta=null,playersListener=null,chatListener=null;
+let activeRoomCode=null,activeRoomMeta=null,playersListener=null,chatListener=null,roomMetaListener=null,leavingRoom=false;
 function setFirebaseStatus(msg){const el=$("firebaseStatus");if(el)el.textContent=msg}
 function initFirebase(){if(!window.firebase){setFirebaseStatus("Firebase SDKを読み込めません。オンライン機能にはインターネット接続が必要です。");return}try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.database();fbReady=new Promise(resolve=>{const unsub=fbAuth.onAuthStateChanged(async user=>{if(user){fbUser=user;unsub();setFirebaseStatus("Firebaseに接続しました。匿名アカウントで利用中です。");resolve(true)}else{try{await fbAuth.signInAnonymously()}catch(e){unsub();setFirebaseStatus("認証エラー："+e.message);resolve(false)}}})})}catch(e){setFirebaseStatus("Firebase初期化エラー："+e.message)}}
 async function passwordDigest(password,salt){const data=new TextEncoder().encode(salt+":"+password);const hash=await crypto.subtle.digest("SHA-256",data);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function makeRoomCode(){return String(Math.floor(100000+Math.random()*900000))}
-function showRoomList(snapshot){const root=$("publicRoomList");if(!root)return;root.innerHTML="";const rooms=[];snapshot.forEach(child=>{const v=child.val();if(v&&v.status==="waiting")rooms.push({id:child.key,...v})});rooms.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));if(!rooms.length){root.innerHTML='<div class="roomItem">現在、公開ルームはありません。</div>';return}rooms.slice(0,20).forEach(r=>{const row=document.createElement("div");row.className="roomItem";const info=document.createElement("div");const title=document.createElement("b");title.textContent=`${r.passwordProtected?"🔒":"🌐"} ${r.id}`;const detail=document.createElement("small");detail.textContent=`${r.modeLabel} ／ ${r.sets}セット・${r.rounds}本`;info.append(title,detail);const btn=document.createElement("button");btn.textContent="参加";btn.onclick=()=>{$("joinRoomCode").value=r.id;$ ("joinRoomPassword").focus()};row.append(info,btn);root.appendChild(row)})}
-async function refreshPublicRooms(){if(!fbDb||!await fbReady)return;try{if(roomListListener)roomListListener.off();roomListListener=fbDb.ref("publicRooms").orderByChild("createdAt").limitToLast(30);roomListListener.on("value",showRoomList,e=>setFirebaseStatus("ルーム一覧エラー："+e.message))}catch(e){setFirebaseStatus("ルーム一覧エラー："+e.message)}}
+async function showRoomList(snapshot){
+ const root=$("publicRoomList");if(!root)return;
+ root.innerHTML="";
+ const candidates=[];
+ snapshot.forEach(child=>{const v=child.val();if(v&&v.status==="waiting")candidates.push({id:child.key,...v})});
+ const verified=await Promise.all(candidates.map(async room=>{
+  try{
+   const [metaSnap,playersSnap]=await Promise.all([
+    fbDb.ref(`rooms/${room.id}/meta`).once("value"),
+    fbDb.ref(`rooms/${room.id}/players`).once("value")
+   ]);
+   if(!metaSnap.exists())return null;
+   const meta=metaSnap.val()||{};
+   if(meta.status!=="waiting")return null;
+   let onlineCount=0;
+   playersSnap.forEach(player=>{if(player.val()&&player.val().online===true)onlineCount++});
+   if(onlineCount===0)return null;
+   return room;
+  }catch(e){return null}
+ }));
+ const rooms=verified.filter(Boolean);
+ rooms.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ if(!rooms.length){root.innerHTML='<div class="roomItem">現在、参加可能な公開ルームはありません。</div>';return}
+ rooms.slice(0,20).forEach(r=>{
+  const row=document.createElement("div");row.className="roomItem";
+  const info=document.createElement("div");
+  const title=document.createElement("b");title.textContent=`${r.passwordProtected?"🔒":"🌐"} ${r.id}`;
+  const detail=document.createElement("small");detail.textContent=`${r.modeLabel} ／ ${r.sets}セット・${r.rounds}本`;
+  info.append(title,detail);
+  const btn=document.createElement("button");btn.textContent="参加";
+  btn.onclick=()=>{$("joinRoomCode").value=r.id;$("joinRoomPassword").focus()};
+  row.append(info,btn);root.appendChild(row);
+ });
+}
+async function refreshPublicRooms(){if(!fbDb||!await fbReady)return;try{if(roomListListener)roomListListener.off();roomListListener=fbDb.ref("publicRooms").orderByChild("createdAt").limitToLast(30);roomListListener.on("value",snap=>showRoomList(snap).catch(e=>setFirebaseStatus("ルーム一覧エラー："+e.message)),e=>setFirebaseStatus("ルーム一覧エラー："+e.message))}catch(e){setFirebaseStatus("ルーム一覧エラー："+e.message)}}
+async function registerRoomDisconnect(code,isHost){
+ try{
+  const tasks=[fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).onDisconnect().remove()];
+  if(isHost){
+   tasks.push(fbDb.ref(`rooms/${code}/meta`).onDisconnect().remove());
+   tasks.push(fbDb.ref(`publicRooms/${code}`).onDisconnect().remove());
+  }
+  await Promise.all(tasks);return true;
+ }catch(e){console.warn("onDisconnectの登録に失敗しました",e);return false}
+}
+function stopOnlineRoomListeners(){
+ if(playersListener)playersListener.off();
+ if(chatListener)chatListener.off();
+ if(roomMetaListener)roomMetaListener.off();
+ playersListener=null;chatListener=null;roomMetaListener=null;
+}
+async function handleRoomClosed(code){
+ if(activeRoomCode!==code||leavingRoom)return;
+ stopOnlineRoomListeners();
+ try{if(fbDb&&fbUser)await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).remove()}catch(e){}
+ activeRoomCode=null;activeRoomMeta=null;
+ show("internetLobby");refreshPublicRooms();
+ alert("ホストが退出したため、ルームは終了しました。");
+}
 async function enterOnlineRoom(code,meta){
  activeRoomCode=code;activeRoomMeta=meta||null;
  $("activeRoomCode").textContent=code;
@@ -261,17 +318,19 @@ async function enterOnlineRoom(code,meta){
  $("onlineParticipants").innerHTML='<div class="participant">参加者を読み込み中…</div>';
  $("onlineChatMessages").innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
  show("onlineRoom");
- if(playersListener)playersListener.off();if(chatListener)chatListener.off();
+ stopOnlineRoomListeners();
+ roomMetaListener=fbDb.ref(`rooms/${code}/meta`);
+ roomMetaListener.on("value",snap=>{if(!snap.exists()&&activeRoomCode===code&&!leavingRoom)handleRoomClosed(code)},e=>{$("activeRoomDetails").textContent="ルーム状態エラー："+e.message});
  playersListener=fbDb.ref(`rooms/${code}/players`);
  playersListener.on("value",snap=>{
   const root=$("onlineParticipants");root.innerHTML="";let count=0;
-  snap.forEach(child=>{count++;const v=child.val()||{};const row=document.createElement("div");row.className="participant";
+  snap.forEach(child=>{const v=child.val()||{};if(v.online!==true)return;count++;const row=document.createElement("div");row.className="participant";
    const name=document.createElement("b");name.textContent=v.role==="host"?"👑 ホスト":"👤 プレイヤー";
    const tag=document.createElement("span");tag.textContent=getChar(v.character).name;row.append(name,tag);root.appendChild(row);
   });
   if(!count)root.innerHTML='<div class="participant">参加者はいません。</div>';
  },e=>{$("activeRoomDetails").textContent="参加者一覧エラー："+e.message});
- chatListener=fbDb.ref(`rooms/${code}/chat`).limitToLast(30);
+ chatListener=fbDb.ref(`rooms/${code}/quickChat`).limitToLast(30);
  chatListener.on("value",snap=>{
   const root=$("onlineChatMessages");root.innerHTML="";let count=0;
   snap.forEach(child=>{count++;const v=child.val()||{};const line=document.createElement("div");line.className="chatLine";line.textContent=`${v.name||"プレイヤー"}：${v.text||""}`;root.appendChild(line)});
@@ -290,9 +349,11 @@ async function createOnlineRoom(){
  const publicInfo={hostUid:fbUser.uid,modeLabel,sets,rounds,passwordProtected:enabled,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
  try{
   const updates={};updates[`rooms/${code}/meta`]=meta;
-  updates[`rooms/${code}/players/${fbUser.uid}`]={role:"host",character:selectedChar1,name:"プレイヤー",joinedAt:firebase.database.ServerValue.TIMESTAMP};
+  updates[`rooms/${code}/players/${fbUser.uid}`]={role:"host",character:selectedChar1,name:"プレイヤー",online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP};
   updates[`publicRooms/${code}`]=publicInfo;await fbDb.ref().update(updates);
+  const disconnectReady=await registerRoomDisconnect(code,true);
   $("joinRoomCode").value=code;await enterOnlineRoom(code,meta);refreshPublicRooms();
+  if(!disconnectReady)setFirebaseStatus("ルームは作成されましたが、切断時の自動退出登録に失敗しました。");
  }catch(e){alert("ルーム作成に失敗しました："+e.message+"\nFirebaseのRealtime Databaseルールが未設定の可能性があります。")}
 }
 async function joinOnlineRoom(codeOverride){
@@ -304,18 +365,32 @@ async function joinOnlineRoom(codeOverride){
   const meta=snap.val();if(meta.status!=="waiting"){alert("このルームは現在参加できません。");return}
   if(meta.passwordProtected){const pass=$("joinRoomPassword").value;if(!pass){alert("パスワードを入力してください。");return}
    const digest=await passwordDigest(pass,meta.passwordSalt);if(digest!==meta.passwordHash){alert("パスワードが違います。");return}}
-  await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:"player",character:selectedChar1,name:"プレイヤー",joinedAt:firebase.database.ServerValue.TIMESTAMP});
+  await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:"player",character:selectedChar1,name:"プレイヤー",online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP});
+  const disconnectReady=await registerRoomDisconnect(code,false);
   await enterOnlineRoom(code,meta);
+  if(!disconnectReady)setFirebaseStatus("参加しましたが、切断時の自動退出登録に失敗しました。");
  }catch(e){alert("参加に失敗しました："+e.message)}
 }
 async function sendQuickChat(message){
  if(!activeRoomCode||!fbDb||!fbUser)return;
- try{await fbDb.ref(`rooms/${activeRoomCode}/chat`).push({uid:fbUser.uid,name:"プレイヤー",text:message,createdAt:firebase.database.ServerValue.TIMESTAMP})}
+ try{await fbDb.ref(`rooms/${activeRoomCode}/quickChat`).push({uid:fbUser.uid,name:"プレイヤー",text:message,createdAt:firebase.database.ServerValue.TIMESTAMP})}
  catch(e){alert("メッセージを送信できませんでした："+e.message)}
 }
-function leaveOnlineRoom(){
- if(playersListener)playersListener.off();if(chatListener)chatListener.off();
- playersListener=null;chatListener=null;activeRoomCode=null;activeRoomMeta=null;show("internetLobby");refreshPublicRooms();
+async function leaveOnlineRoom(){
+ const code=activeRoomCode;
+ if(!code){show("internetLobby");refreshPublicRooms();return}
+ if(!fbDb||!fbUser){show("internetLobby");return}
+ const isHost=!!(activeRoomMeta&&activeRoomMeta.hostUid===fbUser.uid);
+ leavingRoom=true;
+ try{
+  const updates={};
+  updates[`rooms/${code}/players/${fbUser.uid}`]=null;
+  if(isHost){updates[`rooms/${code}/meta`]=null;updates[`publicRooms/${code}`]=null}
+  await fbDb.ref().update(updates);
+ }catch(e){alert("退出処理に失敗しました："+e.message);leavingRoom=false;return}
+ stopOnlineRoomListeners();
+ activeRoomCode=null;activeRoomMeta=null;leavingRoom=false;
+ show("internetLobby");refreshPublicRooms();
 }
 
 const CHARACTERS=[
@@ -599,7 +674,7 @@ function openCharacterSelect(m){pendingMode=m;const isDuo=m==="duo",isCpu=m==="c
 function beginPendingMode(){if(pendingMode==="duo")duoStart();else if(pendingMode==="free"){free=empty();$("freeCharName").textContent=`プレイヤー：${getChar(selectedChar1).name}`;show("free");drawFree()}else start(pendingMode)}
 function requestMode(m){openCharacterSelect(m)}
 
-$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("refreshRoomsBtn").onclick=refreshPublicRooms;$("quickChatButtons").querySelectorAll("button[data-chat]").forEach(b=>b.onclick=()=>sendQuickChat(b.dataset.chat));$("leaveOnlineRoomBtn").onclick=leaveOnlineRoom;$("copyRoomCodeBtn").onclick=()=>{if(!activeRoomCode)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRoomCode).then(()=>alert("ルームコードをコピーしました。")).catch(()=>alert("ルームコード："+activeRoomCode));else alert("ルームコード："+activeRoomCode)};$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("refreshRoomsBtn").onclick=refreshPublicRooms;$("quickChatButtons").querySelectorAll("button[data-chat]").forEach(b=>b.onclick=()=>sendQuickChat(b.dataset.chat));$("leaveOnlineRoomBtn").onclick=leaveOnlineRoom;$("copyRoomCodeBtn").onclick=()=>{if(!activeRoomCode)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRoomCode).then(()=>alert("ルームコードをコピーしました。")).catch(()=>alert("ルームコード："+activeRoomCode));else alert("ルームコード："+activeRoomCode)};$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 $("soundOn").addEventListener("change",()=>{$("seEnabled").checked=$("soundOn").checked;});
 
 $("tspinSupport").addEventListener("change",()=>{try{localStorage.setItem("ts_tspin_support",$("tspinSupport").checked?"1":"0")}catch(e){}if(g)render()});

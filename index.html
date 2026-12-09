@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TetrisStudio Ver.21</title>
+<title>パズルスタジオ</title>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -84,12 +84,12 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 @media(min-width:650px){.duoControls{display:none}}
 @media(min-width:650px){.menuGrid{grid-template-columns:1fr 1fr}.gameLayout{max-width:450px;margin:auto}.controls{display:none}}
 </style></head><body>
-<header><div><h1>TetrisStudio</h1><small>テトリス プレイ＆譜面エディター</small><div id="currentModeBadge">通常プレイ</div></div><button class="alt" id="homeBtn" style="display:none">メニュー</button></header>
+<header><div><h1>パズルスタジオ</h1><small>パズルゲーム プレイ＆譜面エディター</small><div id="currentModeBadge">通常プレイ</div></div><button class="alt" id="homeBtn" style="display:none">メニュー</button></header>
 <main>
 <section id="menu" class="screen active">
  <div class="titleSplash">
-  <div class="titleLogo">TETRIS<span>Studio</span></div>
-  <div class="titleTag">YOUR TETRIS PLAYGROUND</div>
+  <div class="titleLogo">PUZZLE<span>Studio</span></div>
+  <div class="titleTag">YOUR PUZZLE PLAYGROUND</div>
   <div class="titleBlocks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <button class="startButton" id="gameStartBtn">ゲームスタート</button>
  </div>
@@ -110,15 +110,28 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <button class="menuCard" id="soloCpuBtn"><span class="emoji">⚔️</span><span><strong>CPU戦</strong><small>CPUと対戦しよう</small></span></button>
   <button class="menuCard" id="soloEndlessBtn"><span class="emoji">♾️</span><span><strong>とことん</strong><small>エンドレス・40 LINE</small></span></button>
   <button class="menuCard" id="soloActiveBtn"><span class="emoji">⚡</span><span><strong>アクティブ</strong><small>地形を掘り進め、消しきると新しい地形が出現</small></span></button>
+  <button class="menuCard" id="soloPuyoBtn"><span class="emoji">🟣</span><span><strong>ぷよぷよ</strong><small>とことんぷよぷよ・譜面作成</small></span></button>
+  <button class="menuCard" id="soloPanelBtn"><span class="emoji">🟩</span><span><strong>パネルでポン</strong><small>ひとりで遊ぶ</small></span></button>
+  <button class="menuCard" id="soloPanelVsBtn"><span class="emoji">⚔️</span><span><strong>パネルでポン CPU対戦</strong><small>CPUとスコアを競おう</small></span></button>
   <button class="menuCard" id="soloSurvivalBtn"><span class="emoji">🌋</span><span><strong>サバイバル</strong><small>下からせり上がるブロックに耐えよう</small></span></button>
   <button class="menuCard" id="soloRecordBtn"><span class="emoji">⏺️</span><span><strong>譜面を作成</strong><small>プレイを記録して譜面を作る</small></span></button>
   <button class="menuCard" id="soloFreeBtn"><span class="emoji">🧩</span><span><strong>自由配置</strong><small>盤面にブロックを直接配置</small></span></button>
   <button class="menuCard" id="soloBackBtn"><span class="emoji">↩️</span><span><strong>戻る</strong><small>メインメニューへ戻る</small></span></button>
  </div>
 </section>
+<section id="puyoMenu" class="screen">
+ <div class="menuTitle"><h2>ぷよぷよ</h2><small>プレイするモードを選択してください</small></div>
+ <div class="menuGrid">
+  <button class="menuCard" id="puyoEndlessBtn"><span class="emoji">♾️</span><span><strong>とことんぷよぷよ</strong><small>連鎖をつなげてハイスコアを目指そう</small></span></button>
+  <button class="menuCard" id="puyoRecordBtn"><span class="emoji">⏺️</span><span><strong>譜面を作成</strong><small>操作を記録してぷよ譜面を作成</small></span></button>
+  <button class="menuCard" id="puyoVsSoonBtn"><span class="emoji">⚔️</span><span><strong>CPUとVS対戦</strong><small>CPUとぷよぷよで勝負しよう</small></span></button>
+  <button class="menuCard" id="puyoBackBtn"><span class="emoji">↩️</span><span><strong>戻る</strong></span></button>
+ </div>
+</section>
 <section id="settings" class="screen">
  <div class="menuTitle"><h2>設定</h2><small>音量・操作・盤面サポートを調整できます</small></div>
  <div class="panel settingPanel">
+  <div class="settingItem"><label for="playerName"><strong>プレイヤー名</strong><span id="playerNameCount">0/12</span></label><input id="playerName" type="text" maxlength="12" autocomplete="nickname" placeholder="名前を入力" style="width:100%;padding:11px;border:2px solid #e2b65f;border-radius:10px;font-size:16px;background:#fffdf4;color:#49321a"><button id="savePlayerName" class="alt" style="width:100%;margin-top:8px">名前を保存</button><small class="note">オンライン対戦・参加者一覧・クイックチャットに表示されます。</small></div>
   <div class="settingItem"><label for="seVolume"><strong>効果音（SE）音量</strong><span id="seValue">100%</span></label><input id="seVolume" type="range" min="0" max="100" value="100"></div>
   <label class="settingCheck"><input id="seEnabled" type="checkbox" checked> 効果音をONにする</label>
   <div class="settingItem"><label for="bgmVolume"><strong>BGM音量</strong><span id="bgmValue">45%</span></label><input id="bgmVolume" type="range" min="0" max="100" value="45"></div>
@@ -152,7 +165,14 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
  <div class="panel roomPanel">
   <div class="roomStatus" id="firebaseStatus">Firebaseに接続しています…</div>
   <div class="charSectionTitle">ルームを作成</div>
+  <div class="roomField"><label for="roomGameType">ゲーム</label><select id="roomGameType"><option value="tetris">テトリス</option><option value="puyo">ぷよぷよ</option><option value="panel">パネルでポン</option><option value="cross">クロスゲーム対戦</option></select></div>
   <div class="roomField"><label for="roomMode">対戦モード</label><select id="roomMode"><option value="battle">通常対戦</option><option value="40line">40 LINE対決</option><option value="survival">サバイバル対戦</option></select></div>
+  <div class="roomField" id="puyoRoomSettings" style="display:none;border:2px solid #e8b65c;border-radius:10px;padding:10px;background:#fff8df">
+   <strong>ぷよぷよ対戦設定</strong>
+   <div class="roomRow"><div class="roomField"><label for="puyoMargin">マージンタイム</label><select id="puyoMargin"><option value="none">なし</option><option value="0">0秒</option><option value="32">32秒</option><option value="64">64秒</option><option value="96" selected>96秒</option><option value="128">128秒</option></select></div><div class="roomField"><label for="puyoRate">ぷよレート</label><select id="puyoRate"><option value="1">×1.0</option><option value="1.25">×1.25</option><option value="1.5" selected>×1.5</option><option value="2">×2.0</option><option value="3">×3.0</option></select></div></div>
+   <div class="roomField"><label for="puyoChainRestriction">連鎖縛り（攻撃に必要な連鎖数）</label><select id="puyoChainRestriction"><option value="1">1連鎖以上</option><option value="2" selected>2連鎖以上</option><option value="3">3連鎖以上</option><option value="4">4連鎖以上</option><option value="5">5連鎖以上</option></select></div>
+   <small>マージンタイムを過ぎると、16秒ごとにおじゃまぷよレートが下がり、火力が段階的に上がります。「なし」は火力補正なしです。ぷよレートは攻撃量、連鎖縛りは攻撃が発生する最低連鎖数を変更します。</small>
+  </div>
   <div class="roomRow"><div class="roomField"><label for="roomSets">セット数（1〜99）</label><input id="roomSets" type="number" min="1" max="99" value="3"></div><div class="roomField"><label for="roomRounds">本数（1〜100）</label><input id="roomRounds" type="number" min="1" max="100" value="3"></div></div>
   <div class="roomField"><label><input id="roomPasswordEnabled" type="checkbox"> パスワードを設定する</label><input id="roomPassword" type="password" minlength="4" maxlength="32" placeholder="4〜32文字" disabled></div>
   <div class="roomField"><label for="spectatorPolicy">観戦者の参加</label><select id="spectatorPolicy"><option value="public">観戦を許可（パスワード不要）</option><option value="password">観戦もルームパスワード必須</option><option value="closed">観戦を許可しない</option></select></div>
@@ -163,7 +183,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <button class="alt" id="watchRoomBtn" style="width:100%;margin-top:7px">コードで観戦する</button>
   <button id="autoMatchBtn" style="width:100%;margin-top:8px">自動マッチング</button>
   <div class="charSectionTitle">公開ルーム</div><button class="alt" id="refreshRoomsBtn">一覧を更新</button><div id="publicRoomList" class="roomList"><div class="roomItem">公開ルームを読み込みます…</div></div>
-  <p class="note">ルーム対戦では盤面・ライン数・お邪魔攻撃をリアルタイム同期します。自動マッチングと観戦にも対応しています。対戦プレイヤーは2人までです。セット・本数の勝敗管理とサバイバル専用ルールは未対応です。パスワード照合はクライアント側の方式です。</p>
+  <p class="note">ルーム対戦では盤面・ライン数・お邪魔攻撃をリアルタイム同期します。自動マッチングと観戦にも対応しています。対戦プレイヤーは2人までです。セット数は獲得するセット数、本数は1セットを取るために必要な勝利数です。ラウンド終了後は自動で次の本へ進みます。ぷよぷよではマージン・ぷよレート・連鎖縛りを設定できます。サバイバル専用ルールは未対応です。パスワード照合はクライアント側の方式です。</p>
   <button class="alt" id="internetBackBtn" style="width:100%;margin-top:10px">メニューへ戻る</button>
  </div>
 </section>
@@ -172,7 +192,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
  <div class="panel onlineRoomPanel">
   <div class="charSectionTitle">ルームコード</div><div class="roomCodeDisplay" id="activeRoomCode">------</div>
   <p class="note" style="text-align:center">この6桁のコードを対戦相手に伝えてください。</p>
-  <div class="charSectionTitle">対戦設定</div><div class="roomStatus" id="activeRoomDetails">設定を読み込み中…</div>
+  <div class="charSectionTitle">対戦設定</div><div class="roomStatus" id="activeRoomDetails">設定を読み込み中…</div><div class="roomField" id="crossGameChoiceWrap" style="display:none"><label for="crossGameChoice">自分がプレイするゲーム</label><select id="crossGameChoice"><option value="tetris">テトリス</option><option value="puyo">ぷよぷよ</option><option value="panel">パネルでポン</option></select><small>クロスゲーム対戦では、参加者それぞれが別のゲームを選べます。</small></div>
   <div class="charSectionTitle">参加者</div><div id="onlineParticipants" class="participantList"><div class="participant">参加者を読み込み中…</div></div>
   <div class="charSectionTitle">クイックチャット</div>
   <div class="quickChatButtons" id="quickChatButtons">
@@ -224,6 +244,37 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <p class="note">◀ ▶ 移動 / ↺ 左回転 / ↻ 右回転 / ▼ ソフトドロップ / DROP ハードドロップ / HOLD 交換<br>SRS回転・Tスピン判定・ゴースト表示に対応（Tスピン時は追加得点）。アクティブは地形を消しきると次の地形が出現します。<br>PC：← → ↑ ↓ / Space / C。ゲームパッド：十字キー・左スティック、A右回転、X左回転、B DROP、Y HOLD。</p>
  </div>
 </section>
+<section id="puyoGame" class="screen">
+ <div class="toolbar"><button class="alt" id="puyoRestartBtn">やり直す</button><button class="alt" id="puyoPauseBtn">一時停止</button><button class="alt" id="puyoSaveBtn">譜面を保存</button></div>
+ <div class="panel" style="max-width:620px;margin:auto">
+  <div class="status"><span id="puyoModeLabel">とことんぷよぷよ</span><span id="puyoStateLabel">プレイ中</span></div>
+  <div id="puyoVsBoards" style="display:flex;justify-content:center;gap:12px;align-items:flex-start;padding:10px;flex-wrap:wrap">
+   <div id="puyoSoloBoard"><small style="color:#70411e;font-weight:900">YOU</small><canvas id="puyoBoard" width="300" height="600" style="width:min(58vw,300px);height:auto;background:#17213c;border:4px solid #4d5c85;border-radius:12px;touch-action:none"></canvas></div>
+   <div id="puyoCpuWrap" style="display:none"><small style="color:#70411e;font-weight:900">CPU</small><canvas id="puyoCpuBoard" width="180" height="360" style="width:min(34vw,180px);height:auto;background:#17213c;border:4px solid #4d5c85;border-radius:12px"></canvas><small id="puyoCpuStatus" style="display:block;color:#70411e">思考中</small></div>
+   <div style="font-weight:900;color:#70411e;min-width:65px">NEXT<div id="puyoNext" style="font-size:25px;line-height:1.7">🟣<br>🔵</div><br>SCORE<b id="puyoScore" style="display:block;font-size:20px">0</b><br>CHAIN<b id="puyoChain" style="display:block;font-size:20px">0</b></div>
+  </div>
+  <div class="controls" id="puyoControls" style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">
+   <button data-puyo="left">◀</button><button data-puyo="rotateCCW">↺</button><button data-puyo="rotate">↻</button><button data-puyo="right">▶</button><button data-puyo="down">▼</button><button data-puyo="drop" style="grid-column:span 3">DROP</button>
+  </div>
+  <p class="note">操作：← → 移動／↑・↻ 回転／Z・↺ 逆回転／↓ 高速落下／Space DROP。4個以上つながると消え、落下後に連鎖します。</p>
+ </div>
+</section>
+<section id="panelGame" class="screen">
+ <div class="toolbar"><button class="alt" id="panelRestartBtn">やり直す</button><button class="alt" id="panelPauseBtn">一時停止</button><button class="alt" id="panelHomeBtn">メニュー</button></div>
+ <div class="panel" style="max-width:440px;margin:auto">
+  <div class="status"><span>パネルでポン</span><span id="panelStateLabel">プレイ中</span></div>
+  <div style="display:flex;justify-content:center;gap:10px;align-items:flex-start;padding:10px">
+   <div><b>YOU</b><canvas id="panelBoard" width="300" height="600" style="width:min(42vw,260px);height:auto;background:#17213c;border:4px solid #4d5c85;border-radius:12px;touch-action:manipulation"></canvas></div>
+   <div id="panelCpuWrap" style="display:none"><b>CPU</b><canvas id="panelCpuBoard" width="180" height="360" style="width:min(28vw,150px);height:auto;background:#17213c;border:3px solid #4d5c85;border-radius:10px"></canvas><div>CPU <b id="panelCpuScore">0</b></div></div>
+   <div style="font-weight:900;color:#70411e;min-width:55px">SCORE<b id="panelScore" style="display:block;font-size:20px">0</b><br>CHAIN<b id="panelChain" style="display:block;font-size:20px">0</b><br>LEVEL<b id="panelLevel" style="display:block;font-size:20px">1</b></div>
+  </div>
+  <div id="panelControls" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+   <button data-panel="up">▲</button><button data-panel="swap">入替</button><button data-panel="down">▼</button>
+   <button data-panel="left">◀</button><button data-panel="rise">せり上げ</button><button data-panel="right">▶</button>
+  </div>
+  <p class="note">カーソルを動かし、左右のパネルを入れ替えて同じ色を3個以上そろえよう。消えた上のパネルが落ちると連鎖します。時間経過で下からせり上がります。</p>
+ </div>
+</section>
 <section id="duoGame" class="screen">
  <div class="toolbar"><button class="alt" id="duoRestart">やり直す</button><button class="alt" id="duoPause">一時停止</button></div>
  <div class="panel"><div class="status"><span>ふたりで対戦</span><span id="duoStatus">対戦中</span></div>
@@ -251,7 +302,12 @@ const types=Object.keys(SH),$=id=>document.getElementById(id);
 const firebaseConfig={apiKey:"AIzaSyDwMQvOeWMrSrGDuLIPkgNfWpwvVW4Dh9Y",authDomain:"tetris-studio.firebaseapp.com",databaseURL:"https://tetris-studio-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"tetris-studio",storageBucket:"tetris-studio.firebasestorage.app",messagingSenderId:"874393842457",appId:"1:874393842457:web:d61f37a54ac65aeeaf0b88",measurementId:"G-TH8MN68SDP"};
 let fbAuth=null,fbDb=null,fbUser=null,fbReady=Promise.resolve(false),roomListListener=null;
 let activeRoomCode=null,activeRoomMeta=null,playersListener=null,chatListener=null,roomMetaListener=null,leavingRoom=false;
-let onlineMatchListener=null,onlineStatesListener=null,onlineOpponentState=null,onlineOpponentUid=null,onlineRole=null,onlineAttackSeq=0,onlineLastAttackSeq=0,onlineLastPublish=0,onlineMatchStarted=false,onlineResultWritten=false,onlineCurrentMatchId=null;onlinePlayerUids=[];onlineSpectatorStates=[];
+let playerDisplayName="プレイヤー";
+try{playerDisplayName=(localStorage.getItem("puzzleStudio_playerName")||"プレイヤー").trim().slice(0,12)||"プレイヤー"}catch(e){}
+function getPlayerName(){return playerDisplayName||"プレイヤー"}
+function initPlayerNameSetting(){const input=$("playerName"),count=$("playerNameCount");if(!input)return;input.value=getPlayerName();if(count)count.textContent=input.value.length+"/12";input.addEventListener("input",()=>{if(count)count.textContent=input.value.length+"/12"})}
+async function savePlayerName(){const input=$("playerName"),name=(input?.value||"").trim();if(!name){alert("名前を入力してください。");return}if(name.length>12){alert("名前は12文字以内にしてください。");return}playerDisplayName=name;try{localStorage.setItem("puzzleStudio_playerName",name)}catch(e){}if(activeRoomCode&&fbDb&&fbUser){try{const updates={};updates[`rooms/${activeRoomCode}/players/${fbUser.uid}/name`]=name;if(activeRoomMeta?.hostUid===fbUser.uid){updates[`rooms/${activeRoomCode}/meta/hostName`]=name;updates[`publicRooms/${activeRoomCode}/hostName`]=name;}await fbDb.ref().update(updates)}catch(e){setFirebaseStatus("名前は端末に保存しましたが、ルームへの反映に失敗しました："+e.message)}}if($("playerNameCount"))$("playerNameCount").textContent=name.length+"/12";alert("プレイヤー名を保存しました。")}
+let onlineMatchListener=null,onlineStatesListener=null,onlineSeriesListener=null,onlineOpponentState=null,onlineOpponentUid=null,onlineRole=null,onlineAttackSeq=0,onlineLastAttackSeq=0,onlineLastPublish=0,onlineMatchStarted=false,onlineResultWritten=false,onlineCurrentMatchId=null,onlinePuyoGarbageSeq=0,onlinePuyoLastGarbageSeq=0,onlineCrossMode=false,onlineLocalGameType="tetris",onlinePuyoSettings={marginTime:96,rate:1.5,chainRestriction:2},onlinePuyoMatchStartAt=Date.now(),onlinePuyoPendingGarbage=0,onlinePuyoMarginTimer=null,panelOnlineAttackSeq=0,panelOnlineLastAttackSeq=0;onlinePlayerUids=[];onlineSpectatorStates=[];
 function setFirebaseStatus(msg){const el=$("firebaseStatus");if(el)el.textContent=msg}
 function initFirebase(){if(!window.firebase){setFirebaseStatus("Firebase SDKを読み込めません。オンライン機能にはインターネット接続が必要です。");return}try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.database();fbReady=new Promise(resolve=>{const unsub=fbAuth.onAuthStateChanged(async user=>{if(user){fbUser=user;unsub();setFirebaseStatus("Firebaseに接続しました。匿名アカウントで利用中です。");resolve(true)}else{try{await fbAuth.signInAnonymously()}catch(e){unsub();setFirebaseStatus("認証エラー："+e.message);resolve(false)}}})})}catch(e){setFirebaseStatus("Firebase初期化エラー："+e.message)}}
 async function passwordDigest(password,salt){const data=new TextEncoder().encode(salt+":"+password);const hash=await crypto.subtle.digest("SHA-256",data);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -295,10 +351,13 @@ async function showRoomList(snapshot){
 async function refreshPublicRooms(){if(!fbDb||!await fbReady)return;try{if(roomListListener)roomListListener.off();roomListListener=fbDb.ref("publicRooms").orderByChild("createdAt").limitToLast(30);roomListListener.on("value",snap=>showRoomList(snap).catch(e=>setFirebaseStatus("ルーム一覧エラー："+e.message)),e=>setFirebaseStatus("ルーム一覧エラー："+e.message))}catch(e){setFirebaseStatus("ルーム一覧エラー："+e.message)}}
 async function registerRoomDisconnect(code,isHost){
  try{
-  const tasks=[fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).onDisconnect().remove()];
+  const tasks=[];
   if(isHost){
-   tasks.push(fbDb.ref(`rooms/${code}/meta`).onDisconnect().remove());
+   // ホスト切断時は対戦状態・参加者情報も含めてルーム全体を削除する。
+   tasks.push(fbDb.ref(`rooms/${code}`).onDisconnect().remove());
    tasks.push(fbDb.ref(`publicRooms/${code}`).onDisconnect().remove());
+  }else{
+   tasks.push(fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).onDisconnect().remove());
   }
   await Promise.all(tasks);return true;
  }catch(e){console.warn("onDisconnectの登録に失敗しました",e);return false}
@@ -309,7 +368,8 @@ function stopOnlineRoomListeners(){
  if(roomMetaListener)roomMetaListener.off();
  if(onlineMatchListener)onlineMatchListener.off();
  if(onlineStatesListener)onlineStatesListener.off();
- playersListener=null;chatListener=null;roomMetaListener=null;onlineMatchListener=null;onlineStatesListener=null;
+ if(onlineSeriesListener)onlineSeriesListener.off();
+ playersListener=null;chatListener=null;roomMetaListener=null;onlineMatchListener=null;onlineStatesListener=null;onlineSeriesListener=null;
 }
 async function handleRoomClosed(code){
  if(activeRoomCode!==code||leavingRoom)return;
@@ -321,12 +381,13 @@ async function handleRoomClosed(code){
 }
 async function enterOnlineRoom(code,meta){
  activeRoomCode=code;activeRoomMeta=meta||null;onlineMatchStarted=false;onlineOpponentState=null;onlineOpponentUid=null;onlineRole=null;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineResultWritten=false;
- const myPlayerSnap=await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).once("value");onlineRole=(myPlayerSnap.val()||{}).role||null;
+ const myPlayerSnap=await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).once("value");onlineRole=(myPlayerSnap.val()||{}).role||null;onlineLocalGameType=(myPlayerSnap.val()||{}).gameType||(meta?.gameType==="cross"?"tetris":(meta?.gameType||"tetris"));onlineCrossMode=meta?.gameType==="cross";$("crossGameChoiceWrap").style.display=onlineCrossMode&&onlineRole!=="spectator"?"block":"none";$("crossGameChoice").value=onlineLocalGameType;
  $("activeRoomCode").textContent=code;
  $("activeRoomDetails").textContent=meta?`${meta.modeLabel} ／ ${meta.sets}セット・${meta.rounds}本 ／ ${meta.passwordProtected?"🔒 パスワードあり":"🔓 パスワードなし"}`:"ルーム情報を読み込み中…";
  $("onlineParticipants").innerHTML='<div class="participant">参加者を読み込み中…</div>';
  $("onlineChatMessages").innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
  show("onlineRoom");
+ const crossChoice=$("crossGameChoice");if(crossChoice){crossChoice.onchange=()=>{onlineLocalGameType=crossChoice.value;if(activeRoomCode&&fbDb&&fbUser)fbDb.ref(`rooms/${activeRoomCode}/players/${fbUser.uid}/gameType`).set(onlineLocalGameType).catch(e=>setFirebaseStatus("ゲーム選択の保存に失敗："+e.message));};}
  stopOnlineRoomListeners();
  roomMetaListener=fbDb.ref(`rooms/${code}/meta`);
  roomMetaListener.on("value",snap=>{if(!snap.exists()&&activeRoomCode===code&&!leavingRoom)handleRoomClosed(code)},e=>{$("activeRoomDetails").textContent="ルーム状態エラー："+e.message});
@@ -338,8 +399,8 @@ async function enterOnlineRoom(code,meta){
   const others=onlinePlayers.filter(p=>p.uid!==fbUser.uid&&p.role!=="spectator");onlineOpponentUid=others[0]?.uid||null;
   count=onlinePlayers.length;onlinePlayerUids=onlinePlayers.filter(p=>p.role!=="spectator").map(p=>p.uid);
   onlinePlayers.forEach(v=>{const row=document.createElement("div");row.className="participant";
-   const name=document.createElement("b");name.textContent=v.role==="host"?"👑 ホスト":v.role==="spectator"?"👁 観戦者":"👤 プレイヤー";
-   const tag=document.createElement("span");tag.textContent=getChar(v.character).name;row.append(name,tag);root.appendChild(row);
+   const name=document.createElement("b");name.textContent=(v.role==="host"?"👑 ":v.role==="spectator"?"👁 ":"👤 ")+(v.name||"プレイヤー");
+   const tag=document.createElement("span");const gameNames={tetris:"テトリス",puyo:"ぷよぷよ",panel:"パネルでポン"};tag.textContent=(onlineCrossMode?(gameNames[v.gameType]||"ゲーム未選択")+" ／ ":"")+getChar(v.character).name;row.append(name,tag);root.appendChild(row);
   });
   if(!count)root.innerHTML='<div class="participant">参加者はいません。</div>';
   const startBtn=$("startOnlineMatchBtn");if(startBtn){startBtn.classList.toggle("hidden",!(onlineRole==="host"&&onlinePlayers.filter(p=>p.role!=="spectator").length>=2));}
@@ -352,7 +413,7 @@ async function enterOnlineRoom(code,meta){
   if(!count)root.innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
  },()=>{});
  onlineMatchListener=fbDb.ref(`rooms/${code}/match/control`);
- onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&!onlineMatchStarted){activeRoomMeta={...(activeRoomMeta||{}),...m};startOnlineMatch(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
+ onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&(!onlineMatchStarted||(m.roundId&&m.roundId!==onlineCurrentMatchId))){if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}onlineMatchStarted=false;onlineResultWritten=false;activeRoomMeta={...(activeRoomMeta||{}),...m};startOnlineMatch(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";$("stateLabel").textContent=m.message||"対戦終了";}else if(m&&m.status==="playing"){$("matchState").textContent=onlineSeriesLabel(m);}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
 }
 async function autoMatchOnline(){
  if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return;}
@@ -362,7 +423,7 @@ async function autoMatchOnline(){
   for(const code of candidates.reverse()){
    const [metaSnap,playersSnap]=await Promise.all([fbDb.ref(`rooms/${code}/meta`).once("value"),fbDb.ref(`rooms/${code}/players`).once("value")]);
    if(!metaSnap.exists())continue;const meta=metaSnap.val();let count=0;playersSnap.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator")count++;});
-   if(meta.status==="waiting"&&count<2){$("joinRoomCode").value=code;await joinOnlineRoom(code);return;}
+   if(meta.status==="waiting"&&count<2&&(meta.gameType||"tetris")===$("roomGameType").value){$("joinRoomCode").value=code;await joinOnlineRoom(code);return;}
   }
   $("roomMode").value="battle";$("roomPasswordEnabled").checked=false;$("roomPassword").disabled=true;$("roomPassword").value="";
   alert("参加できるルームが見つからなかったため、対戦ルームを作成します。相手が自動マッチングを選ぶと参加できます。");
@@ -374,29 +435,99 @@ async function beginOnlineMatch(){
  const playersSnap=await fbDb.ref(`rooms/${activeRoomCode}/players`).once("value");
  const players=[];playersSnap.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator")players.push(ch.key)});
  if(players.length<2){alert("対戦にはプレイヤーが2人必要です。");return;}
- try{const roundId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);const updates={};updates[`rooms/${activeRoomCode}/match/control`]={status:"playing",mode:activeRoomMeta?.mode||"battle",roundId,startedAt:firebase.database.ServerValue.TIMESTAMP,hostUid:fbUser.uid};updates[`rooms/${activeRoomCode}/meta/status`]="playing";updates[`publicRooms/${activeRoomCode}/status`]="playing";await fbDb.ref().update(updates);}
+ try{const roundId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);const gameType=activeRoomMeta?.gameType||"tetris";if(gameType==="cross"){const ps=await fbDb.ref(`rooms/${activeRoomCode}/players`).once("value");let missing=false;ps.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator"&&!["tetris","puyo","panel"].includes(v.gameType))missing=true;});if(missing){alert("全員がプレイするゲームを選択してください。");return;}}const updates={};updates[`rooms/${activeRoomCode}/match/control`]={status:"playing",mode:gameType==="cross"?"battle":(activeRoomMeta?.mode||"battle"),gameType,roundId,puyoSettings:gameType==="puyo"||gameType==="cross"?getPuyoRoomSettings():null,sets:activeRoomMeta?.sets||3,rounds:activeRoomMeta?.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},seriesMessage:"第1セット・第1本",startedAt:firebase.database.ServerValue.TIMESTAMP,hostUid:fbUser.uid};updates[`rooms/${activeRoomCode}/match/series`]={sets:activeRoomMeta?.sets||3,rounds:activeRoomMeta?.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},processedRoundId:null,finished:false};updates[`rooms/${activeRoomCode}/meta/status`]="playing";updates[`publicRooms/${activeRoomCode}/status`]="playing";await fbDb.ref().update(updates);}
  catch(e){alert("対戦開始に失敗しました："+e.message+"\nFirebaseルールにmatchへの書き込み許可が必要です。");}
+}
+function onlineSeriesLabel(m){
+ const a=m.setsWon||{},b=m.roundsWon||{},uids=onlinePlayerUids.length?onlinePlayerUids:Object.keys(a).concat(Object.keys(b));
+ const me=fbUser?.uid,opp=uids.find(x=>x!==me);const mySets=Number(a[me]||0),opSets=Number(a[opp]||0),myRounds=Number(b[me]||0),opRounds=Number(b[opp]||0);
+ return `セット ${m.setNumber||1}/${m.sets||3} ｜ 本数 ${myRounds}-${opRounds} ｜ セット取得 ${mySets}-${opSets}`;
+}
+function watchOnlineSeries(match){
+ if(onlineSeriesListener){onlineSeriesListener.off();onlineSeriesListener=null;}
+ if(onlineRole!=="host"||!activeRoomCode||!fbDb)return;
+ const roundId=match.roundId||onlineCurrentMatchId;
+ onlineSeriesListener=fbDb.ref(`rooms/${activeRoomCode}/match/states`);
+ onlineSeriesListener.on("value",snap=>{
+  const states={};snap.forEach(ch=>{const v=ch.val()||{};if(v.matchId===roundId)states[ch.key]=v;});
+  const ids=Object.keys(states).filter(uid=>onlinePlayerUids.includes(uid));if(ids.length<2)return;
+  let winner=ids.find(uid=>states[uid].result==="win");
+  if(!winner){const loser=ids.find(uid=>states[uid].result==="lose");if(loser)winner=ids.find(uid=>uid!==loser);}
+  if(!winner)return;
+  applyOnlineSeriesResult(roundId,winner,match).catch(e=>setFirebaseStatus("セット進行エラー："+e.message));
+ },e=>setFirebaseStatus("セット管理の同期エラー："+e.message));
+}
+async function applyOnlineSeriesResult(roundId,winnerUid,match){
+ if(!activeRoomCode||!fbDb||onlineRole!=="host")return;
+ const ref=fbDb.ref(`rooms/${activeRoomCode}/match/series`),nextRoundId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);
+ const tx=await ref.transaction(cur=>{
+  cur=cur||{sets:match.sets||3,rounds:match.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},processedRoundId:null,finished:false};
+  if(cur.processedRoundId===roundId||cur.finished)return cur;
+  const ids=onlinePlayerUids.slice(0,2),sw={...(cur.setsWon||{})},rw={...(cur.roundsWon||{})};
+  ids.forEach(id=>{sw[id]=Number(sw[id]||0);rw[id]=Number(rw[id]||0);});
+  rw[winnerUid]=(rw[winnerUid]||0)+1;
+  let setNumber=Number(cur.setNumber||1),roundNumber=Number(cur.roundNumber||1),setWon=false;
+  if(rw[winnerUid]>=Math.max(1,Number(cur.rounds||match.rounds||3))){sw[winnerUid]=(sw[winnerUid]||0)+1;ids.forEach(id=>rw[id]=0);setWon=true;setNumber++;}
+  const finished=(sw[winnerUid]||0)>=Math.max(1,Number(cur.sets||match.sets||3));
+  return {...cur,setsWon:sw,roundsWon:rw,setNumber,roundNumber:roundNumber+1,processedRoundId:roundId,winnerUid,nextRoundId:finished?null:nextRoundId,finished};
+ });
+ if(!tx.committed)return;
+ const series=tx.snapshot.val();if(!series||series.processedRoundId!==roundId)return;
+ const scoreText=`セット ${series.setsWon?.[winnerUid]||0}/${series.sets||3} 獲得・本数 ${series.roundsWon?.[winnerUid]||0}/${series.rounds||3}`;
+ if(series.finished){
+  const updates={};updates[`rooms/${activeRoomCode}/match/control/status`]="finished";updates[`rooms/${activeRoomCode}/match/control/message`]=`${winnerUid===fbUser.uid?"あなた":"対戦相手"}の勝利！ ${scoreText}`;updates[`rooms/${activeRoomCode}/match/control/setsWon`]=series.setsWon;updates[`rooms/${activeRoomCode}/match/control/roundsWon`]=series.roundsWon;updates[`rooms/${activeRoomCode}/match/control/setNumber`]=series.setNumber-1;updates[`rooms/${activeRoomCode}/match/control/seriesMessage`]=`${scoreText}・対戦終了`;updates[`rooms/${activeRoomCode}/meta/status`]="finished";updates[`publicRooms/${activeRoomCode}/status`]="finished";await fbDb.ref().update(updates);
+ }else{
+  const control={...(activeRoomMeta||{}),...match,status:"playing",roundId:series.nextRoundId,startedAt:firebase.database.ServerValue.TIMESTAMP,setsWon:series.setsWon,roundsWon:series.roundsWon,setNumber:series.setNumber,roundNumber:series.roundNumber,seriesMessage:`${scoreText}・次の本を開始します`};
+  await fbDb.ref(`rooms/${activeRoomCode}/match/control`).set(control);
+ }
 }
 function startOnlineMatch(match){
  if(onlineMatchStarted||!activeRoomCode)return;
- onlineMatchStarted=true;onlineResultWritten=false;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineOpponentState=null;onlineSpectatorStates=[];onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());onlineLastPublish=0;
+ const matchGameType=match.gameType||activeRoomMeta?.gameType||"tetris";onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());watchOnlineSeries(match);onlineCrossMode=matchGameType==="cross";if(onlineCrossMode){if(onlineLocalGameType==="puyo"){startOnlinePuyoMatch(match);return;}if(onlineLocalGameType==="panel"){startOnlinePanelMatch(match);return;}}else if(matchGameType==="puyo"){startOnlinePuyoMatch(match);return;}else if(matchGameType==="panel"){startOnlinePanelMatch(match);return;}
+ onlineMatchStarted=true;onlineResultWritten=false;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineOpponentState=null;onlineSpectatorStates=[];onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());onlineLastPublish=0;$("matchState").textContent=onlineSeriesLabel(match);
  const spectator=onlineRole==="spectator";const onlineMode=spectator?"onlineSpectator":(match.mode==="40line"?"online40":"onlineBattle");
  start(onlineMode);
  const names={battle:"オンライン通常対戦","40line":"オンライン40 LINE対決",survival:"オンラインサバイバル対戦（通常対戦ルール）"};
- $("cpuModeLabel").textContent=spectator?"オンライン観戦：対戦中":(names[match.mode]||"オンライン対戦");
+ $("cpuModeLabel").textContent=spectator?"オンライン観戦：対戦中":(onlineCrossMode?"クロスゲーム対戦：テトリス":(names[match.mode]||"オンライン対戦"));
  $("youNameLabel").textContent="YOU";$("cpuNameLabel").textContent="対戦相手";
  onlineStatesListener=fbDb.ref(`rooms/${activeRoomCode}/match/states`);
  onlineStatesListener.on("value",snap=>{
   if(spectator){const stateMap={};snap.forEach(ch=>{const v=ch.val()||{};if(v.matchId===onlineCurrentMatchId)stateMap[ch.key]=v;});onlineSpectatorStates=onlinePlayerUids.map(uid=>stateMap[uid]).filter(Boolean);if(onlineSpectatorStates.length){$("youNameLabel").textContent=onlineSpectatorStates[0].name||"プレイヤー1";$("cpuNameLabel").textContent=onlineSpectatorStates[1]?.name||"プレイヤー2";$("youLines").textContent=onlineSpectatorStates[0].lines||0;$("cpuLines").textContent=onlineSpectatorStates[1]?.lines||0;render();}return;}
   let found=null; snap.forEach(ch=>{if(ch.key!==fbUser.uid)found={uid:ch.key,...(ch.val()||{})};});
   if(found&&found.matchId===onlineCurrentMatchId){onlineOpponentUid=found.uid;onlineOpponentState=found;$("cpuNameLabel").textContent=found.name||"対戦相手";$("cpuLines").textContent=found.lines||0;
-   const seq=Number(found.attackSeq||0);if(seq>onlineLastAttackSeq){const delta=Math.min(12,seq-onlineLastAttackSeq);onlineLastAttackSeq=seq;if(mode==="onlineBattle")addGarbage(g,delta);}
+   const seq=Number(found.attackSeq||found.garbageSeq||0);if(seq>onlineLastAttackSeq){const delta=Math.min(12,seq-onlineLastAttackSeq);onlineLastAttackSeq=seq;if(mode==="onlineBattle")addGarbage(g,delta);}
    if(found.over&&!g.over&&!onlineResultWritten){finishOnlineMatch(true,"相手がゲームオーバーになりました。");}if(found.result==="win"&&!onlineResultWritten){finishOnlineMatch(false,"相手が勝利しました。");}
   }
  },e=>setFirebaseStatus("盤面同期エラー："+e.message));
  publishOnlineState(true);
 }
-function onlineSnapshot(){return {matchId:onlineCurrentMatchId,name:getChar(selectedChar1).name,character:selectedChar1,board:g.board,active:g.active,hold:g.hold,q:g.q.slice(0,5),score:g.score,lines:g.lines,level:g.level,over:g.over,attackSeq:onlineAttackSeq,updatedAt:firebase.database.ServerValue.TIMESTAMP};}
+function getPuyoRoomSettings(){const raw=$("puyoMargin")?.value??"96";return {marginTime:raw==="none"?"none":Math.max(0,Math.min(128,Number(raw)||0)),rate:Math.max(1,Math.min(3,Number($("puyoRate")?.value??1.5)||1)),chainRestriction:Math.max(1,Math.min(5,parseInt($("puyoChainRestriction")?.value,10)||2))};}
+function puyoMarginPowerMultiplier(){const mt=onlinePuyoSettings.marginTime;if(mt==="none"||mt===null||mt===undefined)return 1;const elapsed=Math.max(0,(Date.now()-onlinePuyoMatchStartAt)/1000);if(elapsed<Number(mt))return 1;const steps=Math.min(14,Math.floor((elapsed-Number(mt))/16)+1);let rate=1;for(let i=0;i<steps;i++)rate*=i%2===0?0.75:(2/3);return Math.min(128,1/rate);}
+function puyoOnlineAttackForChain(chain){if(chain<onlinePuyoSettings.chainRestriction)return 0;const base=Math.max(1,Math.floor(chain/2));return Math.max(1,Math.floor(base*onlinePuyoSettings.rate*puyoMarginPowerMultiplier()));}
+function receiveOnlinePuyoGarbage(count){if(!count||onlineRole==="spectator"||!puyoState||puyoState.over||puyoMode!=="online")return;puyoApplyGarbage(puyoState,count);puyoRender();if(puyoState.over&&!onlineResultWritten){onlineResultWritten=true;puyoPaused=true;$("puyoStateLabel").textContent="YOU LOSE…";fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:"lose"}).catch(()=>{});}}
+function startOnlinePuyoMatch(match){
+ onlineMatchStarted=true;onlineResultWritten=false;onlinePuyoGarbageSeq=0;onlinePuyoLastGarbageSeq=0;onlinePuyoPendingGarbage=0;if(onlinePuyoMarginTimer){clearTimeout(onlinePuyoMarginTimer);onlinePuyoMarginTimer=null;}onlinePuyoSettings={marginTime:match.puyoSettings?.marginTime??(match.puyoSettings?.margin===undefined?96:match.puyoSettings.margin),rate:Math.max(1,Math.min(3,Number(match.puyoSettings?.rate??1.5)||1)),chainRestriction:Math.max(1,Math.min(5,parseInt(match.puyoSettings?.chainRestriction,10)||2))};onlinePuyoMatchStartAt=Number(match.startedAt)||Date.now();onlineCurrentMatchId=match.roundId||String(Date.now());$("matchState").textContent=onlineSeriesLabel(match);
+ puyoMode="online";puyoState={board:puyoEmpty(),pair:null,next:puyoPair(),score:0,chain:0,over:false};puyoCpu=null;puyoActions=[];puyoStartAt=performance.now();puyoPaused=false;puyoFall=0;puyoLast=0;puyoSpawn();
+ $("puyoModeLabel").textContent=onlineCrossMode?"クロスゲーム対戦：ぷよぷよ":"ぷよぷよ オンライン対戦";$("puyoVsBoards").style.display="flex";$("puyoCpuWrap").style.display="block";$("puyoSoloBoard").style.display="block";$("puyoSaveBtn").style.display="none";$("puyoCpuWrap").querySelector("small").textContent="対戦相手";$("puyoCpuStatus").textContent="接続中";$("puyoStateLabel").textContent="対戦中";$("puyoPauseBtn").style.display="none";$("puyoRestartBtn").style.display="none";$("puyoControls").style.display=onlineRole==="spectator"?"none":"grid";
+ show("puyoGame");puyoRender();puyoRenderOnlineOpponent(null);cancelAnimationFrame(puyoRaf);if(onlineRole==="spectator")puyoPaused=true;else puyoRaf=requestAnimationFrame(puyoLoop);
+ onlineStatesListener=fbDb.ref(`rooms/${activeRoomCode}/match/states`);
+ onlineStatesListener.on("value",snap=>{let found=null;snap.forEach(ch=>{if(ch.key!==fbUser.uid){const v=ch.val()||{};if(v.matchId===onlineCurrentMatchId)found={uid:ch.key,...v};}});if(!found)return;onlineOpponentUid=found.uid;onlineOpponentState=found;puyoRenderOnlineOpponent(found);const seq=Number(found.garbageSeq||found.attackSeq||0);if(seq>onlinePuyoLastGarbageSeq){const incoming=Math.min(30,seq-onlinePuyoLastGarbageSeq);onlinePuyoLastGarbageSeq=seq;receiveOnlinePuyoGarbage(incoming);}if(found.over&&!puyoState.over){puyoPaused=true;$("puyoStateLabel").textContent="YOU WIN！";fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({result:"win"}).catch(()=>{});}if(puyoState.over&&!onlineResultWritten){onlineResultWritten=true;puyoPaused=true;$("puyoStateLabel").textContent="YOU LOSE…";fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:"lose"}).catch(()=>{});}},e=>setFirebaseStatus("ぷよ盤面同期エラー："+e.message));
+ if(onlineRole!=="spectator")publishOnlinePuyo(true);
+}
+function puyoRenderOnlineOpponent(st){const c=$("puyoCpuBoard"),ctx=c.getContext("2d"),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#182440";ctx.fillRect(0,0,c.width,c.height);if(!st){$("puyoCpuStatus").textContent="相手の接続を待っています";return;}if(st.gameType!=="puyo"){$("puyoCpuStatus").textContent=(st.gameType==="tetris"?"テトリス":st.gameType==="panel"?"パネルでポン":"相手")+" ／ SCORE："+(st.score||0);return;}for(let y=0;y<12;y++)for(let x=0;x<6;x++){const col=st.board?.[y]?.[x];if(col){ctx.fillStyle=PUYO_COLORS[col-1]||"#aaa";ctx.beginPath();ctx.arc(x*w+w/2,y*h+h/2,w*.43,0,Math.PI*2);ctx.fill();}}if(st.pair)for(const [x,y,col] of puyoParts(st.pair)){if(y>=0){ctx.fillStyle=PUYO_COLORS[col-1]||"#aaa";ctx.beginPath();ctx.arc(x*w+w/2,y*h+h/2,w*.43,0,Math.PI*2);ctx.fill();}}$("puyoCpuStatus").textContent="相手 SCORE："+(st.score||0)+" ／ 連鎖："+(st.chain||0);}
+function publishOnlinePuyo(force=false){if(puyoMode!=="online"||!activeRoomCode||!fbUser||!fbDb||!puyoState)return;const now=Date.now();if(!force&&now-onlineLastPublish<120)return;onlineLastPublish=now;fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).set({matchId:onlineCurrentMatchId,gameType:"puyo",name:getPlayerName(),board:puyoState.board,pair:puyoState.pair,next:puyoState.next,score:puyoState.score,chain:puyoState.chain,over:puyoState.over,garbageSeq:onlinePuyoGarbageSeq,attackSeq:onlinePuyoGarbageSeq,updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(e=>setFirebaseStatus("ぷよ盤面送信エラー："+e.message));}
+let panelOnlineMode=false,panelOnlineLastPublish=0,panelOnlineLastOver=false;
+function startOnlinePanelMatch(match){
+ onlineMatchStarted=true;onlineResultWritten=false;onlineCurrentMatchId=match.roundId||String(Date.now());$("matchState").textContent=onlineSeriesLabel(match);panelOnlineMode=true;panelOnlineLastPublish=0;panelOnlineLastOver=false;panelOnlineAttackSeq=0;panelOnlineLastAttackSeq=0;
+ panelStart(false);panelOnlineMode=true;panelVs=false;panelCpuState=null;$('panelCpuWrap').style.display='block';$('panelCpuWrap').querySelector('b').textContent='対戦相手';$('panelStateLabel').textContent=onlineRole==='spectator'?'オンライン観戦':(onlineCrossMode?'クロスゲーム対戦中':'オンライン対戦中');$('panelPauseBtn').style.display='none';$('panelRestartBtn').style.display='none';$('panelHomeBtn').textContent='ルーム退出';$('panelControls').style.display=onlineRole==='spectator'?'none':'grid';
+ onlineStatesListener=fbDb.ref(`rooms/${activeRoomCode}/match/states`);
+ onlineStatesListener.on('value',snap=>{let found=null;snap.forEach(ch=>{if(ch.key!==fbUser.uid){const v=ch.val()||{};if(v.matchId===onlineCurrentMatchId)found={uid:ch.key,...v};}});if(!found)return;onlineOpponentUid=found.uid;onlineOpponentState=found;panelOnlineRenderOpponent(found);const incoming=Number(found.attackSeq||found.garbageSeq||0);if(incoming>panelOnlineLastAttackSeq){const n=Math.min(8,incoming-panelOnlineLastAttackSeq);panelOnlineLastAttackSeq=incoming;for(let i=0;i<n;i++)panelRise();}if(found.over&&!panelState.over){panelPaused=true;panelOnlineLastOver=true;onlineResultWritten=true;$('panelStateLabel').textContent='YOU WIN！';panelState.over=true;fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:'win'}).catch(()=>{});}if(panelState.over&&!onlineResultWritten){onlineResultWritten=true;fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:'lose'}).catch(()=>{});}} ,e=>setFirebaseStatus('パネル盤面同期エラー：'+e.message));
+ if(onlineRole==='spectator'){panelPaused=true;panelRaf=0;}else{panelRaf=requestAnimationFrame(panelLoop);}
+ panelRender();panelOnlineRenderOpponent(null);if(onlineRole!=='spectator')publishOnlinePanel(true);
+}
+function panelOnlineRenderOpponent(st){const c=$('panelCpuBoard'),ctx=c.getContext('2d'),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#182440';ctx.fillRect(0,0,c.width,c.height);if(!st){$('panelCpuScore').textContent='待機中';return;}if(st.gameType!=='panel'){$('panelCpuScore').textContent=(st.gameType==='tetris'?'テトリス':st.gameType==='puyo'?'ぷよぷよ':'相手')+' ／ SCORE '+(st.score||0);return;}for(let y=0;y<12;y++)for(let x=0;x<6;x++){const v=st.board?.[y]?.[x];if(v){ctx.fillStyle=PANEL_COLORS[v-1]||'#aaa';ctx.fillRect(x*w+1,y*h+1,w-2,h-2);}}$('panelCpuScore').textContent=st.score||0;}
+function publishOnlinePanel(force=false){if(!panelOnlineMode||!activeRoomCode||!fbUser||!fbDb||!panelState)return;const now=Date.now();if(!force&&now-panelOnlineLastPublish<160)return;panelOnlineLastPublish=now;fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).set({matchId:onlineCurrentMatchId,gameType:'panel',name:getPlayerName(),board:panelState.board,score:panelState.score,chain:panelState.lastChain||panelState.chain,level:panelState.level,over:panelState.over,attackSeq:panelOnlineAttackSeq,updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(e=>setFirebaseStatus('パネル盤面送信エラー：'+e.message));}
+function onlineSnapshot(){return {matchId:onlineCurrentMatchId,gameType:"tetris",name:getPlayerName(),character:selectedChar1,board:g.board,active:g.active,hold:g.hold,q:g.q.slice(0,5),score:g.score,lines:g.lines,level:g.level,over:g.over,attackSeq:onlineAttackSeq,updatedAt:firebase.database.ServerValue.TIMESTAMP};}
 function publishOnlineState(force=false){
  if(!activeRoomCode||!fbUser||!fbDb||!g||(mode!=="onlineBattle"&&mode!=="online40"))return;
  const now=Date.now();if(!force&&now-onlineLastPublish<250)return;onlineLastPublish=now;
@@ -415,12 +546,13 @@ async function createOnlineRoom(){
  const enabled=$("roomPasswordEnabled").checked,password=$("roomPassword").value;
  if(enabled&&(password.length<4||password.length>32)){alert("パスワードは4〜32文字で設定してください。");return}
  const code=makeRoomCode(),salt=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
- const mode=$("roomMode").value,modeLabel={battle:"通常対戦","40line":"40 LINE対決",survival:"サバイバル対戦"}[mode];
- const meta={hostUid:fbUser.uid,hostName:"プレイヤー",mode,modeLabel,sets,rounds,passwordProtected:enabled,passwordSalt:enabled?salt:"",passwordHash:enabled?await passwordDigest(password,salt):"",spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
- const publicInfo={hostUid:fbUser.uid,modeLabel,sets,rounds,passwordProtected:enabled,spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
+ const gameType=$("roomGameType").value;
+ const mode=gameType==="cross"?"battle":$("roomMode").value,modeLabel=(gameType==="cross"?"クロスゲーム・":gameType==="puyo"?"ぷよぷよ・":gameType==="panel"?"パネルでポン・":"テトリス・")+({battle:"通常対戦","40line":"40 LINE対決",survival:"サバイバル対戦"}[mode]);
+ const puyoSettings=getPuyoRoomSettings();const meta={gameType,hostUid:fbUser.uid,hostName:getPlayerName(),mode,modeLabel,sets,rounds,puyoSettings,passwordProtected:enabled,passwordSalt:enabled?salt:"",passwordHash:enabled?await passwordDigest(password,salt):"",spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
+ const publicInfo={hostUid:fbUser.uid,hostName:getPlayerName(),gameType,modeLabel,sets,rounds,puyoSettings,passwordProtected:enabled,spectatorPolicy:$("spectatorPolicy").value,status:"waiting",createdAt:firebase.database.ServerValue.TIMESTAMP};
  try{
   const updates={};updates[`rooms/${code}/meta`]=meta;
-  updates[`rooms/${code}/players/${fbUser.uid}`]={role:"host",character:selectedChar1,name:"プレイヤー",online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP};
+  updates[`rooms/${code}/players/${fbUser.uid}`]={role:"host",character:selectedChar1,name:getPlayerName(),gameType:gameType==="cross"?"tetris":gameType,online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP};
   updates[`publicRooms/${code}`]=publicInfo;await fbDb.ref().update(updates);
   const disconnectReady=await registerRoomDisconnect(code,true);
   $("joinRoomCode").value=code;await enterOnlineRoom(code,meta);refreshPublicRooms();
@@ -439,7 +571,7 @@ async function joinOnlineRoom(codeOverride,joinRole="player"){
   const needPassword=joinRole==="spectator"?(meta.passwordProtected&&meta.spectatorPolicy==="password"):meta.passwordProtected;
   if(needPassword){const pass=$("joinRoomPassword").value;if(!pass){alert("パスワードを入力してください。");return}
    const digest=await passwordDigest(pass,meta.passwordSalt);if(digest!==meta.passwordHash){alert("パスワードが違います。");return}}
-  await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:joinRole,character:selectedChar1,name:"プレイヤー",online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP});
+  await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).set({role:joinRole,character:selectedChar1,name:getPlayerName(),gameType:meta.gameType==="cross"?"tetris":(meta.gameType||"tetris"),online:true,joinedAt:firebase.database.ServerValue.TIMESTAMP});
   const disconnectReady=await registerRoomDisconnect(code,false);
   await enterOnlineRoom(code,meta);
   if(!disconnectReady)setFirebaseStatus("参加しましたが、切断時の自動退出登録に失敗しました。");
@@ -447,7 +579,7 @@ async function joinOnlineRoom(codeOverride,joinRole="player"){
 }
 async function sendQuickChat(message){
  if(!activeRoomCode||!fbDb||!fbUser)return;
- try{await fbDb.ref(`rooms/${activeRoomCode}/quickChat`).push({uid:fbUser.uid,name:"プレイヤー",text:message,createdAt:firebase.database.ServerValue.TIMESTAMP})}
+ try{await fbDb.ref(`rooms/${activeRoomCode}/quickChat`).push({uid:fbUser.uid,name:getPlayerName(),text:message,createdAt:firebase.database.ServerValue.TIMESTAMP})}
  catch(e){alert("メッセージを送信できませんでした："+e.message)}
 }
 async function leaveOnlineRoom(){
@@ -459,7 +591,7 @@ async function leaveOnlineRoom(){
  try{
   const updates={};
   updates[`rooms/${code}/players/${fbUser.uid}`]=null;
-  if(isHost){updates[`rooms/${code}/meta`]=null;updates[`publicRooms/${code}`]=null}
+  if(isHost){updates[`rooms/${code}`]=null;updates[`publicRooms/${code}`]=null}
   await fbDb.ref().update(updates);
  }catch(e){alert("退出処理に失敗しました："+e.message);leavingRoom=false;return}
  stopOnlineRoomListeners();
@@ -475,6 +607,7 @@ const CHARACTERS=[
 ];
 const getChar=id=>CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];
 
+let puyoState=null,puyoMode="endless",puyoRaf=0,puyoLast=0,puyoFall=0,puyoPaused=false,puyoActions=[],puyoStartAt=0,puyoCpu=null,puyoCpuClock=0,puyoCpuGarbage=0,puyoPlayerGarbage=0;
 let mode="normal",g,cpu,paused=false,raf=0,last=0,fall=0,cpuClock=0,survivalClock=0,activePower=0,activeStage=0,history=[],cursor=0,free=empty(),selected=C.T,freeHoldTimer=null,pressCell=null,audio=null,seVolume=1,bgmVolume=.45,bgmEnabled=true,bgmTimer=null,bgmStep=0,duo1=null,duo2=null,duoPaused=false,duoLast=0,duoFall1=0,duoFall2=0,duoWinner=false,gamepadPrev={},pendingMode="normal",selectedChar1="momo",selectedChar2="kai";
 function empty(){return Array.from({length:H},()=>Array(W).fill(null))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -528,7 +661,7 @@ function syncAudioSettings(){seVolume=+$('seVolume').value/100;bgmVolume=+$('bgm
 function snapshot(){return JSON.parse(JSON.stringify(g))}
 function record(label){if(mode!=="record")return;history=history.slice(0,cursor);history.push({label,s:snapshot()});cursor=history.length;$("historyInfo").textContent="記録 "+Math.max(0,cursor-1)}
 function start(m){mode=m;g=state();initState(g);survivalClock=0;activePower=0;activeStage=0;$("matchResultBanner").className="matchResultBanner";$("matchResultBanner").textContent="";cpu=(m==="cpu40"||m==="cpuBattle")?state():null;if(cpu)initState(cpu,12);paused=false;history=[];cursor=0;if(mode==="record"){history=[{label:"start",s:snapshot()}];cursor=1}$("historyInfo").textContent="";$("modeLabel").textContent=({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m];$("cpuModeLabel").textContent=({cpu40:"CPU対戦：40 LINE対決",cpuBattle:"CPU対戦：通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m]||"CPU対戦";if(cpu){const cc=getChar(selectedChar2);$("youMatchCard").dataset.avatar=getChar(selectedChar1).emoji;$("cpuMatchCard").dataset.avatar=cc.emoji;[["youMatchCard",getChar(selectedChar1)],["cpuMatchCard",cc]].forEach(([id,ch])=>{const card=$(id);let portrait=card.querySelector(".matchPortrait");if(!portrait){portrait=document.createElement("div");portrait.className="matchPortrait";card.prepend(portrait)}portrait.innerHTML=portraitSvg(ch)});$("cpuModeLabel").textContent+=` ／ CPU：${cc.name}（${cc.style}）`;$("youNameLabel").textContent=`YOU：${getChar(selectedChar1).name}`;$("cpuNameLabel").textContent=`CPU：${cc.name}`;$("youBoard").title=`${getChar(selectedChar1).name}`;$("cpuBoard").title=cc.name;}else{$("modeLabel").textContent+=` ／ ${getChar(selectedChar1).name}`;}if(m==="active")generateActiveTerrain(g);$("stateLabel").textContent="プレイ中";$("matchState").textContent="対戦中";$("soloArea").classList.toggle("hidden",(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("cpuArea").classList.toggle("hidden",!(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("controls").classList.toggle("hidden",m==="onlineSpectator");$("restartBtn").classList.toggle("hidden",m==="onlineSpectator");$("pauseBtn").classList.toggle("hidden",m==="onlineSpectator");document.querySelectorAll(".recordOnly").forEach(b=>b.classList.toggle("hidden",m!=="record"));$("pauseBtn").textContent="一時停止";show("game");render();last=0;fall=0;cpuClock=0;cpuPlan=null;cpuAnimating=false;cpuActionClock=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);startMusic()}
-function show(id){if(id!=="game"&&id!=="duoGame"){stopMusic();duoPaused=true;paused=true;}document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[mode],free:"自由配置で譜面を作成",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";cancelAnimationFrame(raf)}
+function show(id){if(id!=="game"&&id!=="duoGame"){stopMusic();duoPaused=true;paused=true;}if(id!=="puyoGame")cancelAnimationFrame(puyoRaf);document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[mode],free:"自由配置で譜面を作成",puyoMenu:"ぷよぷよ",puyoGame:"ぷよぷよ",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";cancelAnimationFrame(raf)}
 function drawBoard(canvas,s,ghost=true){let c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle="#080d16";c.fillRect(0,0,canvas.width,canvas.height);let cw=canvas.width/W,ch=canvas.height/H; c.strokeStyle="#202a3e";for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*cw,0);c.lineTo(x*cw,canvas.height);c.stroke()}for(let y=0;y<=H;y++){c.beginPath();c.moveTo(0,y*ch);c.lineTo(canvas.width,y*ch);c.stroke()}s.board.forEach((r,y)=>r.forEach((v,x)=>{if(v)cell(c,x,y,v,cw,ch)}));if(s.active&&!s.over){if(ghost){
  let p={...s.active};while(valid(s,{...p,y:p.y+1}))p.y++;
  cells(p).forEach(([x,y])=>{
@@ -744,6 +877,65 @@ function loop(t){if(!g||paused||!$("game").classList.contains("active"))return;p
 if(mode==="cpu40"||mode==="cpuBattle"){cpuClock+=dt;if(!cpuAnimating&&cpuClock>getChar(selectedChar2).delay){cpuClock=0;cpuMove()}if(cpuAnimating){cpuActionClock+=dt;if(cpuActionClock>Math.max(96,getChar(selectedChar2).delay/4)){cpuActionClock=0;cpuStep()}}if(mode==="cpu40"?(g.over||cpu.over||g.lines>=40||cpu.lines>=40):(g.over||cpu.over)){paused=true;let msg=g.over?"CPUの勝ち！":cpu.over?"あなたの勝ち！":g.lines>=40?"あなたの勝ち！":"CPUの勝ち！";$("matchState").textContent=msg;$("stateLabel").textContent=msg;showCpuResult(msg.startsWith("あなたの勝ち")||msg.startsWith("YOU"));sound(600,.25,"triangle",.05);speakEvent(g.over?"lose":"win",selectedChar1)}}if(mode==="endless40"&&g.lines>=40){paused=true;$("stateLabel").textContent="40 LINE CLEAR！";sound(900,.3,"triangle",.05)}if(g.over&&mode!=="cpu40"&&mode!=="cpuBattle"&&mode!=="onlineBattle"&&mode!=="online40"){$("stateLabel").textContent=mode==="survival"?"サバイバル失敗！":"ゲームオーバー";sound(130,.3,"sawtooth",.04);paused=true;speakEvent("lose",selectedChar1)}render();if(!paused)raf=requestAnimationFrame(loop)}
 function togglePause(){if(!g)return;paused=!paused;if(paused)stopMusic();else startMusic();$("pauseBtn").textContent=paused?"再開":"一時停止";$("stateLabel").textContent=paused?"一時停止中":"プレイ中";if(!paused){last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}}
 function rewind(){if(mode!=="record"||cursor<=1)return;cursor--;g=JSON.parse(JSON.stringify(history[cursor-1].s));history=history.slice(0,cursor);paused=true;$("pauseBtn").textContent="再開";$("stateLabel").textContent="巻き戻し中";$("historyInfo").textContent="記録 "+(cursor-1);render()}
+const PUYO_COLORS=["#ff5b66","#4f9bff","#ffd84e","#69d88b","#b47bff"];
+function puyoEmpty(){return Array.from({length:12},()=>Array(6).fill(0))}
+function puyoPair(){return [1+Math.floor(Math.random()*4),1+Math.floor(Math.random()*4)]}
+function puyoStart(which="endless"){
+ puyoMode=which;puyoState={board:puyoEmpty(),pair:null,next:puyoPair(),score:0,chain:0,over:false};puyoCpu=which==="vs"?{board:puyoEmpty(),pair:null,next:puyoPair(),score:0,chain:0,over:false}:null;puyoCpuClock=0;puyoCpuGarbage=0;puyoPlayerGarbage=0;puyoActions=[];puyoStartAt=performance.now();puyoPaused=false;puyoFall=0;puyoLast=0;puyoSpawn();if(puyoCpu)puyoCpuSpawn();
+ $("puyoPauseBtn").style.display="";$("puyoRestartBtn").style.display="";$("puyoModeLabel").textContent=which==="record"?"ぷよぷよ譜面作成":which==="vs"?"ぷよぷよ CPU対戦":"とことんぷよぷよ";$("puyoVsBoards").style.display="flex";$("puyoCpuWrap").style.display=which==="vs"?"block":"none";$("puyoSoloBoard").style.display="block";$("puyoSaveBtn").style.display=which==="record"?"":"none";$("puyoStateLabel").textContent="プレイ中";$("puyoPauseBtn").textContent="一時停止";show("puyoGame");puyoRender();if(puyoCpu)puyoCpuRender();cancelAnimationFrame(puyoRaf);puyoRaf=requestAnimationFrame(puyoLoop);
+}
+function puyoSpawn(){let a=puyoState.next;puyoState.next=puyoPair();puyoState.pair={x:2,y:1,colors:a,dir:0};if(!puyoValid(puyoState.pair)){puyoState.over=true;$("puyoStateLabel").textContent="ゲームオーバー"}}
+function puyoParts(pair){const d=[[0,-1],[1,0],[0,1],[-1,0]][pair.dir];return [[pair.x,pair.y,pair.colors[0]],[pair.x+d[0],pair.y+d[1],pair.colors[1]]];}
+function puyoValid(pair){return puyoParts(pair).every(([x,y])=>x>=0&&x<6&&y<12&&(y<0||!puyoState.board[y][x]))}
+function puyoAct(a){if(!puyoState||puyoState.over||puyoPaused)return;let p=puyoState.pair;if(a==="left"||a==="right"||a==="down"){let q={...p,x:p.x+(a==="left"?-1:a==="right"?1:0),y:p.y+(a==="down"?1:0)};if(puyoValid(q))puyoState.pair=q;else if(a==="down")puyoLock();}
+ if(a==="rotate"||a==="rotateCCW"){let dir=(p.dir+(a==="rotate"?1:3))%4,q={...p,dir};if(puyoValid(q))puyoState.pair=q;else{let kicked={...q,x:q.x+(p.x<3?1:-1)};if(puyoValid(kicked))puyoState.pair=kicked;}}
+ if(a==="drop"){while(puyoValid({...puyoState.pair,y:puyoState.pair.y+1}))puyoState.pair.y++;puyoLock();}
+ puyoActions.push({t:Math.round(performance.now()-puyoStartAt),a});puyoRender();if(puyoMode==="online"&&onlineRole!=="spectator")publishOnlinePuyo(true);}
+function puyoLock(){let p=puyoState.pair;if(!p)return;for(const [x,y,c] of puyoParts(p)){if(y<0){puyoState.over=true;break;}puyoState.board[y][x]=c;}puyoState.pair=null;if(!puyoState.over){let chain=0;while(true){puyoGravity();let groups=puyoFindGroups();if(!groups.length)break;chain++;let count=0;for(const group of groups)for(const [x,y] of group){if(puyoState.board[y][x]){puyoState.board[y][x]=0;count++;}}puyoState.score+=count*10*Math.max(1,chain);puyoState.chain=chain;}
+ if(puyoMode==="vs"){let sent=Math.max(0,Math.floor(puyoState.chain/2));puyoCpuGarbage+=sent;if(puyoPlayerGarbage){puyoApplyGarbage(puyoState,puyoPlayerGarbage);puyoPlayerGarbage=0;}}else if(puyoMode==="online"){onlinePuyoGarbageSeq+=puyoOnlineAttackForChain(puyoState.chain);}puyoSpawn();if(puyoMode==="online"&&onlineRole!=="spectator")publishOnlinePuyo(true);}
+ puyoRender();}
+function puyoCpuSpawn(){if(!puyoCpu)return;let a=puyoCpu.next;puyoCpu.next=puyoPair();puyoCpu.pair={x:2,y:1,colors:a,dir:0};if(!puyoValidFor(puyoCpu,puyoCpu.pair))puyoCpu.over=true;}
+function puyoValidFor(st,pair){return puyoParts(pair).every(([x,y])=>x>=0&&x<6&&y<12&&(y<0||!st.board[y][x]));}
+function puyoCpuGravity(st){let moved=true;while(moved){moved=false;for(let y=10;y>=0;y--)for(let x=0;x<6;x++)if(st.board[y][x]&&!st.board[y+1][x]){st.board[y+1][x]=st.board[y][x];st.board[y][x]=0;moved=true;}}}
+function puyoResolveState(st){let total=0,chain=0;while(true){puyoCpuGravity(st);let groups=puyoFindGroupsFor(st);if(!groups.length)break;chain++;for(const group of groups)for(const [x,y] of group){if(st.board[y][x]){st.board[y][x]=0;total++;}}st.score+=total*0+groups.reduce((n,g)=>n+g.length,0)*10*chain;}st.chain=chain;return Math.floor(total/4);}
+function puyoFindGroupsFor(st){let seen=new Set(),groups=[];for(let y=0;y<12;y++)for(let x=0;x<6;x++){let c=st.board[y][x],k=y*6+x;if(!c||seen.has(k))continue;let stack=[[x,y]],group=[];seen.add(k);while(stack.length){let [cx,cy]=stack.pop();group.push([cx,cy]);for(const [nx,ny] of [[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]]){let nk=ny*6+nx;if(nx>=0&&nx<6&&ny>=0&&ny<12&&!seen.has(nk)&&st.board[ny][nx]===c){seen.add(nk);stack.push([nx,ny]);}}}if(group.length>=4)groups.push(group);}return groups;}
+function puyoCpuLock(){let st=puyoCpu,p=st?.pair;if(!p)return;for(const [x,y,c] of puyoParts(p)){if(y<0){st.over=true;break;}st.board[y][x]=c;}st.pair=null;if(!st.over){let sent=puyoResolveState(st);puyoPlayerGarbage+=sent;puyoCpuSpawn();}}
+function puyoCpuThink(){if(!puyoCpu||puyoCpu.over||!puyoCpu.pair)return;let st=puyoCpu,p=st.pair;let best=null;for(let x=0;x<6;x++)for(let dir=0;dir<4;dir++){let q={...p,x,dir,y:1};if(!puyoValidFor(st,q))continue;while(puyoValidFor(st,{...q,y:q.y+1}))q.y++;let b=st.board.map(r=>r.slice());for(const [cx,cy,col] of puyoParts(q)){if(cy>=0)b[cy][cx]=col;}let temp={board:b,score:0,chain:0};let groups=puyoFindGroupsFor(temp),height=0,holes=0;for(let xx=0;xx<6;xx++){let seen=false;for(let yy=0;yy<12;yy++){if(b[yy][xx]){seen=true;height=Math.max(height,12-yy);}else if(seen)holes++;}}let value=groups.reduce((n,g)=>n+g.length*g.length*4,0)-height*1.5-holes*9+Math.random()*1.2;if(!best||value>best.value)best={q,value};}if(!best){st.over=true;return;}let sent=0;for(const [x,y,c] of puyoParts(best.q)){if(y<0){st.over=true;break;}st.board[y][x]=c;}st.pair=null;if(!st.over){sent=puyoResolveState(st);puyoCpuGarbage+=sent;puyoCpuSpawn();}}
+function puyoApplyGarbage(st,count){for(let i=0;i<count;i++){if(st.board[0].some(Boolean)){st.over=true;return;}st.board.shift();st.board.push(Array.from({length:6},()=>5));}}
+function puyoGravity(){let moved=true;while(moved){moved=false;for(let y=10;y>=0;y--)for(let x=0;x<6;x++)if(puyoState.board[y][x]&&!puyoState.board[y+1][x]){puyoState.board[y+1][x]=puyoState.board[y][x];puyoState.board[y][x]=0;moved=true;}}}
+function puyoFindGroups(){let seen=new Set(),groups=[];for(let y=0;y<12;y++)for(let x=0;x<6;x++){let c=puyoState.board[y][x],k=y*6+x;if(!c||seen.has(k))continue;let stack=[[x,y]],group=[];seen.add(k);while(stack.length){let [cx,cy]=stack.pop();group.push([cx,cy]);for(const [nx,ny] of [[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]]){let nk=ny*6+nx;if(nx>=0&&nx<6&&ny>=0&&ny<12&&!seen.has(nk)&&puyoState.board[ny][nx]===c){seen.add(nk);stack.push([nx,ny]);}}}if(group.length>=4)groups.push(group);}return groups;}
+function puyoRender(){if(!puyoState)return;let c=$("puyoBoard"),ctx=c.getContext("2d"),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#182440";ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle="#ffffff18";for(let x=0;x<=6;x++){ctx.beginPath();ctx.moveTo(x*w,0);ctx.lineTo(x*w,c.height);ctx.stroke()}for(let y=0;y<=12;y++){ctx.beginPath();ctx.moveTo(0,y*h);ctx.lineTo(c.width,y*h);ctx.stroke()}
+ const draw=(x,y,color)=>{if(y<0)return;ctx.fillStyle=PUYO_COLORS[color-1];ctx.beginPath();ctx.arc(x*w+w/2,y*h+h/2,w*.43,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.arc(x*w+w*.36,y*h+h*.32,w*.13,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#17213c";ctx.lineWidth=2;ctx.stroke()};
+ for(let y=0;y<12;y++)for(let x=0;x<6;x++)if(puyoState.board[y][x])draw(x,y,puyoState.board[y][x]);if(puyoState.pair)for(const [x,y,col] of puyoParts(puyoState.pair))draw(x,y,col);
+ $("puyoScore").textContent=puyoState.score;$("puyoChain").textContent=puyoState.chain;$("puyoNext").innerHTML=puyoState.next.map(n=>`<span style="color:${PUYO_COLORS[n-1]}">●</span>`).join("<br>");if(puyoState.over)$("puyoStateLabel").textContent="ゲームオーバー";
+}
+function puyoLoop(t){if(!puyoState||puyoPaused||puyoState.over||!$("puyoGame").classList.contains("active"))return;if(!puyoLast)puyoLast=t;let dt=t-puyoLast;puyoLast=t;puyoFall+=dt;if(puyoFall>850){puyoFall=0;let q={...puyoState.pair,y:puyoState.pair.y+1};if(puyoValid(q))puyoState.pair=q;else puyoLock();puyoRender();}if(puyoMode==="vs"&&puyoCpu&&!puyoCpu.over){if(puyoCpuGarbage){puyoApplyGarbage(puyoCpu,puyoCpuGarbage);puyoCpuGarbage=0;}puyoCpuClock+=dt;if(puyoCpuClock>1050){puyoCpuClock=0;puyoCpuThink();if(puyoCpuGarbage){puyoApplyGarbage(puyoCpu,puyoCpuGarbage);puyoCpuGarbage=0;}puyoCpuRender();}}if(puyoMode==="vs"&&puyoPlayerGarbage){puyoApplyGarbage(puyoState,puyoPlayerGarbage);puyoPlayerGarbage=0;}if(puyoMode==="online"&&onlineRole!=="spectator"){publishOnlinePuyo(false);if(puyoState.over&&!onlineResultWritten){onlineResultWritten=true;puyoPaused=true;$("puyoStateLabel").textContent="YOU LOSE…";fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:"lose"}).catch(()=>{});}}if(puyoMode==="vs"&&(puyoCpu?.over||puyoState.over)){puyoPaused=true;$("puyoStateLabel").textContent=puyoCpu?.over&&!puyoState.over?"YOU WIN！":"CPUの勝ち！";$("puyoCpuStatus").textContent=puyoCpu?.over?"ゲームオーバー":"勝利！";}if(!puyoState.over&&!puyoPaused)puyoRaf=requestAnimationFrame(puyoLoop);}
+function puyoCpuRender(){if(!puyoCpu)return;let c=$("puyoCpuBoard"),ctx=c.getContext("2d"),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#182440";ctx.fillRect(0,0,c.width,c.height);const draw=(x,y,col)=>{if(y<0)return;ctx.fillStyle=PUYO_COLORS[col-1];ctx.beginPath();ctx.arc(x*w+w/2,y*h+h/2,w*.43,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#17213c";ctx.lineWidth=1;ctx.stroke();};for(let y=0;y<12;y++)for(let x=0;x<6;x++)if(puyoCpu.board[y][x])draw(x,y,puyoCpu.board[y][x]);if(puyoCpu.pair)for(const [x,y,col] of puyoParts(puyoCpu.pair))draw(x,y,col);$("puyoCpuStatus").textContent=puyoCpu.over?"ゲームオーバー":"CHAIN："+puyoCpu.chain;}
+function puyoTogglePause(){if(!puyoState||puyoState.over)return;puyoPaused=!puyoPaused;$("puyoPauseBtn").textContent=puyoPaused?"再開":"一時停止";$("puyoStateLabel").textContent=puyoPaused?"一時停止中":"プレイ中";if(!puyoPaused){puyoLast=0;puyoRaf=requestAnimationFrame(puyoLoop)}}
+function puyoSave(){if(!puyoState)return;let data={kind:"PuzzleStudioPuyoChart",actions:puyoActions,score:puyoState.score,board:puyoState.board};let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="puyo-chart.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+// Panel de Pon: 6x12 grid, horizontal cursor swap, matches and rising floor.
+const PANEL_COLORS=["#f35c68","#4f9bff","#ffd34e","#62d88a","#b47bff","#ff9a42"];
+let panelState=null,panelCpuState=null,panelCpuClock=0,panelCpuRiseClock=0,panelCpuPending=null,panelCpuClearTimer=0,panelRaf=0,panelLast=0,panelRiseClock=0,panelPaused=false,panelSelected={x:2,y:9},panelClearTimer=0,panelPending=null,panelVs=false;
+function panelEmpty(){return Array.from({length:12},()=>Array(6).fill(0))}
+function panelRandom(exclude=[]){let opts=[1,2,3,4,5,6].filter(v=>!exclude.includes(v));return opts[Math.floor(Math.random()*opts.length)]}
+function panelStart(vs=false){panelOnlineMode=false;cancelAnimationFrame(panelRaf);panelVs=vs;panelState={board:panelEmpty(),score:0,chain:0,level:1,over:false,clearing:[],lastChain:0};panelCpuState=vs?{board:panelEmpty(),score:0,chain:0,level:1,over:false,clearing:[],lastChain:0}:null;panelCpuClock=0;panelCpuRiseClock=0;panelCpuPending=null;panelPaused=false;panelLast=0;panelRiseClock=0;panelClearTimer=0;panelSelected={x:2,y:9};for(let y=5;y<12;y++)for(let x=0;x<6;x++)panelState.board[y][x]=panelRandom([panelState.board[y][x-1],panelState.board[y-2]?.[x]]);panelResolveInitial();if(panelCpuState){for(let y=5;y<12;y++)for(let x=0;x<6;x++)panelCpuState.board[y][x]=panelRandom([panelCpuState.board[y][x-1],panelCpuState.board[y-2]?.[x]]);panelResolveBoard(panelCpuState);}$("panelCpuWrap").style.display=vs?"block":"none";$("panelStateLabel").textContent=vs?"CPU対戦中":"プレイ中";$("panelPauseBtn").textContent="一時停止";show("panelGame");panelRender();panelRaf=requestAnimationFrame(panelLoop)}
+function panelResolveInitial(){for(let n=0;n<5;n++){let m=panelMatches();if(!m.length)break;for(let k of m){let y=Math.floor(k/6),x=k%6;panelState.board[y][x]=panelRandom([panelState.board[y][x-1],panelState.board[y-1]?.[x]])}}}
+function panelMatches(){return panelMatchesBoard(panelState)}
+function panelMatchesBoard(st){let b=st.board,set=new Set();for(let y=0;y<12;y++)for(let x=0;x<6;x++){let c=b[y][x];if(!c)continue;let run=[y*6+x];for(let xx=x+1;xx<6&&b[y][xx]===c;xx++)run.push(y*6+xx);if(run.length>=3)run.forEach(k=>set.add(k));run=[y*6+x];for(let yy=y+1;yy<12&&b[yy][x]===c;yy++)run.push(yy*6+x);if(run.length>=3)run.forEach(k=>set.add(k));}return [...set]}
+function panelApplyGravity(){panelApplyGravityBoard(panelState)}
+function panelApplyGravityBoard(st){let b=st.board;for(let x=0;x<6;x++){let vals=[];for(let y=11;y>=0;y--)if(b[y][x])vals.push(b[y][x]);for(let y=11;y>=0;y--)b[y][x]=vals[11-y]||0;}}
+function panelCheck(){if(!panelState||panelState.over)return;let m=panelMatches();if(m.length){panelState.chain++;panelState.score+=m.length*10*panelState.chain;panelState.level=1+Math.floor(panelState.score/1500);panelState.clearing=m;panelClearTimer=260;panelPending=true;return true;}panelState.lastChain=panelState.chain;panelState.chain=0;return false;}
+function panelStepClear(){if(!panelPending)return;for(let k of panelState.clearing){let y=Math.floor(k/6),x=k%6;panelState.board[y][x]=0;}panelState.clearing=[];panelPending=false;panelApplyGravity();panelCheck();if(panelOnlineMode&&!panelPending&&panelState.lastChain>1)panelOnlineAttackSeq+=Math.min(8,panelState.lastChain-1);}
+function panelResolveBoard(st){for(let n=0;n<8;n++){let m=panelMatchesBoard(st);if(!m.length)break;for(let k of m)st.board[Math.floor(k/6)][k%6]=0;panelApplyGravityBoard(st);}}
+function panelCpuCheck(){if(!panelCpuState||panelCpuState.over||panelCpuPending)return;let m=panelMatchesBoard(panelCpuState);if(m.length){panelCpuState.chain++;panelCpuState.score+=m.length*10*panelCpuState.chain;panelCpuState.clearing=m;panelCpuPending=true;panelCpuClearTimer=260;return true;}panelCpuState.lastChain=panelCpuState.chain;panelCpuState.chain=0;return false;}
+function panelCpuStepClear(){if(!panelCpuPending)return;for(let k of panelCpuState.clearing){panelCpuState.board[Math.floor(k/6)][k%6]=0;}panelCpuState.clearing=[];panelCpuPending=false;panelApplyGravityBoard(panelCpuState);panelCpuCheck();}
+function panelCpuThink(){if(!panelCpuState||panelCpuState.over||panelCpuPending)return;let best=null;for(let y=0;y<12;y++)for(let x=0;x<5;x++){let b=panelCpuState.board.map(r=>r.slice());[b[y][x],b[y][x+1]]=[b[y][x+1],b[y][x]];let st={board:b};let m=panelMatchesBoard(st);if(!m.length)continue;let score=m.length*10;for(let k of m){let yy=Math.floor(k/6),xx=k%6;b[yy][xx]=0;}panelApplyGravityBoard(st);let follow=panelMatchesBoard(st).length;score+=follow*16+(Math.random()*2);if(!best||score>best.score)best={x,y,score};}if(best){let b=panelCpuState.board;[b[best.y][best.x],b[best.y][best.x+1]]=[b[best.y][best.x+1],b[best.y][best.x]];panelCpuCheck();}else{let x=Math.floor(Math.random()*5),y=8+Math.floor(Math.random()*4),b=panelCpuState.board;[b[y][x],b[y][x+1]]=[b[y][x+1],b[y][x]];panelCpuCheck();}}
+function panelCpuRender(){if(!panelCpuState)return;let c=$("panelCpuBoard"),ctx=c.getContext("2d"),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#182440";ctx.fillRect(0,0,c.width,c.height);for(let y=0;y<12;y++)for(let x=0;x<6;x++){let v=panelCpuState.board[y][x];if(v){ctx.fillStyle=PANEL_COLORS[v-1];ctx.fillRect(x*w+2,y*h+2,w-4,h-4);}}$("panelCpuScore").textContent=panelCpuState.score;}
+function panelAct(a){if(!panelState||panelState.over||panelPaused||panelPending)return;let {x,y}=panelSelected;if(a==="left")x=Math.max(0,x-1);if(a==="right")x=Math.min(4,x+1);if(a==="up")y=Math.max(0,y-1);if(a==="down")y=Math.min(11,y+1);if(a==="swap"){let b=panelState.board;if(y<0||y>=12)return;[b[y][x],b[y][x+1]]=[b[y][x+1],b[y][x]];panelCheck();}if(a==="rise"){panelRise();}panelSelected={x,y};panelRender();}
+function panelRise(){if(!panelState||panelState.over||panelPending)return;let b=panelState.board;if(b[0].some(Boolean)){panelState.over=true;$("panelStateLabel").textContent="ゲームオーバー";return;}b.shift();b.push(Array.from({length:6},(_,x)=>panelRandom([b[10][x],b[11][x-1]])));panelApplyGravity();if(b[0].some(Boolean)){panelState.over=true;$("panelStateLabel").textContent="ゲームオーバー";}}
+function panelRender(){if(!panelState)return;let c=$("panelBoard"),ctx=c.getContext("2d"),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#182440";ctx.fillRect(0,0,c.width,c.height);for(let y=0;y<12;y++)for(let x=0;x<6;x++){let v=panelState.board[y][x];if(v){ctx.fillStyle=PANEL_COLORS[v-1];ctx.fillRect(x*w+3,y*h+3,w-6,h-6);ctx.fillStyle="#ffffff55";ctx.fillRect(x*w+7,y*h+6,w-14,5);ctx.strokeStyle="#17213c";ctx.lineWidth=2;ctx.strokeRect(x*w+3,y*h+3,w-6,h-6);}}if(panelState.clearing?.length){ctx.fillStyle="#ffffffaa";for(let k of panelState.clearing){let y=Math.floor(k/6),x=k%6;ctx.fillRect(x*w+2,y*h+2,w-4,h-4);}}ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(panelSelected.x*w+1,panelSelected.y*h+1,w*2-2,h-2);ctx.strokeStyle="#ffffff30";ctx.lineWidth=1;for(let y=0;y<=12;y++){ctx.beginPath();ctx.moveTo(0,y*h);ctx.lineTo(c.width,y*h);ctx.stroke()}$("panelScore").textContent=panelState.score;$("panelChain").textContent=panelState.lastChain||panelState.chain;$("panelLevel").textContent=panelState.level;}
+function panelLoop(t){if(!panelState||panelPaused||panelState.over||!$("panelGame").classList.contains("active"))return;if(!panelLast)panelLast=t;let dt=t-panelLast;panelLast=t;if(panelPending){panelClearTimer-=dt;if(panelClearTimer<=0)panelStepClear();}else{panelRiseClock+=dt;let interval=Math.max(1800,8500-(panelState.level-1)*650);if(panelRiseClock>=interval){panelRiseClock=0;panelRise();} }if(panelVs&&panelCpuState&&!panelCpuState.over){panelCpuRiseClock+=dt;if(panelCpuRiseClock>7200){panelCpuRiseClock=0;if(panelCpuState.board[0].some(Boolean))panelCpuState.over=true;else{panelCpuState.board.shift();panelCpuState.board.push(Array.from({length:6},(_,x)=>panelRandom([panelCpuState.board[10][x],panelCpuState.board[11][x-1]])));}}panelCpuClock+=dt;if(panelCpuPending){panelCpuClearTimer-=dt;if(panelCpuClearTimer<=0)panelCpuStepClear();}else if(panelCpuClock>Math.max(420,1500-panelCpuState.level*80)){panelCpuClock=0;panelCpuThink();} }panelRender();panelCpuRender();if(panelOnlineMode){publishOnlinePanel();if(panelState.over&&!panelOnlineLastOver){panelOnlineLastOver=true;panelPaused=true;$("panelStateLabel").textContent="YOU LOSE…";if(!onlineResultWritten){onlineResultWritten=true;fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:"lose"}).catch(()=>{});}}}if(panelVs&&panelCpuState?.over){panelState.over=true;$("panelStateLabel").textContent="あなたの勝ち！";}if(panelVs&&panelState.over&&!panelCpuState?.over){$("panelStateLabel").textContent="CPUの勝ち！";}if(!panelState.over)panelRaf=requestAnimationFrame(panelLoop);else panelRender();}
+function panelTogglePause(){if(!panelState||panelState.over)return;panelPaused=!panelPaused;$("panelPauseBtn").textContent=panelPaused?"再開":"一時停止";$("panelStateLabel").textContent=panelPaused?"一時停止中":"プレイ中";if(!panelPaused){panelLast=0;panelRaf=requestAnimationFrame(panelLoop)}}
 function duoStart(){
  mode="duo";duo1=state();duo2=state();initState(duo1);initState(duo2);duoPaused=false;duoWinner=false;duoLast=0;duoFall1=duoFall2=0;$("duoStatus").textContent=`${getChar(selectedChar1).name} VS ${getChar(selectedChar2).name}`;document.querySelector("#duoControls1").parentElement.querySelector("b").textContent=`1 PLAYER：${getChar(selectedChar1).name}`;document.querySelector("#duoControls2").parentElement.querySelector("b").textContent=`2 PLAYER：${getChar(selectedChar2).name}`;show("duoGame");startMusic();duoRender();cancelAnimationFrame(raf);raf=requestAnimationFrame(duoLoop);
 }
@@ -769,7 +961,7 @@ function openCharacterSelect(m){pendingMode=m;const isDuo=m==="duo",isCpu=m==="c
 function beginPendingMode(){if(pendingMode==="duo")duoStart();else if(pendingMode==="free"){free=empty();$("freeCharName").textContent=`プレイヤー：${getChar(selectedChar1).name}`;show("free");drawFree()}else start(pendingMode)}
 function requestMode(m){openCharacterSelect(m)}
 
-$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("autoMatchBtn").onclick=autoMatchOnline;$("startOnlineMatchBtn").onclick=beginOnlineMatch;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("watchRoomBtn").onclick=()=>joinOnlineRoom(undefined,"spectator");$("refreshRoomsBtn").onclick=refreshPublicRooms;$("quickChatButtons").querySelectorAll("button[data-chat]").forEach(b=>b.onclick=()=>sendQuickChat(b.dataset.chat));$("leaveOnlineRoomBtn").onclick=leaveOnlineRoom;$("copyRoomCodeBtn").onclick=()=>{if(!activeRoomCode)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRoomCode).then(()=>alert("ルームコードをコピーしました。")).catch(()=>alert("ルームコード："+activeRoomCode));else alert("ルームコード："+activeRoomCode)};$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+$("puyoRoomSettings").style.display="none";initPlayerNameSetting();$("savePlayerName").onclick=savePlayerName;$("gameStartBtn").onclick=()=>show("mainMenu");$("charBackBtn").onclick=()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu")};$("charStartBtn").onclick=beginPendingMode;$("duoBtn").onclick=()=>requestMode("duo");$("duoRestart").onclick=()=>duoStart();$("duoPause").onclick=duoTogglePause;$("soloBtn").onclick=()=>show("soloMenu");$("internetBtn").onclick=()=>{show("internetLobby");initFirebase();refreshPublicRooms()};$("internetBackBtn").onclick=()=>show("mainMenu");$("createRoomBtn").onclick=createOnlineRoom;$("autoMatchBtn").onclick=autoMatchOnline;$("startOnlineMatchBtn").onclick=beginOnlineMatch;$("joinRoomBtn").onclick=()=>joinOnlineRoom();$("watchRoomBtn").onclick=()=>joinOnlineRoom(undefined,"spectator");$("refreshRoomsBtn").onclick=refreshPublicRooms;$("quickChatButtons").querySelectorAll("button[data-chat]").forEach(b=>b.onclick=()=>sendQuickChat(b.dataset.chat));$("leaveOnlineRoomBtn").onclick=leaveOnlineRoom;$("copyRoomCodeBtn").onclick=()=>{if(!activeRoomCode)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(activeRoomCode).then(()=>alert("ルームコードをコピーしました。")).catch(()=>alert("ルームコード："+activeRoomCode));else alert("ルームコード："+activeRoomCode)};$("roomGameType").addEventListener("change",()=>{const type=$("roomGameType").value;if(type==="cross"){$("roomMode").value="battle";$("roomMode").disabled=true;}else{$("roomMode").disabled=false;}$("puyoRoomSettings").style.display=(type==="puyo"||type==="cross")?"block":"none";});$("roomPasswordEnabled").addEventListener("change",()=>{$("roomPassword").disabled=!$("roomPasswordEnabled").checked;if(!$("roomPasswordEnabled").checked){$("roomPassword").value=""}});$("mainSettingsBtn").onclick=()=>show("settings");$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloPuyoBtn").onclick=()=>show("puyoMenu");$("soloPanelBtn").onclick=()=>panelStart(false);$("soloPanelVsBtn").onclick=()=>panelStart(true);$("panelRestartBtn").onclick=()=>panelStart(panelVs);$("panelPauseBtn").onclick=panelTogglePause;$("panelHomeBtn").onclick=()=>{panelPaused=true;show("soloMenu")};$("panelControls").querySelectorAll("button").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();panelAct(b.dataset.panel)}));$("panelBoard").addEventListener("pointerdown",e=>{if(!panelState||panelPaused||panelState.over)return;const r=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(5,Math.floor((e.clientX-r.left)/r.width*6))),y=Math.max(0,Math.min(11,Math.floor((e.clientY-r.top)/r.height*12)));if(panelSelected.x===x&&panelSelected.y===y)panelAct("swap");else if(Math.abs(panelSelected.x-x)+Math.abs(panelSelected.y-y)===1){if(panelSelected.y===y){panelSelected.x=Math.min(panelSelected.x,x);panelSelected.y=y;panelAct("swap")}else{panelSelected={x,y};panelRender()}}else{panelSelected={x:Math.min(4,x),y};panelRender()}});$("puyoEndlessBtn").onclick=()=>puyoStart("endless");$("puyoVsSoonBtn").onclick=()=>puyoStart("vs");$("puyoRecordBtn").onclick=()=>puyoStart("record");$("puyoBackBtn").onclick=()=>show("soloMenu");$("puyoRestartBtn").onclick=()=>puyoStart(puyoMode);$("puyoPauseBtn").onclick=puyoTogglePause;$("puyoSaveBtn").onclick=puyoSave;$("puyoControls").querySelectorAll("button").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();puyoAct(b.dataset.puyo)}));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>start(mode);$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 $("soundOn").addEventListener("change",()=>{$("seEnabled").checked=$("soundOn").checked;});
 
 $("tspinSupport").addEventListener("change",()=>{try{localStorage.setItem("ts_tspin_support",$("tspinSupport").checked?"1":"0")}catch(e){}if(g)render()});
@@ -788,18 +980,18 @@ $("controls").querySelectorAll("button").forEach(b=>{
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stopRepeat));
  window.addEventListener("blur",stopRepeat);
 });
-document.addEventListener("keydown",e=>{if(e.repeat)return;if(["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"," "].includes(e.key))e.preventDefault();if($("duoGame").classList.contains("active")){let k=e.key.toLowerCase();let map1={arrowleft:"left",arrowright:"right",arrowdown:"down",arrowup:"rotate",z:"rotateCCW"," ":"drop",c:"hold"},map2={a:"left",d:"right",s:"down",w:"rotate",q:"rotateCCW",f:"drop",g:"hold"};if(map1[k])duoAct(1,map1[k]);if(map2[k])duoAct(2,map2[k]);return;}if(e.key==="ArrowLeft")playerAct("left");if(e.key==="ArrowRight")playerAct("right");if(e.key==="ArrowDown")playerAct("down");if(e.key==="ArrowUp")playerAct("rotate");if(e.key.toLowerCase()==="z")playerAct("rotateCCW");if(e.key===" ")playerAct("drop");if(e.key.toLowerCase()==="c")playerAct("hold")});
+document.addEventListener("keydown",e=>{if($("puyoGame").classList.contains("active")){if(e.repeat)return;let k=e.key.toLowerCase();if(k==="arrowleft")puyoAct("left");else if(k==="arrowright")puyoAct("right");else if(k==="arrowdown")puyoAct("down");else if(k==="arrowup")puyoAct("rotate");else if(k==="z")puyoAct("rotateCCW");else if(k===" "){e.preventDefault();puyoAct("drop");}return;}if(e.repeat)return;if(["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"," "].includes(e.key))e.preventDefault();if($("panelGame").classList.contains("active")){let k=e.key.toLowerCase();if(k==="arrowleft"||k==="a")panelAct("left");if(k==="arrowright"||k==="d")panelAct("right");if(k==="arrowup"||k==="w")panelAct("up");if(k==="arrowdown"||k==="s")panelAct("down");if(k===" "||k==="enter")panelAct("swap");return;}if($("duoGame").classList.contains("active")){let k=e.key.toLowerCase();let map1={arrowleft:"left",arrowright:"right",arrowdown:"down",arrowup:"rotate",z:"rotateCCW"," ":"drop",c:"hold"},map2={a:"left",d:"right",s:"down",w:"rotate",q:"rotateCCW",f:"drop",g:"hold"};if(map1[k])duoAct(1,map1[k]);if(map2[k])duoAct(2,map2[k]);return;}if(e.key==="ArrowLeft")playerAct("left");if(e.key==="ArrowRight")playerAct("right");if(e.key==="ArrowDown")playerAct("down");if(e.key==="ArrowUp")playerAct("rotate");if(e.key.toLowerCase()==="z")playerAct("rotateCCW");if(e.key===" ")playerAct("drop");if(e.key.toLowerCase()==="c")playerAct("hold")});
 
 ["duoControls1","duoControls2"].forEach(id=>$(id).querySelectorAll("button").forEach(b=>{let timer=null;const stop=()=>{if(timer){clearInterval(timer);timer=null}};b.addEventListener("pointerdown",e=>{e.preventDefault();stop();try{b.setPointerCapture(e.pointerId)}catch(_){}let pl=+b.dataset.player,a=b.dataset.act;duoAct(pl,a);if(["left","right","down"].includes(a))timer=setInterval(()=>duoAct(pl,a),135)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));window.addEventListener("blur",stop)}));
 
 function download(o,n){let u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-$("saveBtn").onclick=()=>download({kind:"TetrisStudioReplay",history,cursor},"tetrisstudio-replay.json");$("loadBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(d.kind!=="TetrisStudioReplay"||!d.history.length)throw 0;mode="record";history=d.history;cursor=Math.min(d.cursor,history.length);g=JSON.parse(JSON.stringify(history[cursor-1].s));paused=true;show("game");$("modeLabel").textContent="譜面リプレイ";render()}catch{alert("譜面を読み込めませんでした")}e.target.value=""};
+$("saveBtn").onclick=()=>download({kind:"PuzzleStudioTetrisReplay",history,cursor},"puzzle-studio-replay.json");$("loadBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(d.kind!=="PuzzleStudioTetrisReplay"||!d.history.length)throw 0;mode="record";history=d.history;cursor=Math.min(d.cursor,history.length);g=JSON.parse(JSON.stringify(history[cursor-1].s));paused=true;show("game");$("modeLabel").textContent="譜面リプレイ";render()}catch{alert("譜面を読み込めませんでした")}e.target.value=""};
 function drawFree(){drawBoard($("freeBoard"),{board:free,active:null,over:true},false)}
 Object.entries(C).forEach(([k,v])=>{let b=document.createElement("button");b.style.cssText=`width:28px;height:28px;padding:0;background:${v}`;b.onclick=()=>selected=v;$("palette").append(b)});
 function freePoint(e){let r=$("freeBoard").getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)]}
 $("freeBoard").addEventListener("pointerdown",e=>{pressCell=freePoint(e);freeHoldTimer=setTimeout(()=>{if(pressCell){let[x,y]=pressCell;if(free[y])free[y][x]=null;drawFree();pressCell=null}},500)});
 $("freeBoard").addEventListener("pointerup",e=>{clearTimeout(freeHoldTimer);if(!pressCell)return;let[x,y]=pressCell;if(free[y]&&x>=0&&x<W)free[y][x]=selected;pressCell=null;drawFree()});
 setLayout();
-$("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>download({kind:"TetrisStudioFreeBoard",board:free},"tetrisstudio-board.json");
+$("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>download({kind:"PuzzleStudioFreeBoard",board:free},"puzzle-studio-board.json");
 })();
 </script></body></html>

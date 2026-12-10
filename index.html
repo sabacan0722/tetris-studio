@@ -138,7 +138,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <div class="settingItem"><label for="bgmVolume"><strong>BGM音量</strong><span id="bgmValue">45%</span></label><input id="bgmVolume" type="range" min="0" max="100" value="45"></div>
   <label class="settingCheck"><input id="bgmEnabled" type="checkbox" checked> BGMをONにする</label>
   <label class="settingCheck"><input id="tspinSupport" type="checkbox"> TスピンサポーターをONにする</label>
-  <p class="note">Tスピンが狙える着地点を盤面に緑色で表示します。目安表示であり、成立を保証するものではありません。</p>
+  <p class="note">TミノのTスピン着地点を緑色で表示します。NEXTがS/Zの場合は、そのミノを置いて作れるセットアップ候補（青）と、その後のTスピン位置（緑）も表示します。目安表示です。</p>
   <p class="note">BGMはオリジナルの8bit風テトリス音楽です。ゲーム開始後に再生されます。</p>
   <div class="settingItem"><strong>ぷよぷよの見た目</strong><select id="puyoSkin" style="width:100%;padding:10px;border-radius:8px;margin-top:8px"><option value="glossy">ぷっくり（標準）</option><option value="flat">フラット</option><option value="square">ブロック</option><option value="star">スター</option></select><small class="note">ぷよの形と光沢を変更します。</small></div>
   <div class="settingItem"><strong>パネルでポンの見た目</strong><select id="panelSkin" style="width:100%;padding:10px;border-radius:8px;margin-top:8px"><option value="classic">クラシック</option><option value="round">ラウンド</option><option value="neon">ネオン</option><option value="glass">ガラス</option></select><small class="note">パネルの形・縁取り・光り方を変更します。</small></div>
@@ -618,7 +618,7 @@ const CHARACTERS=[
 const getChar=id=>CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];
 
 let puyoState=null,puyoMode="endless",puyoRaf=0,puyoLast=0,puyoFall=0,puyoPaused=false,puyoActions=[],puyoStartAt=0,puyoCpu=null,puyoCpuClock=0,puyoCpuGarbage=0,puyoPlayerGarbage=0;
-let mode="normal",g,cpu,paused=false,raf=0,last=0,fall=0,cpuClock=0,survivalClock=0,activePower=0,activeStage=0,history=[],cursor=0,free=empty(),selected=C.T,freeHoldTimer=null,pressCell=null,audio=null,seVolume=1,bgmVolume=.45,bgmEnabled=true,bgmTimer=null,bgmStep=0,duo1=null,duo2=null,duoPaused=false,duoLast=0,duoFall1=0,duoFall2=0,duoWinner=false,gamepadPrev={},pendingMode="normal",selectedChar1="momo",selectedChar2="kai";
+let mode="normal",g,cpu,paused=false,raf=0,last=0,fall=0,cpuClock=0,survivalClock=0,activePower=0,activeStage=0,history=[],cursor=0,free=empty(),selected=C.T,freeHoldTimer=null,pressCell=null,audio=null,seVolume=1,bgmVolume=.45,bgmEnabled=true,bgmTimer=null,bgmStep=0,duo1=null,duo2=null,duoPaused=false,duoLast=0,duoFall1=0,duoFall2=0,duoWinner=false,gamepadPrev={},pendingMode="normal",selectedChar1="momo",selectedChar2="kai",tspinSetupCacheKey="",tspinSetupCache=null;
 function empty(){return Array.from({length:H},()=>Array(W).fill(null))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function state(){return{board:empty(),bag:[],q:[],active:null,hold:null,holdUsed:false,score:0,lines:0,level:1,over:false,lastRotate:false,lastAction:""}}
@@ -685,7 +685,18 @@ function drawBoard(canvas,s,ghost=true){let c=canvas.getContext("2d");c.clearRec
   }
  });
 }
-if(canvas.id==="board"&&s.active&&s.active.type==="T"&&$("tspinSupport")?.checked){const opts=enumerateCpuPlacements(s,"T",true,false).filter(v=>v.plan.plannedTspin);for(const v of opts){for(const [x,y] of cells(v.landing)){if(y>=0){c.save();c.fillStyle="#39e58b33";c.fillRect(x*cw+1,y*ch+1,cw-2,ch-2);c.strokeStyle="#63ffad";c.lineWidth=1.5;c.strokeRect(x*cw+2,y*ch+2,cw-4,ch-4);c.restore()}}}}
+if(canvas.id==="board"&&$("tspinSupport")?.checked){
+ if(s.active&&s.active.type==="T"){
+  const opts=enumerateCpuPlacements(s,"T",true,false).filter(v=>v.plan.plannedTspin);
+  for(const v of opts)for(const [x,y] of cells(v.landing))if(y>=0){c.save();c.fillStyle="#39e58b33";c.fillRect(x*cw+1,y*ch+1,cw-2,ch-2);c.strokeStyle="#63ffad";c.lineWidth=1.5;c.strokeRect(x*cw+2,y*ch+2,cw-4,ch-4);c.restore()}
+ }else{
+  const hint=tspinSetupSuggestion(s);
+  if(hint){
+   for(const [x,y] of cells(hint.setup.landing))if(y>=0){c.save();c.fillStyle="#60c8ff38";c.fillRect(x*cw+1,y*ch+1,cw-2,ch-2);c.strokeStyle="#75d5ff";c.lineWidth=1.5;c.strokeRect(x*cw+2,y*ch+2,cw-4,ch-4);c.restore()}
+   for(const [x,y] of cells(hint.tspin.landing))if(y>=0){c.save();c.fillStyle="#39e58b33";c.fillRect(x*cw+1,y*ch+1,cw-2,ch-2);c.strokeStyle="#63ffad";c.lineWidth=1.5;c.strokeRect(x*cw+2,y*ch+2,cw-4,ch-4);c.restore()}
+  }
+ }
+}
 cells(s.active).forEach(([x,y])=>{if(y>=0)cell(c,x,y,C[s.active.type],cw,ch)})}}
 function cell(c,x,y,col,w,h,a=1){c.globalAlpha=a;c.fillStyle=col;c.fillRect(x*w+1,y*h+1,w-2,h-2);c.fillStyle="#ffffff35";c.fillRect(x*w+2,y*h+2,w-4,Math.max(2,h*.08));c.globalAlpha=1}
 function mini(el,t){el.innerHTML="";if(!t)return;let c=document.createElement("canvas");c.width=100;c.height=42;let z=14,a=SH[t],minX=Math.min(...a.map(v=>v[0])),maxX=Math.max(...a.map(v=>v[0])),minY=Math.min(...a.map(v=>v[1])),maxY=Math.max(...a.map(v=>v[1])),ox=(100-(maxX-minX+1)*z)/2,oy=(42-(maxY-minY+1)*z)/2,cc=c.getContext("2d");a.forEach(([x,y])=>{cc.fillStyle=C[t];cc.fillRect(ox+(x-minX)*z,oy+(y-minY)*z,z-2,z-2)});el.append(c)}
@@ -773,6 +784,25 @@ function boardQuality(board){
  return -0.68*aggregate-17.5*holes-1.65*covered-1.05*bump-3.1*maxHeight-0.30*verticalTransitions-0.18*rowTransitions-0.55*edgePenalty-0.075*balancePenalty-2.1*highRisk*highRisk+wellBonus;
 }
 function tspinAt(s,p){if(p.type!=="T")return false;const cx=p.x+1,cy=p.y+1;let n=0;for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x=cx+dx,y=cy+dy;if(x<0||x>=W||y>=H||(y>=0&&s.board[y][x]))n++}return n>=3}
+function tspinSetupSuggestion(s){
+ const type=(s.active&&(s.active.type==="S"||s.active.type==="Z"))?s.active.type:(s.q&&s.q.length?s.q[0]:null);
+ if(type!=="S"&&type!=="Z")return null;
+ const key=type+"|"+JSON.stringify(s.board);
+ if(key===tspinSetupCacheKey)return tspinSetupCache;
+ tspinSetupCacheKey=key;tspinSetupCache=null;
+ const setups=enumerateCpuPlacements({board:s.board},type,false,false);
+ let best=null,bestScore=-Infinity;
+ for(const setup of setups){
+  const after={board:setup.board};
+  const spins=enumerateCpuPlacements(after,"T",true,false).filter(v=>v.plan.plannedTspin);
+  for(const spin of spins){
+   const score=spin.score+setup.score*.08+spin.cleared*30;
+   if(score>bestScore){bestScore=score;best={setup,tspin:spin,nextType:type}}
+  }
+ }
+ tspinSetupCache=best;
+ return best;
+}
 function enumerateCpuPlacements(s,type,allowTspin=false){
  const candidates=[];
  for(let startX=-1;startX<=W-2;startX++)for(let turns=0;turns<4;turns++){

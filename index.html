@@ -591,10 +591,16 @@ async function leaveOnlineRoom(){
  const isHost=!!(activeRoomMeta&&activeRoomMeta.hostUid===fbUser.uid);
  leavingRoom=true;
  try{
-  const updates={};
-  updates[`rooms/${code}/players/${fbUser.uid}`]=null;
-  if(isHost){updates[`rooms/${code}`]=null;updates[`publicRooms/${code}`]=null}
-  await fbDb.ref().update(updates);
+  // Firebaseでは親パスとその子パスを同じupdate()に混在させられない。
+  // ホストはルーム全体を削除し、参加者は自分のプレイヤー情報だけを削除する。
+  if(isHost){
+   await Promise.all([
+    fbDb.ref(`rooms/${code}`).remove(),
+    fbDb.ref(`publicRooms/${code}`).remove()
+   ]);
+  }else{
+   await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).remove();
+  }
  }catch(e){alert("退出処理に失敗しました："+e.message);leavingRoom=false;return}
  stopOnlineRoomListeners();
  activeRoomCode=null;activeRoomMeta=null;leavingRoom=false;onlineMatchStarted=false;onlineOpponentState=null;onlineResultWritten=false;onlineCurrentMatchId=null;onlinePlayerUids=[];onlineSpectatorStates=[];

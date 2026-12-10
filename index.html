@@ -83,7 +83,15 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 
 @media(min-width:650px){.duoControls{display:none}}
 @media(min-width:650px){.menuGrid{grid-template-columns:1fr 1fr}.gameLayout{max-width:450px;margin:auto}.controls{display:none}}
+
+.onlineIntroOverlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:radial-gradient(circle at center,#26395f 0%,#10182c 65%,#080d18 100%);color:#fff;text-align:center;padding:24px}
+.onlineIntroOverlay.show{display:flex;animation:introFade .22s ease-out both}
+.onlineIntroTitle{font-size:clamp(22px,6vw,34px);font-weight:1000;letter-spacing:.08em;text-shadow:0 3px 0 #17213a,0 0 18px #70bfff88}
+.onlineIntroCount{font-size:clamp(76px,22vw,132px);font-weight:1000;line-height:1;color:#ffd45d;text-shadow:0 6px 0 #9b4e24,0 0 26px #ffb33c99;animation:introPop .55s cubic-bezier(.2,1.5,.4,1) both}
+.onlineIntroSub{font-size:14px;color:#d8e5ff;font-weight:800;letter-spacing:.12em}
+@keyframes introFade{from{opacity:0}to{opacity:1}}@keyframes introPop{0%{transform:scale(.35);opacity:.3}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 </style></head><body>
+<div id="onlineIntroOverlay" class="onlineIntroOverlay" aria-live="assertive"><div class="onlineIntroTitle" id="onlineIntroTitle">対戦画面へ移動中…</div><div class="onlineIntroCount" id="onlineIntroCount">準備</div><div class="onlineIntroSub" id="onlineIntroSub">PLEASE WAIT</div></div>
 <header><div><h1>パズルスタジオ</h1><small>パズルゲーム プレイ＆譜面エディター</small><div id="currentModeBadge">通常プレイ</div></div><button class="alt" id="homeBtn" style="display:none">メニュー</button></header>
 <main>
 <section id="menu" class="screen active">
@@ -311,7 +319,7 @@ try{playerDisplayName=(localStorage.getItem("puzzleStudio_playerName")||"プレ�
 function getPlayerName(){return playerDisplayName||"プレイヤー"}
 function initPlayerNameSetting(){const input=$("playerName"),count=$("playerNameCount");if(!input)return;input.value=getPlayerName();if(count)count.textContent=input.value.length+"/12";input.addEventListener("input",()=>{if(count)count.textContent=input.value.length+"/12"})}
 async function savePlayerName(){const input=$("playerName"),name=(input?.value||"").trim();if(!name){alert("名前を入力してください。");return}if(name.length>12){alert("名前は12文字以内にしてください。");return}playerDisplayName=name;try{localStorage.setItem("puzzleStudio_playerName",name)}catch(e){}if(activeRoomCode&&fbDb&&fbUser){try{const updates={};updates[`rooms/${activeRoomCode}/players/${fbUser.uid}/name`]=name;if(activeRoomMeta?.hostUid===fbUser.uid){updates[`rooms/${activeRoomCode}/meta/hostName`]=name;updates[`publicRooms/${activeRoomCode}/hostName`]=name;}await fbDb.ref().update(updates)}catch(e){setFirebaseStatus("名前は端末に保存しましたが、ルームへの反映に失敗しました："+e.message)}}if($("playerNameCount"))$("playerNameCount").textContent=name.length+"/12";alert("プレイヤー名を保存しました。")}
-let onlineMatchListener=null,onlineStatesListener=null,onlineSeriesListener=null,onlineOpponentState=null,onlineOpponentUid=null,onlineRole=null,onlineAttackSeq=0,onlineLastAttackSeq=0,onlineLastPublish=0,onlineMatchStarted=false,onlineResultWritten=false,onlineCurrentMatchId=null,onlinePuyoGarbageSeq=0,onlinePuyoLastGarbageSeq=0,onlineCrossMode=false,onlineLocalGameType="tetris",onlinePuyoSettings={marginTime:96,rate:1.5,chainRestriction:2},onlinePuyoMatchStartAt=Date.now(),onlinePuyoPendingGarbage=0,onlinePuyoMarginTimer=null,panelOnlineAttackSeq=0,panelOnlineLastAttackSeq=0;onlinePlayerUids=[];onlineSpectatorStates=[];
+let onlineMatchListener=null,onlineStatesListener=null,onlineSeriesListener=null,onlineOpponentState=null,onlineOpponentUid=null,onlineRole=null,onlineAttackSeq=0,onlineLastAttackSeq=0,onlineLastPublish=0,onlineMatchStarted=false,onlineResultWritten=false,onlineCurrentMatchId=null,onlineIntroMatchId=null,onlineIntroRunning=false,onlinePuyoGarbageSeq=0,onlinePuyoLastGarbageSeq=0,onlineCrossMode=false,onlineLocalGameType="tetris",onlinePuyoSettings={marginTime:96,rate:1.5,chainRestriction:2},onlinePuyoMatchStartAt=Date.now(),onlinePuyoPendingGarbage=0,onlinePuyoMarginTimer=null,panelOnlineAttackSeq=0,panelOnlineLastAttackSeq=0;onlinePlayerUids=[];onlineSpectatorStates=[];
 function setFirebaseStatus(msg){const el=$("firebaseStatus");if(el)el.textContent=msg}
 function initFirebase(){if(!window.firebase){setFirebaseStatus("Firebase SDKを読み込めません。オンライン機能にはインターネット接続が必要です。");return}try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDb=firebase.database();fbReady=new Promise(resolve=>{const unsub=fbAuth.onAuthStateChanged(async user=>{if(user){fbUser=user;unsub();setFirebaseStatus("Firebaseに接続しました。匿名アカウントで利用中です。");resolve(true)}else{try{await fbAuth.signInAnonymously()}catch(e){unsub();setFirebaseStatus("認証エラー："+e.message);resolve(false)}}})})}catch(e){setFirebaseStatus("Firebase初期化エラー："+e.message)}}
 async function passwordDigest(password,salt){const data=new TextEncoder().encode(salt+":"+password);const hash=await crypto.subtle.digest("SHA-256",data);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -383,6 +391,24 @@ async function handleRoomClosed(code){
  show("internetLobby");refreshPublicRooms();
  alert("ホストが退出したため、ルームは終了しました。");
 }
+async function runOnlineIntro(match){
+ const matchId=match.roundId||String(match.startedAt||Date.now());
+ if(onlineIntroMatchId===matchId||onlineMatchStarted||onlineIntroRunning)return;
+ onlineIntroMatchId=matchId;onlineIntroRunning=true;
+ const overlay=$("onlineIntroOverlay"),title=$("onlineIntroTitle"),count=$("onlineIntroCount"),sub=$("onlineIntroSub");
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ try{
+  overlay.classList.add("show");title.textContent="対戦画面へ移動中…";count.textContent="準備";sub.textContent="CONNECTING";
+  await wait(850);
+  title.textContent="READY?";sub.textContent="GET READY";
+  for(const n of [3,2,1]){count.textContent=String(n);count.style.animation="none";void count.offsetWidth;count.style.animation="";await wait(700);}
+  title.textContent="";count.textContent="GO！";sub.textContent="GOOD LUCK!";count.style.animation="none";void count.offsetWidth;count.style.animation="";
+  await wait(550);
+ }finally{
+  overlay.classList.remove("show");onlineIntroRunning=false;
+ }
+ if(activeRoomCode&&matchId===(match.roundId||String(match.startedAt||Date.now())))startOnlineMatch(match);
+}
 async function enterOnlineRoom(code,meta){
  activeRoomCode=code;activeRoomMeta=meta||null;onlineMatchStarted=false;onlineOpponentState=null;onlineOpponentUid=null;onlineRole=null;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineResultWritten=false;
  const myPlayerSnap=await fbDb.ref(`rooms/${code}/players/${fbUser.uid}`).once("value");onlineRole=(myPlayerSnap.val()||{}).role||null;onlineLocalGameType=(myPlayerSnap.val()||{}).gameType||(meta?.gameType==="cross"?"tetris":(meta?.gameType||"tetris"));onlineCrossMode=meta?.gameType==="cross";$("crossGameChoiceWrap").style.display=onlineCrossMode&&onlineRole!=="spectator"?"block":"none";$("crossGameChoice").value=onlineLocalGameType;
@@ -417,7 +443,7 @@ async function enterOnlineRoom(code,meta){
   if(!count)root.innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
  },()=>{});
  onlineMatchListener=fbDb.ref(`rooms/${code}/match/control`);
- onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&(!onlineMatchStarted||(m.roundId&&m.roundId!==onlineCurrentMatchId))){if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}onlineMatchStarted=false;onlineResultWritten=false;activeRoomMeta={...(activeRoomMeta||{}),...m};startOnlineMatch(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";$("stateLabel").textContent=m.message||"対戦終了";}else if(m&&m.status==="playing"){$("matchState").textContent=onlineSeriesLabel(m);}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
+ onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&(!onlineMatchStarted||(m.roundId&&m.roundId!==onlineCurrentMatchId))){if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}onlineMatchStarted=false;onlineResultWritten=false;activeRoomMeta={...(activeRoomMeta||{}),...m};runOnlineIntro(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";$("stateLabel").textContent=m.message||"対戦終了";}else if(m&&m.status==="playing"){$("matchState").textContent=onlineSeriesLabel(m);}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
 }
 async function autoMatchOnline(){
  if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return;}

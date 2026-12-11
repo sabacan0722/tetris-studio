@@ -637,8 +637,8 @@ function startOnlineMatch(match){
  onlineStatesListener=fbDb.ref(`rooms/${activeRoomCode}/match/states`);
  onlineStatesListener.on("value",snap=>{
   if(spectator){const stateMap={};snap.forEach(ch=>{const v=ch.val()||{};if(v.matchId===onlineCurrentMatchId)stateMap[ch.key]=v;});onlineSpectatorStates=onlinePlayerUids.map(uid=>stateMap[uid]).filter(Boolean);if(onlineSpectatorStates.length){$("youNameLabel").textContent=onlineSpectatorStates[0].name||"プレイヤー1";$("cpuNameLabel").textContent=onlineSpectatorStates[1]?.name||"プレイヤー2";$("youLines").textContent=onlineSpectatorStates[0].lines||0;$("cpuLines").textContent=onlineSpectatorStates[1]?.lines||0;render();}return;}
-  let found=null; snap.forEach(ch=>{if(ch.key!==fbUser.uid)found={uid:ch.key,...(ch.val()||{})};});
-  if(found&&found.matchId===onlineCurrentMatchId){onlineOpponentUid=found.uid;onlineOpponentState=found;$("cpuNameLabel").textContent=found.name||"対戦相手";$("cpuLines").textContent=found.lines||0;
+  let found=null; snap.forEach(ch=>{const v=ch.val()||{};if(ch.key!==fbUser.uid&&v.matchId===onlineCurrentMatchId)found={uid:ch.key,...v};});
+  if(found){onlineOpponentUid=found.uid;onlineOpponentState=found;$("cpuNameLabel").textContent=found.name||"対戦相手";$("cpuLines").textContent=found.lines||0;render();
    const seq=Number(found.attackSeq||found.garbageSeq||0);if(seq>onlineLastAttackSeq){const delta=Math.min(12,seq-onlineLastAttackSeq);onlineLastAttackSeq=seq;if(mode==="onlineBattle")queueGarbage(g,delta);}
    if(found.over&&!g.over&&!onlineResultWritten){finishOnlineMatch(true,"相手がゲームオーバーになりました。");}if(found.result==="win"&&!onlineResultWritten){finishOnlineMatch(false,"相手が勝利しました。");}
   }

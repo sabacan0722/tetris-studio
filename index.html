@@ -127,6 +127,15 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 @keyframes rewardPop{0%{opacity:0;transform:scale(.2) rotate(-9deg)}75%{opacity:1;transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes flashBurst{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
 
+
+.noticePanel,.noticeGiftPanel{max-width:620px;margin:0 auto 14px;line-height:1.7}
+.noticePanel h3,.noticeGiftPanel h3{margin:5px 0 8px;color:#70411e}
+.noticePanel p,.noticePanel li,.noticeGiftPanel p{color:#76502d;font-size:13px}
+.noticePanel ul{padding-left:22px;margin:8px 0}
+.noticeDate{font-size:11px;font-weight:900;color:#87572c}
+.noticeTicketAmount{text-align:center;font-size:30px;font-weight:1000;color:#a34d26;margin:12px 0}
+.noticeGiftPanel{text-align:center}
+.noticeGiftPanel button{width:100%;max-width:360px}
 </style></head><body>
 <div id="onlineIntroOverlay" class="onlineIntroOverlay" aria-live="assertive"><div class="onlineIntroTitle" id="onlineIntroTitle">対戦画面へ移動中…</div><div class="onlineIntroCount" id="onlineIntroCount">準備</div><div class="onlineIntroSub" id="onlineIntroSub">PLEASE WAIT</div></div>
 <header><div><h1>パズルスタジオ</h1><small>パズルゲーム プレイ＆譜面エディター</small><div id="currentModeBadge">通常プレイ</div></div><button class="alt" id="homeBtn" style="display:none">メニュー</button></header>
@@ -146,6 +155,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <button class="menuCard" id="duoBtn"><span class="emoji">👥</span><span><strong>ふたりで</strong><small>同じ端末で2人対戦</small></span></button>
   <button class="menuCard" id="internetBtn"><span class="emoji">🌐</span><span><strong>インターネット</strong><small>ルーム作成・参加・観戦</small></span></button>
   <button class="menuCard" id="gachaOpenBtn"><span class="emoji">🎁</span><span><strong>ガチャ・キャラクター</strong><small>キャラクター召喚・育成・図鑑</small></span></button>
+  <button class="menuCard" id="noticeOpenBtn"><span class="emoji">📢</span><span><strong>お知らせ</strong><small>開催中のイベント・プレゼント</small></span></button>
   <button class="menuCard" id="questOpenBtn"><span class="emoji">📜</span><span><strong>クエスト</strong><small>デイリー・ウィークリー報酬</small></span></button>
   <button class="menuCard" id="shopOpenBtn"><span class="emoji">🛒</span><span><strong>ショップ</strong><small>コインで成長アイテムを購入</small></span></button>
   <button class="menuCard" id="mainSettingsBtn"><span class="emoji">⚙️</span><span><strong>設定</strong><small>SE・BGMの音量やON／OFF</small></span></button>
@@ -178,6 +188,29 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
  </div>
 </section>
 
+<section id="noticeMenu" class="screen">
+ <div class="menuTitle"><h2>お知らせ</h2><small>イベント情報・プレゼント</small></div>
+ <div class="panel noticePanel">
+  <div class="noticeDate">2026年12月11日 ～ 2027年1月10日</div>
+  <h3>📢 くだんさん（件）コラボ開催！</h3>
+  <p>期間限定コラボキャラクター「くだんさん（件）」が登場！コラボ期間中にキャラクターを獲得できます。</p>
+  <ul>
+   <li>コラボ期間終了後は新たに入手できなくなります。</li>
+   <li>期間中に獲得したキャラクターは、終了後も消えずに使用できます。</li>
+   <li>くだんさんを獲得すると、ぷよぷよ・テトリス・パネルでポンのコラボ専用スキンが解放されます。</li>
+   <li>コラボスキンは見た目のみの変更で、性能は通常スキンと同じです。</li>
+   <li>獲得済みのコラボスキンも、イベント終了後に引き続き使用できます。</li>
+  </ul>
+ </div>
+ <div class="panel noticeGiftPanel">
+  <h3>🎟️ コラボ開催記念プレゼント</h3>
+  <p>お知らせを読んでくれた方に、ガチャチケットを5枚プレゼント！</p>
+  <div class="noticeTicketAmount">🎟️ × 5</div>
+  <button id="claimKudanTicketsBtn">チケット5枚を受け取る</button>
+  <p id="noticeClaimStatus" class="note" aria-live="polite">1アカウントにつき1回受け取れます。受け取りにはオンライン接続が必要です。</p>
+ </div>
+ <div class="charSelectActions"><button class="alt" id="noticeBackBtn">戻る</button></div>
+</section>
 <section id="gachaMenu" class="screen">
  <div class="menuTitle"><h2>ガチャ・キャラクター</h2><small>キャラクターを集めて育てよう！</small></div>
  <div class="economyBar"><span class="currencyPill">🪙 <b id="coinCount">0</b></span><span class="currencyPill">🎟️ <b id="ticketCount">0</b></span><span class="currencyPill">🧩 <b id="shardCount">0</b></span></div>
@@ -1197,6 +1230,29 @@ const defaultEconomy={coins:0,tickets:0,shards:0,owned:["momo","riku","kai","noa
 let economy;try{economy={...defaultEconomy,...JSON.parse(localStorage.getItem(ECON_KEY)||"{}")};economy.owned=Array.isArray(economy.owned)?economy.owned:defaultEconomy.owned.slice();economy.levels=economy.levels||{};economy.dailyClaims=economy.dailyClaims||{};economy.weeklyClaims=economy.weeklyClaims||{};economy.chests=economy.chests||defaultEconomy.chests;economy.inventory=economy.inventory||defaultEconomy.inventory;economy.progress=economy.progress||defaultEconomy.progress;}catch(e){economy={...defaultEconomy}}
 let detailCharacterId="suzu";
 function saveEconomy(){try{localStorage.setItem(ECON_KEY,JSON.stringify(economy))}catch(e){}renderEconomy()}
+const KUDAN_REWARD_PATH="playerRewards";
+async function refreshKudanRewardStatus(){
+ const btn=$("claimKudanTicketsBtn"),status=$("noticeClaimStatus");if(!btn||!status)return;
+ btn.disabled=true;btn.textContent="確認中…";
+ try{
+  if(!fbDb||!await fbReady||!fbUser){status.textContent="アカウントに接続できません。通信状態を確認してください。";btn.textContent="チケット5枚を受け取る";return;}
+  const snap=await fbDb.ref(`${KUDAN_REWARD_PATH}/${fbUser.uid}/kudanCollabTicketClaim`).once("value");
+  if(snap.exists()){status.textContent="このアカウントでは受け取り済みです。";btn.textContent="受け取り済み";return;}
+  status.textContent="1アカウントにつき1回受け取れます。";btn.textContent="チケット5枚を受け取る";btn.disabled=false;
+ }catch(e){status.textContent="受け取り状況を確認できませんでした。Firebaseのデータベースルールと通信を確認してください。";btn.textContent="再確認";btn.disabled=false;}
+}
+async function claimKudanTickets(){
+ const btn=$("claimKudanTicketsBtn"),status=$("noticeClaimStatus");if(!btn||btn.disabled)return;
+ btn.disabled=true;btn.textContent="受け取り中…";
+ try{
+  if(!fbDb||!await fbReady||!fbUser)throw new Error("Firebaseに接続できていません。");
+  const ref=fbDb.ref(`${KUDAN_REWARD_PATH}/${fbUser.uid}/kudanCollabTicketClaim`);
+  const result=await ref.transaction(current=>current===null?{claimed:true,claimedAt:firebase.database.ServerValue.TIMESTAMP,ticketCount:5}:undefined);
+  if(!result.committed){status.textContent="このアカウントでは受け取り済みです。チケットは追加されません。";btn.textContent="受け取り済み";return;}
+  economy.tickets+=5;saveEconomy();status.textContent="ガチャチケットを5枚受け取りました！ガチャ画面で確認できます。";btn.textContent="受け取り済み";
+ }catch(e){status.textContent="受け取りに失敗しました。通信状態とFirebaseのデータベースルールを確認して、もう一度お試しください。";btn.textContent="もう一度試す";btn.disabled=false;}
+}
+
 function dateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function weekKey(){const d=new Date();const jan=new Date(d.getFullYear(),0,1);const week=Math.ceil((((d-jan)/86400000)+jan.getDay()+1)/7);return `${d.getFullYear()}-W${week}`}
 const dailyDefs=[{id:"play1",name:"いずれかのモードを1回プレイ",reward:50,need:1},{id:"cpu1",name:"CPU対戦を1回プレイ",reward:50,need:1},{id:"online1",name:"オンライン対戦を1回プレイ",reward:70,need:1},{id:"play3",name:"3回プレイ",reward:80,need:3}];
@@ -1230,7 +1286,7 @@ function gachaDraw(currency){if(currency==="coin"){if(economy.coins<300){alert("
 function summonWithShards(){if(economy.shards<50){alert("召喚には欠片が50個必要です。");return}const pool=CHARACTERS.filter(c=>!economy.owned.includes(c.id)&&["suzu","yukari","rei","himari","shion","nagi"].includes(c.id));if(!pool.length){alert("召喚できる未所持キャラクターはいません。");return}const list=pool.map((c,i)=>`${i+1}. ${c.name}`).join("\n");const choice=prompt("召喚するキャラクターの番号を入力してください。\n"+list);const ch=pool[Number(choice)-1];if(!ch)return;economy.shards-=50;economy.owned.push(ch.id);economy.levels[ch.id]=1;saveEconomy();alert(`${ch.name}を召喚しました！`)}
 function addPlayXp(amount=10,kind="solo"){const d=dateKey(),w=weekKey();if(economy.progress.dailyKey!==d){economy.progress.daily={plays:0,cpu:0,online:0};economy.progress.dailyKey=d}if(economy.progress.weeklyKey!==w){economy.progress.weekly={plays:0,online:0};economy.progress.weeklyKey=w}if(kind==="online"){economy.progress.daily.online++;economy.progress.weekly.online++}else{economy.progress.daily.plays++;economy.progress.weekly.plays++;if(kind==="cpu")economy.progress.daily.cpu++}economy.xp+=amount;if(kind!=="cpu"&&economy.xp>=100){economy.xp-=100;const r=Math.random()*100,type=r<70?"bronze":r<95?"silver":"gold";economy.chests[type]++;alert(`${type==="bronze"?"銅":type==="silver"?"銀":"金"}の宝箱を獲得！クエスト画面から確認できます。`)}saveEconomy()}
 function openChest(type){if(!economy.chests[type]){alert("宝箱を持っていません。");return}economy.chests[type]--;let coins=type==="bronze"?50+Math.floor(Math.random()*51):type==="silver"?100+Math.floor(Math.random()*101):200+Math.floor(Math.random()*201);let shards=type==="bronze"?1+Math.floor(Math.random()*3):type==="silver"?3+Math.floor(Math.random()*4):5+Math.floor(Math.random()*6);economy.coins+=coins;economy.shards+=shards;let msg=`${coins}コイン、欠片${shards}個を獲得！`;if(Math.random()<(type==="bronze"?.1:type==="silver"?.5:1)){economy.tickets++;msg+=" チケット1枚！"}if(type==="gold"&&Math.random()<.01){const pool=CHARACTERS.filter(c=>!economy.owned.includes(c.id));if(pool.length){const ch=pool[Math.floor(Math.random()*pool.length)];economy.owned.push(ch.id);economy.levels[ch.id]=1;msg+=` キャラクター${ch.name}も獲得！`}}saveEconomy();alert(msg)}
-$("gachaOpenBtn").onclick=()=>{renderEconomy();show("gachaMenu")};$("questOpenBtn").onclick=()=>{renderEconomy();show("questMenu")};$("shopOpenBtn").onclick=()=>{renderEconomy();show("shopMenu")};$("gachaBackBtn").onclick=()=>show("mainMenu");$("questBackBtn").onclick=()=>show("mainMenu");$("shopBackBtn").onclick=()=>show("mainMenu");$("detailBackBtn").onclick=()=>show("gachaMenu");$("pullCoinBtn").onclick=()=>gachaDraw("coin");$("pullTicketBtn").onclick=()=>gachaDraw("ticket");$("gachaRevealBackBtn").onclick=()=>{show("gachaMenu");renderEconomy()};$("levelShardBtn").onclick=()=>{if(economy.shards<5){alert("欠片が5個必要です。");return}if(addLevel(detailCharacterId)){economy.shards-=5;saveEconomy();openCharacterDetail(detailCharacterId)}};$("levelItemBtn").onclick=()=>{if(economy.growthItems<1){alert("成長アイテムを持っていません。");return}if(addLevel(detailCharacterId)){economy.growthItems--;saveEconomy();openCharacterDetail(detailCharacterId)}};$("buyGrowthBtn").onclick=()=>{if(economy.coins<120){alert("コインが足りません。");return}economy.coins-=120;economy.growthItems++;saveEconomy();alert("成長アイテムを購入しました！")};
+$("gachaOpenBtn").onclick=()=>{renderEconomy();show("gachaMenu")};$("noticeOpenBtn").onclick=()=>{show("noticeMenu");refreshKudanRewardStatus()};$("noticeBackBtn").onclick=()=>show("mainMenu");$("claimKudanTicketsBtn").onclick=claimKudanTickets;$("questOpenBtn").onclick=()=>{renderEconomy();show("questMenu")};$("shopOpenBtn").onclick=()=>{renderEconomy();show("shopMenu")};$("gachaBackBtn").onclick=()=>show("mainMenu");$("questBackBtn").onclick=()=>show("mainMenu");$("shopBackBtn").onclick=()=>show("mainMenu");$("detailBackBtn").onclick=()=>show("gachaMenu");$("pullCoinBtn").onclick=()=>gachaDraw("coin");$("pullTicketBtn").onclick=()=>gachaDraw("ticket");$("gachaRevealBackBtn").onclick=()=>{show("gachaMenu");renderEconomy()};$("levelShardBtn").onclick=()=>{if(economy.shards<5){alert("欠片が5個必要です。");return}if(addLevel(detailCharacterId)){economy.shards-=5;saveEconomy();openCharacterDetail(detailCharacterId)}};$("levelItemBtn").onclick=()=>{if(economy.growthItems<1){alert("成長アイテムを持っていません。");return}if(addLevel(detailCharacterId)){economy.growthItems--;saveEconomy();openCharacterDetail(detailCharacterId)}};$("buyGrowthBtn").onclick=()=>{if(economy.coins<120){alert("コインが足りません。");return}economy.coins-=120;economy.growthItems++;saveEconomy();alert("成長アイテムを購入しました！")};
 const shardSummon=document.createElement("button");shardSummon.textContent="欠片50個で好きなキャラクターを召喚";shardSummon.className="alt";shardSummon.style.width="100%";shardSummon.onclick=summonWithShards;$("gachaMenu").querySelector(".panel").appendChild(shardSummon);
 const chestPanel=document.createElement("div");chestPanel.className="economyCard";chestPanel.innerHTML=`<b>宝箱の所持数</b><div class="economyGrid"><div class="currencyPill">銅：<b id="bronzeChestCount">${economy.chests.bronze||0}</b> 個</div><div class="currencyPill">銀：<b id="silverChestCount">${economy.chests.silver||0}</b> 個</div><div class="currencyPill">金：<b id="goldChestCount">${economy.chests.gold||0}</b> 個</div></div><p class="note">経験値100ごとに宝箱を獲得。銅70%・銀25%・金5%。</p><div class="economyGrid"><button id="openBronze">銅の宝箱を開ける</button><button id="openSilver">銀の宝箱を開ける</button><button id="openGold">金の宝箱を開ける</button></div>`;$("questMenu").querySelector(".panel").appendChild(chestPanel);$("openBronze").onclick=()=>openChest("bronze");$("openSilver").onclick=()=>openChest("silver");$("openGold").onclick=()=>openChest("gold");renderEconomy();
 

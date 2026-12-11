@@ -557,7 +557,7 @@ async function enterOnlineRoom(code,meta){
   if(!count)root.innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
  },()=>{});
  onlineMatchListener=fbDb.ref(`rooms/${code}/match/control`);
- onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&(!onlineMatchStarted||(m.roundId&&m.roundId!==onlineCurrentMatchId))){if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}onlineMatchStarted=false;onlineResultWritten=false;activeRoomMeta={...(activeRoomMeta||{}),...m};runOnlineIntro(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";$("stateLabel").textContent=m.message||"対戦終了";}else if(m&&m.status==="playing"){$("matchState").textContent=onlineSeriesLabel(m);}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
+ onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&(!onlineMatchStarted||(m.roundId&&m.roundId!==onlineCurrentMatchId))){if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}onlineMatchStarted=false;onlineResultWritten=false;activeRoomMeta={...(activeRoomMeta||{}),...m};runOnlineIntro(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";$("stateLabel").textContent=m.message||"対戦終了";const b=$("matchResultBanner");if(b){const me=fbUser?.uid,opp=onlinePlayerUids.find(x=>x!==me),won=(m.setsWon?.[me]||0)>(m.setsWon?.[opp]||0);b.textContent=(won?"🏆 あなたの総合勝利！":"対戦相手の総合勝利")+`　セット ${Number(m.setsWon?.[me]||0)}-${Number(m.setsWon?.[opp]||0)} ／ 累積本数 ${Number(m.totalRoundsWon?.[me]||0)}-${Number(m.totalRoundsWon?.[opp]||0)}`;b.className="matchResultBanner show";}}else if(m&&m.status==="playing"){$("matchState").textContent=onlineSeriesLabel(m);const b=$("matchResultBanner");if(b&&m.lastRoundWinnerUid){const won=m.lastRoundWinnerUid===fbUser.uid;b.textContent=(won?"🏆 あなたが本数を獲得！":"相手が本数を獲得")+`　累積本数：${Number(m.totalRoundsWon?.[fbUser.uid]||0)} - ${Number(m.totalRoundsWon?.[onlinePlayerUids.find(x=>x!==fbUser.uid)]||0)}`;b.className="matchResultBanner show";}}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
 }
 async function autoMatchOnline(){
  if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return;}
@@ -579,13 +579,13 @@ async function beginOnlineMatch(){addPlayXp(20,"online");
  const playersSnap=await fbDb.ref(`rooms/${activeRoomCode}/players`).once("value");
  const players=[];playersSnap.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator")players.push(ch.key)});
  if(players.length<2){alert("対戦にはプレイヤーが2人必要です。");return;}
- try{const roundId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);const gameType=activeRoomMeta?.gameType||"tetris";if(gameType==="cross"){const ps=await fbDb.ref(`rooms/${activeRoomCode}/players`).once("value");let missing=false;ps.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator"&&!["tetris","puyo","panel"].includes(v.gameType))missing=true;});if(missing){alert("全員がプレイするゲームを選択してください。");return;}}const updates={};updates[`rooms/${activeRoomCode}/match/control`]={status:"playing",mode:gameType==="cross"?"battle":(activeRoomMeta?.mode||"battle"),gameType,roundId,puyoSettings:gameType==="puyo"||gameType==="cross"?getPuyoRoomSettings():null,sets:activeRoomMeta?.sets||3,rounds:activeRoomMeta?.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},seriesMessage:"第1セット・第1本",startedAt:firebase.database.ServerValue.TIMESTAMP,hostUid:fbUser.uid};updates[`rooms/${activeRoomCode}/match/series`]={sets:activeRoomMeta?.sets||3,rounds:activeRoomMeta?.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},processedRoundId:null,finished:false};updates[`rooms/${activeRoomCode}/meta/status`]="playing";updates[`publicRooms/${activeRoomCode}/status`]="playing";await fbDb.ref().update(updates);}
+ try{const roundId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);const gameType=activeRoomMeta?.gameType||"tetris";if(gameType==="cross"){const ps=await fbDb.ref(`rooms/${activeRoomCode}/players`).once("value");let missing=false;ps.forEach(ch=>{const v=ch.val()||{};if(v.online&&v.role!=="spectator"&&!["tetris","puyo","panel"].includes(v.gameType))missing=true;});if(missing){alert("全員がプレイするゲームを選択してください。");return;}}const updates={};updates[`rooms/${activeRoomCode}/match/control`]={status:"playing",mode:gameType==="cross"?"battle":(activeRoomMeta?.mode||"battle"),gameType,roundId,puyoSettings:gameType==="puyo"||gameType==="cross"?getPuyoRoomSettings():null,sets:activeRoomMeta?.sets||3,rounds:activeRoomMeta?.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},seriesMessage:"第1セット・第1本",startedAt:firebase.database.ServerValue.TIMESTAMP,hostUid:fbUser.uid};updates[`rooms/${activeRoomCode}/match/series`]={sets:activeRoomMeta?.sets||3,rounds:activeRoomMeta?.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},totalRoundsWon:{},processedRoundId:null,finished:false};updates[`rooms/${activeRoomCode}/meta/status`]="playing";updates[`publicRooms/${activeRoomCode}/status`]="playing";await fbDb.ref().update(updates);}
  catch(e){alert("対戦開始に失敗しました："+e.message+"\nFirebaseルールにmatchへの書き込み許可が必要です。");}
 }
 function onlineSeriesLabel(m){
- const a=m.setsWon||{},b=m.roundsWon||{},uids=onlinePlayerUids.length?onlinePlayerUids:Object.keys(a).concat(Object.keys(b));
+ const a=m.setsWon||{},b=m.roundsWon||{},t=m.totalRoundsWon||{},uids=onlinePlayerUids.length?onlinePlayerUids:Object.keys(a).concat(Object.keys(b));
  const me=fbUser?.uid,opp=uids.find(x=>x!==me);const mySets=Number(a[me]||0),opSets=Number(a[opp]||0),myRounds=Number(b[me]||0),opRounds=Number(b[opp]||0);
- return `セット ${m.setNumber||1}/${m.sets||3} ｜ 本数 ${myRounds}-${opRounds} ｜ セット取得 ${mySets}-${opSets}`;
+ return `第${m.setNumber||1}セット ／ セット取得 ${mySets}-${opSets} ／ 今セット本数 ${myRounds}-${opRounds} ／ 累積本数 ${Number(t[me]||0)}-${Number(t[opp]||0)}`;
 }
 function watchOnlineSeries(match){
  if(onlineSeriesListener){onlineSeriesListener.off();onlineSeriesListener=null;}
@@ -605,39 +605,41 @@ async function applyOnlineSeriesResult(roundId,winnerUid,match){
  if(!activeRoomCode||!fbDb||onlineRole!=="host")return;
  const ref=fbDb.ref(`rooms/${activeRoomCode}/match/series`),nextRoundId=String(Date.now())+"_"+Math.random().toString(36).slice(2,8);
  const tx=await ref.transaction(cur=>{
-  cur=cur||{sets:match.sets||3,rounds:match.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},processedRoundId:null,finished:false};
+  cur=cur||{sets:match.sets||3,rounds:match.rounds||3,setNumber:1,roundNumber:1,setsWon:{},roundsWon:{},totalRoundsWon:{},processedRoundId:null,finished:false};
   if(cur.processedRoundId===roundId||cur.finished)return cur;
-  const ids=onlinePlayerUids.slice(0,2),sw={...(cur.setsWon||{})},rw={...(cur.roundsWon||{})};
-  ids.forEach(id=>{sw[id]=Number(sw[id]||0);rw[id]=Number(rw[id]||0);});
-  rw[winnerUid]=(rw[winnerUid]||0)+1;
+  const ids=onlinePlayerUids.slice(0,2),sw={...(cur.setsWon||{})},rw={...(cur.roundsWon||{})},tw={...(cur.totalRoundsWon||{})};
+  ids.forEach(id=>{sw[id]=Number(sw[id]||0);rw[id]=Number(rw[id]||0);tw[id]=Number(tw[id]||0);});
+  rw[winnerUid]=(rw[winnerUid]||0)+1;tw[winnerUid]=(tw[winnerUid]||0)+1;
   let setNumber=Number(cur.setNumber||1),roundNumber=Number(cur.roundNumber||1),setWon=false;
   if(rw[winnerUid]>=Math.max(1,Number(cur.rounds||match.rounds||3))){sw[winnerUid]=(sw[winnerUid]||0)+1;ids.forEach(id=>rw[id]=0);setWon=true;setNumber++;}
   const finished=(sw[winnerUid]||0)>=Math.max(1,Number(cur.sets||match.sets||3));
-  return {...cur,setsWon:sw,roundsWon:rw,setNumber,roundNumber:roundNumber+1,processedRoundId:roundId,winnerUid,nextRoundId:finished?null:nextRoundId,finished};
+  return {...cur,setsWon:sw,roundsWon:rw,totalRoundsWon:tw,setNumber,roundNumber:roundNumber+1,processedRoundId:roundId,winnerUid,lastRoundWinnerUid:winnerUid,nextRoundId:finished?null:nextRoundId,finished};
  });
  if(!tx.committed)return;
  const series=tx.snapshot.val();if(!series||series.processedRoundId!==roundId)return;
- const scoreText=`セット ${series.setsWon?.[winnerUid]||0}/${series.sets||3} 獲得・本数 ${series.roundsWon?.[winnerUid]||0}/${series.rounds||3}`;
+ const winnerName=winnerUid===fbUser.uid?"あなた":"対戦相手";
+ const scoreText=`${winnerName}が本数を獲得！ セット ${series.setsWon?.[winnerUid]||0}/${series.sets||3}・このセット ${series.roundsWon?.[winnerUid]||0}/${series.rounds||3}本・累積 ${series.totalRoundsWon?.[winnerUid]||0}本`;
  if(series.finished){
-  const updates={};updates[`rooms/${activeRoomCode}/match/control/status`]="finished";updates[`rooms/${activeRoomCode}/match/control/message`]=`${winnerUid===fbUser.uid?"あなた":"対戦相手"}の勝利！ ${scoreText}`;updates[`rooms/${activeRoomCode}/match/control/setsWon`]=series.setsWon;updates[`rooms/${activeRoomCode}/match/control/roundsWon`]=series.roundsWon;updates[`rooms/${activeRoomCode}/match/control/setNumber`]=series.setNumber-1;updates[`rooms/${activeRoomCode}/match/control/seriesMessage`]=`${scoreText}・対戦終了`;updates[`rooms/${activeRoomCode}/meta/status`]="finished";updates[`publicRooms/${activeRoomCode}/status`]="finished";await fbDb.ref().update(updates);
+  const updates={};updates[`rooms/${activeRoomCode}/match/control/status`]="finished";updates[`rooms/${activeRoomCode}/match/control/message`]=`${winnerUid===fbUser.uid?"あなた":"対戦相手"}の勝利！ ${scoreText}`;updates[`rooms/${activeRoomCode}/match/control/setsWon`]=series.setsWon;updates[`rooms/${activeRoomCode}/match/control/roundsWon`]=series.roundsWon;updates[`rooms/${activeRoomCode}/match/control/totalRoundsWon`]=series.totalRoundsWon;updates[`rooms/${activeRoomCode}/match/control/lastRoundWinnerUid`]=winnerUid;updates[`rooms/${activeRoomCode}/match/control/setNumber`]=series.setNumber-1;updates[`rooms/${activeRoomCode}/match/control/seriesMessage`]=`${scoreText}・対戦終了`;updates[`rooms/${activeRoomCode}/meta/status`]="finished";updates[`publicRooms/${activeRoomCode}/status`]="finished";await fbDb.ref().update(updates);
  }else{
-  const control={...(activeRoomMeta||{}),...match,status:"playing",roundId:series.nextRoundId,startedAt:firebase.database.ServerValue.TIMESTAMP,setsWon:series.setsWon,roundsWon:series.roundsWon,setNumber:series.setNumber,roundNumber:series.roundNumber,seriesMessage:`${scoreText}・次の本を開始します`};
+  const control={...(activeRoomMeta||{}),...match,status:"playing",roundId:series.nextRoundId,startedAt:firebase.database.ServerValue.TIMESTAMP,setsWon:series.setsWon,roundsWon:series.roundsWon,totalRoundsWon:series.totalRoundsWon,lastRoundWinnerUid:winnerUid,lastRoundMessage:scoreText,setNumber:series.setNumber,roundNumber:series.roundNumber,seriesMessage:`${scoreText}・次の本を開始します`};
   await fbDb.ref(`rooms/${activeRoomCode}/match/control`).set(control);
  }
 }
 function startOnlineMatch(match){
  if(onlineMatchStarted||!activeRoomCode)return;
  const matchGameType=match.gameType||activeRoomMeta?.gameType||"tetris";onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());watchOnlineSeries(match);onlineCrossMode=matchGameType==="cross";if(onlineCrossMode){if(onlineLocalGameType==="puyo"){startOnlinePuyoMatch(match);return;}if(onlineLocalGameType==="panel"){startOnlinePanelMatch(match);return;}}else if(matchGameType==="puyo"){startOnlinePuyoMatch(match);return;}else if(matchGameType==="panel"){startOnlinePanelMatch(match);return;}
- onlineMatchStarted=true;onlineResultWritten=false;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineOpponentState=null;onlineSpectatorStates=[];onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());onlineLastPublish=0;$("matchState").textContent=onlineSeriesLabel(match);
+ onlineMatchStarted=true;onlineResultWritten=false;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineOpponentState=null;onlineSpectatorStates=[];onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());onlineLastPublish=0;const resultBanner=$("matchResultBanner");if(resultBanner){resultBanner.className="matchResultBanner";resultBanner.textContent="";}$("matchState").textContent=onlineSeriesLabel(match);
  const spectator=onlineRole==="spectator";const onlineMode=spectator?"onlineSpectator":(match.mode==="40line"?"online40":"onlineBattle");
  start(onlineMode);
+ if(match.lastRoundWinnerUid){const b=$("matchResultBanner");if(b){const won=match.lastRoundWinnerUid===fbUser.uid;b.textContent=(won?"🏆 あなたが本数を獲得！":"相手が本数を獲得")+`　累積本数：${Number(match.totalRoundsWon?.[fbUser.uid]||0)} - ${Number(match.totalRoundsWon?.[onlinePlayerUids.find(x=>x!==fbUser.uid)]||0)}`;b.className="matchResultBanner show";}}
  const names={battle:"オンライン通常対戦","40line":"オンライン40 LINE対決",survival:"オンラインサバイバル対戦（通常対戦ルール）"};
  $("cpuModeLabel").textContent=spectator?"オンライン観戦：対戦中":(onlineCrossMode?"クロスゲーム対戦：テトリス":(names[match.mode]||"オンライン対戦"));
- $("youNameLabel").textContent="YOU";$("cpuNameLabel").textContent="対戦相手";
+ $("youNameLabel").textContent="YOU";$("cpuNameLabel").textContent="対戦相手";$("cpuArea").classList.remove("hidden");$("cpuMatchCard").style.display="flex";$("cpuBoard").style.display="block";
  onlineStatesListener=fbDb.ref(`rooms/${activeRoomCode}/match/states`);
  onlineStatesListener.on("value",snap=>{
   if(spectator){const stateMap={};snap.forEach(ch=>{const v=ch.val()||{};if(v.matchId===onlineCurrentMatchId)stateMap[ch.key]=v;});onlineSpectatorStates=onlinePlayerUids.map(uid=>stateMap[uid]).filter(Boolean);if(onlineSpectatorStates.length){$("youNameLabel").textContent=onlineSpectatorStates[0].name||"プレイヤー1";$("cpuNameLabel").textContent=onlineSpectatorStates[1]?.name||"プレイヤー2";$("youLines").textContent=onlineSpectatorStates[0].lines||0;$("cpuLines").textContent=onlineSpectatorStates[1]?.lines||0;render();}return;}
-  let found=null;const expectedOpponentUid=onlineOpponentUid||onlinePlayerUids.find(uid=>uid!==fbUser.uid);snap.forEach(ch=>{if(ch.key===expectedOpponentUid){const v=ch.val()||{};if(v.matchId===onlineCurrentMatchId)found={uid:ch.key,...v};}});
+  let found=null;const expectedOpponentUid=onlineOpponentUid||onlinePlayerUids.find(uid=>uid!==fbUser.uid);snap.forEach(ch=>{if(ch.key===expectedOpponentUid||(!expectedOpponentUid&&ch.key!==fbUser.uid)){const v=ch.val()||{};if((!v.matchId||v.matchId===onlineCurrentMatchId)&&Array.isArray(v.board))found={uid:ch.key,...v};}});
   if(found){onlineOpponentState=found;$("cpuNameLabel").textContent=found.name||"対戦相手";$("cpuLines").textContent=found.lines||0;
    const seq=Number(found.attackSeq||found.garbageSeq||0);if(seq>onlineLastAttackSeq){const delta=Math.min(12,seq-onlineLastAttackSeq);onlineLastAttackSeq=seq;if(mode==="onlineBattle")queueGarbage(g,delta);}
    if(found.over&&!g.over&&!onlineResultWritten){finishOnlineMatch(true,"相手がゲームオーバーになりました。");}if(found.result==="win"&&!onlineResultWritten){finishOnlineMatch(false,"相手が勝利しました。");}
@@ -681,8 +683,7 @@ function publishOnlineState(force=false){
 function finishOnlineMatch(won,message){
  if(onlineResultWritten)return;onlineResultWritten=true;paused=true;
  $("matchState").textContent=won?"YOU WIN！":"YOU LOSE…";$("stateLabel").textContent=$("matchState").textContent;
- showCpuResult(won);if(activeRoomCode&&fbDb&&fbUser){fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:won?"win":"lose",message}).catch(()=>{});}
- publishOnlineState(true);
+ showCpuResult(won);publishOnlineState(true);if(activeRoomCode&&fbDb&&fbUser){fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:won?"win":"lose",message}).catch(e=>setFirebaseStatus("勝敗送信エラー："+e.message));}
 }
 async function createOnlineRoom(){
  if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。通信環境とFirebase設定を確認してください。");return}

@@ -59,19 +59,30 @@ main{max-width:850px;margin:auto;padding:12px;background:radial-gradient(ellipse
 .matchCard .matchBoard{position:relative;opacity:.88}
 .singleWrap{position:relative;display:flex;justify-content:center}
 canvas.board{display:block;width:min(78vw,300px);height:auto;background:#080d16;border:3px solid #53627e;border-radius:5px;touch-action:manipulation}
-/* HOLDとNEXTを盤面右側にまとめて配置する設定 */
-.gameLayout.next-right{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px;align-items:start;max-width:540px;margin:0 auto}
+/* HOLDを盤面左、NEXTを盤面右に配置する設定 */
+.gameLayout.next-right{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;column-gap:7px;row-gap:8px;align-items:start;max-width:560px;margin:0 auto}
 .gameLayout.next-right .topPreviews{display:contents}
-.gameLayout.next-right .holdBox{grid-column:2;grid-row:1;min-height:70px;padding:7px}
-.gameLayout.next-right .nextBox{grid-column:2;grid-row:2;padding:7px}
-.gameLayout.next-right .nextRow{grid-template-columns:1fr;gap:5px}
-.gameLayout.next-right .nextItem{height:43px}
-.gameLayout.next-right #soloArea{grid-column:1;grid-row:1 / span 2;min-width:0}
+.gameLayout.next-right .holdBox{grid-column:1;grid-row:1;align-self:start;min-width:0;padding:6px}
+.gameLayout.next-right .nextBox{grid-column:3;grid-row:1;align-self:start;min-width:0;padding:6px}
+.gameLayout.next-right .nextRow{grid-template-columns:1fr;gap:4px}
+.gameLayout.next-right .nextItem{height:38px}
+.gameLayout.next-right #soloArea{grid-column:2;grid-row:1;min-width:0;padding:7px}
+.gameLayout.next-right #soloArea .status{font-size:10px;padding:5px}
 .gameLayout.next-right #cpuArea{grid-column:1 / -1}
 .gameLayout.next-right #controls,.gameLayout.next-right .soundRow,.gameLayout.next-right>p{grid-column:1 / -1}
-.gameLayout.next-right canvas.board{width:min(100%,260px)}
-@media(max-width:380px){.gameLayout.next-right{grid-template-columns:minmax(0,1fr) 70px;gap:6px}.gameLayout.next-right .nextItem{height:38px}.gameLayout.next-right canvas.board{width:min(100%,235px)}}
-@media(min-width:650px){.gameLayout.next-right{max-width:540px}}
+.gameLayout.next-right canvas.board{width:100%;max-width:300px}
+.gameLayout.next-right .stats{width:100%;gap:3px}
+.gameLayout.next-right .stats span{font-size:9px}
+.gameLayout.next-right .holdPreview{height:40px}
+@media(max-width:380px){
+ .gameLayout.next-right{grid-template-columns:48px minmax(0,1fr) 48px;column-gap:4px;row-gap:7px}
+ .gameLayout.next-right .holdBox,.gameLayout.next-right .nextBox{padding:4px}
+ .gameLayout.next-right .nextItem{height:34px}
+ .gameLayout.next-right .holdPreview{height:34px}
+ .gameLayout.next-right #soloArea{padding:5px}
+ .gameLayout.next-right #soloArea .status{font-size:9px}
+}
+@media(min-width:650px){.gameLayout.next-right{max-width:560px}}
 .stats{display:flex;justify-content:space-around;margin:8px auto;width:min(100%,300px)}
 .stats span{font-size:10px;color:var(--muted);text-align:center}.stats b{display:block;color:white;font-size:16px}
 .controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:330px;margin:9px auto 0}
@@ -306,7 +317,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <div class="settingItem"><label for="bgmVolume"><strong>BGM音量</strong><span id="bgmValue">45%</span></label><input id="bgmVolume" type="range" min="0" max="100" value="45"></div>
   <label class="settingCheck"><input id="bgmEnabled" type="checkbox" checked> BGMをONにする</label>
   <label class="settingCheck"><input id="tspinSupport" type="checkbox"> TスピンサポーターをONにする</label>
-  <div class="settingItem"><strong>HOLD・NEXTの表示位置</strong><select id="nextPosition" style="width:100%;padding:10px;border-radius:8px;margin-top:8px"><option value="top">従来どおり（盤面の上）</option><option value="right">右側に表示</option></select><small class="note">「右側に表示」を選ぶと、HOLDとNEXT 5を盤面の右側に縦並びで表示します。</small></div>
+  <div class="settingItem"><strong>HOLD・NEXTの表示位置</strong><select id="nextPosition" style="width:100%;padding:10px;border-radius:8px;margin-top:8px"><option value="top">従来どおり（盤面の上）</option><option value="right">盤面の左右に表示（HOLD左・NEXT右）</option></select><small class="note">「盤面の左右に表示」を選ぶと、HOLDは盤面の左、NEXT 5は盤面の右に表示します。</small></div>
   <label class="settingCheck"><input id="characterBackgroundEnabled" type="checkbox" checked> キャラクター背景を表示する</label>
   <div class="settingItem"><strong>キーボード・コントローラー操作設定</strong><p class="note">各操作の「変更」を押してから、割り当てたいキーを押してください。ゲームパッドはボタン番号を設定できます（0から数えます）。</p><label class="settingCheck"><input id="gamepadAxesEnabled" type="checkbox" checked> 左スティックで移動する</label><div id="customControlSettings"></div><button type="button" class="alt" id="resetCustomControls">操作設定を初期状態に戻す</button></div>
   <p class="note">TミノのTスピン着地点を緑色で表示します。NEXTがS/Zの場合は、そのミノを置いて作れるセットアップ候補（青）と、その後のTスピン位置（緑）も表示します。目安表示です。</p>

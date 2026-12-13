@@ -547,7 +547,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 </style>
 <script>
 (()=>{
-const W=10,H=20,S=30,C={I:"#36d9e8",O:"#f4d64e",T:"#a879f5",S:"#63d77b",Z:"#f06470",J:"#548cff",L:"#ff9d45"};
+const W=10,H=22,S=30,C={I:"#36d9e8",O:"#f4d64e",T:"#a879f5",S:"#63d77b",Z:"#f06470",J:"#548cff",L:"#ff9d45"};
 const SH={I:[[0,1],[1,1],[2,1],[3,1]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[1,0],[0,1],[1,1],[2,1]],S:[[1,0],[2,0],[0,1],[1,1]],Z:[[0,0],[1,0],[1,1],[2,1]],J:[[0,0],[0,1],[1,1],[2,1]],L:[[2,0],[0,1],[1,1],[2,1]]};
 const types=Object.keys(SH),$=id=>document.getElementById(id);
 // Firebase web configuration supplied by the project owner.
@@ -699,7 +699,7 @@ async function enterOnlineRoom(code,meta){
   if(!count)root.innerHTML='<div class="chatLine">メッセージはまだありません。</div>';
  },()=>{});
  onlineMatchListener=fbDb.ref(`rooms/${code}/match/control`);
- onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&(!onlineMatchStarted||(m.roundId&&m.roundId!==onlineCurrentMatchId))){if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}onlineMatchStarted=false;onlineResultWritten=false;activeRoomMeta={...(activeRoomMeta||{}),...m};runOnlineIntro(m);}else if(m&&m.status==="finished"){$("matchState").textContent=m.message||"対戦終了";$("stateLabel").textContent=m.message||"対戦終了";const banner=$("matchResultBanner");if(banner){banner.textContent=m.message||"対戦終了";banner.className="matchResultBanner show";addOnlineReturnButton(banner);}const pl=$("puyoStateLabel");if(pl&&$("puyoGame").classList.contains("active")){pl.textContent=m.message||"対戦終了";addOnlineReturnButton(pl.parentElement);}const pnl=$("panelStateLabel");if(pnl&&$("panelGame").classList.contains("active")){pnl.textContent=m.message||"対戦終了";addOnlineReturnButton(pnl.parentElement);}}else if(m&&m.status==="playing"){$("matchState").textContent=onlineSeriesLabel(m);}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
+ onlineMatchListener.on("value",snap=>{const m=snap.val();if(m&&m.status==="playing"&&(!onlineMatchStarted||(m.roundId&&m.roundId!==onlineCurrentMatchId))){if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}onlineMatchStarted=false;onlineResultWritten=false;activeRoomMeta={...(activeRoomMeta||{}),...m};runOnlineIntro(m);}else if(m&&m.status==="finished"){addOnlineReturnButton(document.getElementById("matchResultBanner"));$("matchState").textContent=m.message||"対戦終了";$("stateLabel").textContent=m.message||"対戦終了";const banner=$("matchResultBanner");if(banner){banner.textContent=m.message||"対戦終了";banner.className="matchResultBanner show";addOnlineReturnButton(banner);}const pl=$("puyoStateLabel");if(pl&&$("puyoGame").classList.contains("active")){pl.textContent=m.message||"対戦終了";addOnlineReturnButton(pl.parentElement);}const pnl=$("panelStateLabel");if(pnl&&$("panelGame").classList.contains("active")){pnl.textContent=m.message||"対戦終了";addOnlineReturnButton(pnl.parentElement);}}else if(m&&m.status==="playing"){$("matchState").textContent=onlineSeriesLabel(m);}},e=>setFirebaseStatus("対戦状態の取得に失敗："+e.message));
 }
 async function autoMatchOnline(){
  if(!fbDb||!await fbReady){alert("Firebaseに接続できていません。");return;}
@@ -848,7 +848,7 @@ function addOnlineReturnButton(root){if(window.__puzzleStudioOnlineReturnTimer)r
 async function returnToOnlineRoom(){
  if(window.__puzzleStudioOnlineReturnTimer){clearTimeout(window.__puzzleStudioOnlineReturnTimer);window.__puzzleStudioOnlineReturnTimer=null;}
  if(!activeRoomCode||!fbDb||!fbUser){show('internetLobby');return;}
- if(onlineRole==='host'){try{await fbDb.ref(`rooms/${activeRoomCode}/match`).remove();await fbDb.ref(`rooms/${activeRoomCode}/meta/status`).set('waiting');await fbDb.ref(`publicRooms/${activeRoomCode}/status`).set('waiting');}catch(e){setFirebaseStatus('ルームへの復帰に失敗しました：'+e.message);return;}}
+ if(onlineRole==='host'){try{await fbDb.ref(`rooms/${activeRoomCode}/meta/status`).set('waiting');await fbDb.ref(`publicRooms/${activeRoomCode}/status`).set('waiting');/* 完了情報はゲスト側にも届くよう、ここではmatchを即時削除しない */}catch(e){setFirebaseStatus('ルームへの復帰に失敗しました：'+e.message);return;}}
  if(onlineStatesListener){onlineStatesListener.off();onlineStatesListener=null;}if(onlineSeriesListener){onlineSeriesListener.off();onlineSeriesListener=null;}
  onlineMatchStarted=false;onlineResultWritten=false;onlineCurrentMatchId=null;onlineOpponentState=null;onlineOpponentUid=null;onlineAttackSeq=0;onlineLastAttackSeq=0;paused=true;show('onlineRoom');
 }
@@ -1034,29 +1034,32 @@ function start(m){mode=m;configureMirror((m.startsWith("online")?0:selectedMirro
 function startRenPractice(){start("renPractice");g.board=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>y>=H-8&&(x<3||x>=7)?C.Z:null));g.board[H-1][3]=C.Z;g.board[H-1][4]=C.Z;g.board[H-1][5]=C.Z;g.lines=0;g.score=0;g.level=1;g.ren=0;g.maxRen=0;$("modeLabel").textContent="RENれんしゅう：中開け4列";$("stateLabel").textContent="中央4列を使って連続消し！";render();}
 
 function show(id){if(id!=="game"&&id!=="duoGame"){stopMusic();duoPaused=true;paused=true;}if(id!=="puyoGame")cancelAnimationFrame(puyoRaf);document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",renPractice:"RENれんしゅう：中開け4列",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[mode],free:"自由配置で譜面を作成",puyoMenu:"ぷよぷよ",puyoGame:"ぷよぷよ",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";cancelAnimationFrame(raf)}
-function drawBoard(canvas,s,ghost=true){let c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle="#080d16";c.fillRect(0,0,canvas.width,canvas.height);let cw=canvas.width/W,ch=canvas.height/H; c.strokeStyle="#202a3e";for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*cw,0);c.lineTo(x*cw,canvas.height);c.stroke()}for(let y=0;y<=H;y++){c.beginPath();c.moveTo(0,y*ch);c.lineTo(canvas.width,y*ch);c.stroke()}const safeBoard=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>s?.board?.[y]?.[x]??null));safeBoard.forEach((r,y)=>r.forEach((v,x)=>{if(v)cell(c,x,y,v,cw,ch)}));if(s.active&&!s.over){if(ghost){
- let p={...s.active};while(valid(s,{...p,y:p.y+1}))p.y++;
- cells(p).forEach(([x,y])=>{
-  if(y>=0){
-   const px=x*cw+2,py=y*ch+2;
-   c.save();c.globalAlpha=.92;c.strokeStyle="#f4fbff";c.lineWidth=Math.max(2,cw*.10);
-   c.setLineDash([3,2]);c.strokeRect(px,py,cw-4,ch-4);c.restore();
+function drawBoard(canvas,s,ghost=true){
+ const c=canvas.getContext("2d"),VISIBLE=20,TOP=H-VISIBLE;
+ c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle="#080d16";c.fillRect(0,0,canvas.width,canvas.height);
+ const cw=canvas.width/W,ch=canvas.height/VISIBLE;
+ c.strokeStyle="#202a3e";
+ for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*cw,0);c.lineTo(x*cw,canvas.height);c.stroke()}
+ for(let y=0;y<=VISIBLE;y++){c.beginPath();c.moveTo(0,y*ch);c.lineTo(canvas.width,y*ch);c.stroke()}
+ const safeBoard=Array.from({length:VISIBLE},(_,vy)=>Array.from({length:W},(_,x)=>s?.board?.[vy+TOP]?.[x]??null));
+ safeBoard.forEach((r,y)=>r.forEach((v,x)=>{if(v)cell(c,x,y,v,cw,ch)}));
+ if(s.active&&!s.over){
+  if(ghost){let p={...s.active};while(valid(s,{...p,y:p.y+1}))p.y++;
+   cells(p).forEach(([x,y])=>{if(y>=TOP&&y<H){const py=(y-TOP)*ch;c.save();c.globalAlpha=.92;c.strokeStyle="#f4fbff";c.lineWidth=Math.max(2,cw*.10);c.setLineDash([3,2]);c.strokeRect(x*cw+2,py+2,cw-4,ch-4);c.restore()}});
   }
- });
-}
-if(canvas.id==="board"&&$("tspinSupport")?.checked){
- if(s.active&&s.active.type==="T"){
-  const opts=enumerateCpuPlacements(s,"T",true,false).filter(v=>v.plan.plannedTspin);
-  for(const v of opts)for(const [x,y] of cells(v.landing))if(y>=0){c.save();c.fillStyle="#39e58b33";c.fillRect(x*cw+1,y*ch+1,cw-2,ch-2);c.strokeStyle="#63ffad";c.lineWidth=1.5;c.strokeRect(x*cw+2,y*ch+2,cw-4,ch-4);c.restore()}
- }else{
-  const hint=tspinSetupSuggestion(s);
-  if(hint){
-   for(const [x,y] of cells(hint.setup.landing))if(y>=0){c.save();c.fillStyle="#60c8ff38";c.fillRect(x*cw+1,y*ch+1,cw-2,ch-2);c.strokeStyle="#75d5ff";c.lineWidth=1.5;c.strokeRect(x*cw+2,y*ch+2,cw-4,ch-4);c.restore()}
-   for(const [x,y] of cells(hint.tspin.landing))if(y>=0){c.save();c.fillStyle="#39e58b33";c.fillRect(x*cw+1,y*ch+1,cw-2,ch-2);c.strokeStyle="#63ffad";c.lineWidth=1.5;c.strokeRect(x*cw+2,y*ch+2,cw-4,ch-4);c.restore()}
+  if(canvas.id==="board"&&$("tspinSupport")?.checked){
+   if(s.active.type==="T"){
+    const opts=enumerateCpuPlacements(s,"T",true,false).filter(v=>v.plan.plannedTspin);
+    for(const v of opts)for(const [x,y] of cells(v.landing))if(y>=TOP&&y<H){const py=(y-TOP)*ch;c.save();c.fillStyle="#39e58b33";c.fillRect(x*cw+1,py+1,cw-2,ch-2);c.strokeStyle="#63ffad";c.lineWidth=1.5;c.strokeRect(x*cw+2,py+2,cw-4,ch-4);c.restore()}
+   }else{
+    const hint=tspinSetupSuggestion(s);
+    if(hint){for(const [x,y] of cells(hint.setup.landing))if(y>=TOP&&y<H){const py=(y-TOP)*ch;c.save();c.fillStyle="#60c8ff38";c.fillRect(x*cw+1,py+1,cw-2,ch-2);c.strokeStyle="#75d5ff";c.lineWidth=1.5;c.strokeRect(x*cw+2,py+2,cw-4,ch-4);c.restore()}
+     for(const [x,y] of cells(hint.tspin.landing))if(y>=TOP&&y<H){const py=(y-TOP)*ch;c.save();c.fillStyle="#39e58b33";c.fillRect(x*cw+1,py+1,cw-2,ch-2);c.strokeStyle="#63ffad";c.lineWidth=1.5;c.strokeRect(x*cw+2,py+2,cw-4,ch-4);c.restore()}}
+   }
   }
+  cells(s.active).forEach(([x,y])=>{if(y>=TOP&&y<H)cell(c,x,y-TOP,C[s.active.type],cw,ch)});
  }
 }
-cells(s.active).forEach(([x,y])=>{if(y>=0)cell(c,x,y,C[s.active.type],cw,ch)})}}
 function cell(c,x,y,col,w,h,a=1){const skin=getVisualSetting("puzzleStudio_tetrisSkin","classic");c.save();c.globalAlpha=a;c.fillStyle=col;c.fillRect(x*w+1,y*h+1,w-2,h-2);if(skin==="kudan"){c.strokeStyle="#d9a64d";c.lineWidth=Math.max(1,w*.055);c.strokeRect(x*w+2,y*h+2,w-4,h-4);c.strokeStyle="#e43b43";c.lineWidth=Math.max(2,w*.12);c.beginPath();c.moveTo(x*w+w*.28,y*h+h*.72);c.lineTo(x*w+w*.72,y*h+h*.28);c.stroke();}else{c.fillStyle="#ffffff35";c.fillRect(x*w+2,y*h+2,w-4,Math.max(2,h*.08));}c.restore();}
 function mini(el,t){el.innerHTML="";if(!t)return;let c=document.createElement("canvas");c.width=100;c.height=42;let z=14,a=SH[t],minX=Math.min(...a.map(v=>v[0])),maxX=Math.max(...a.map(v=>v[0])),minY=Math.min(...a.map(v=>v[1])),maxY=Math.max(...a.map(v=>v[1])),ox=(100-(maxX-minX+1)*z)/2,oy=(42-(maxY-minY+1)*z)/2,cc=c.getContext("2d");a.forEach(([x,y])=>{cc.fillStyle=C[t];cc.fillRect(ox+(x-minX)*z,oy+(y-minY)*z,z-2,z-2)});el.append(c)}
 function renderGarbageMeter(id,count){const el=$(id);if(!el)return;const n=Math.max(0,Math.floor(Number(count)||0));el.innerHTML="";el.title=n?`保留中の火力：${n}ライン`:"保留中の火力なし";const shown=Math.min(n,12);for(let i=0;i<shown;i++){const cell=document.createElement("span");cell.className="garbageCell"+(n>12&&i===11?" more":"");cell.setAttribute("aria-hidden","true");el.append(cell);}}

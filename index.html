@@ -828,7 +828,7 @@ function startOnlineMatch(match){
  const matchGameType=match.gameType||activeRoomMeta?.gameType||"tetris";onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());watchOnlineSeries(match);onlineCrossMode=matchGameType==="cross";if(onlineCrossMode){if(onlineLocalGameType==="puyo"){startOnlinePuyoMatch(match);return;}if(onlineLocalGameType==="panel"){startOnlinePanelMatch(match);return;}}else if(matchGameType==="puyo"){startOnlinePuyoMatch(match);return;}else if(matchGameType==="panel"){startOnlinePanelMatch(match);return;}
  onlineMatchStarted=true;onlineResultWritten=false;onlineAttackSeq=0;onlineLastAttackSeq=0;onlineOpponentState=null;onlineSpectatorStates=[];onlineCurrentMatchId=match.roundId||String(match.startedAt||Date.now());onlineLastPublish=0;onlineTetrisAttackRate=Math.max(.5,Math.min(2,Number(match.attackSettings?.tetrisRate??activeRoomMeta?.attackSettings?.tetrisRate??1)||1));$("matchState").textContent=onlineSeriesLabel(match);
  const spectator=onlineRole==="spectator";onlineSurvivalMode=match.mode==="survival"&&!spectator;onlineSurvivalClock=0;onlineGravityClock=0;fall=0;const onlineMode=spectator?"onlineSpectator":(match.mode==="40line"?"online40":"onlineBattle");
- start(onlineMode);fall=0;last=0;paused=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);configureMirror(match.mirrorInterval||0,(Number(match.startedAt)||Date.now())+3500,"tetris");
+ start(onlineMode);fall=0;onlineGravityClock=0;last=0;paused=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);configureMirror(match.mirrorInterval||0,(Number(match.startedAt)||Date.now())+3500,"tetris");
  const names={battle:"オンライン通常対戦","40line":"オンライン40 LINE対決",survival:"オンラインサバイバル対戦（通常対戦ルール）"};
  $("cpuModeLabel").textContent=spectator?"オンライン観戦：対戦中":(onlineCrossMode?"クロスゲーム対戦：テトリス":(names[match.mode]||"オンライン対戦"));
  $("youNameLabel").textContent="YOU";$("cpuNameLabel").textContent="対戦相手";
@@ -1376,7 +1376,7 @@ function cpuStep(){
  cpuAnimating=false;cpuPlan=null;lock(cpu,true);render();
 }
 function cpuMove(){cpuBeginTurn()}
-function loop(t){if(!g||paused||!$("game").classList.contains("active"))return;pollGamepads();if(!last)last=t;const rawDt=Math.max(0,t-last);let dt=Math.min(100,rawDt);last=t;const onlineTetris=(mode==="onlineBattle"||mode==="online40");if(mode!=="onlineSpectator"){if(!g.active&&!g.over)spawn(g);fall+=dt;}if((mode==="survival"||(mode==="onlineBattle"&&onlineSurvivalMode))&&!g.over){if(mode==="onlineBattle")onlineSurvivalClock+=rawDt;else survivalClock+=dt;const interval=Math.max(2200,9000-g.level*420);let safety=0;while((mode==="onlineBattle"?onlineSurvivalClock:survivalClock)>=interval&&safety++<4){if(mode==="onlineBattle")onlineSurvivalClock-=interval;else survivalClock-=interval;addGarbage(g,1);sound(145,.12,"sawtooth",.035);showOnlineCombatFx("send",1);if(g.over){$("stateLabel").textContent="サバイバル失敗！";break;}if(mode==="onlineBattle")publishOnlineState(true);}}if(mode!=="onlineSpectator"){let gravityInterval=Math.max(100,800-(g.level-1)*55),gravitySteps=0;let gravityClock=fall;while(gravityClock>=gravityInterval&&gravitySteps<8&&!g.over){gravityClock-=gravityInterval;gravitySteps++;let p={...g.active,y:g.active.y+1};if(valid(g,p)){g.active=p;g.lockTimer=0;record("fall")}else{gravityClock=0;break;}gravityInterval=Math.max(100,800-(g.level-1)*55);}fall=gravityClock;if(gravitySteps===8&&gravityClock>gravityInterval*8){fall=gravityInterval*8;}
+function loop(t){if(!g||paused||!$("game").classList.contains("active"))return;pollGamepads();if(!last)last=t;const rawDt=Math.max(0,t-last);let dt=Math.min(100,rawDt);last=t;const onlineTetris=(mode==="onlineBattle"||mode==="online40");if(mode!=="onlineSpectator"){if(!g.active&&!g.over)spawn(g);fall+=dt;}if((mode==="survival"||(mode==="onlineBattle"&&onlineSurvivalMode))&&!g.over){if(mode==="onlineBattle")onlineSurvivalClock+=rawDt;else survivalClock+=dt;const interval=Math.max(2200,9000-g.level*420);let safety=0;while((mode==="onlineBattle"?onlineSurvivalClock:survivalClock)>=interval&&safety++<4){if(mode==="onlineBattle")onlineSurvivalClock-=interval;else survivalClock-=interval;addGarbage(g,1);sound(145,.12,"sawtooth",.035);showOnlineCombatFx("send",1);if(g.over){$("stateLabel").textContent="サバイバル失敗！";break;}if(mode==="onlineBattle")publishOnlineState(true);}}if(mode!=="onlineSpectator"){let gravityInterval=Math.max(100,800-(g.level-1)*55),gravitySteps=0;let gravityClock=(onlineTetris?onlineGravityClock:fall)+(onlineTetris?rawDt:0);while(gravityClock>=gravityInterval&&gravitySteps<8&&!g.over){gravityClock-=gravityInterval;gravitySteps++;let p={...g.active,y:g.active.y+1};if(valid(g,p)){g.active=p;g.lockTimer=0;record("fall")}else{gravityClock=0;break;}gravityInterval=Math.max(100,800-(g.level-1)*55);}if(onlineTetris)onlineGravityClock=gravityClock;else fall=gravityClock;if(gravitySteps===8&&gravityClock>gravityInterval*8){if(onlineTetris)onlineGravityClock=gravityInterval*8;else fall=gravityInterval*8;}
  if(isGrounded(g)){g.lockTimer=(g.lockTimer||0)+dt;if(g.lockTimer>=LOCK_DELAY_MS){lock(g);}}else{g.lockTimer=0;}}
 if(mode==="onlineBattle"||mode==="online40"){if(Date.now()-onlineLastPublish>80)publishOnlineState();if(mode==="online40"&&g.lines>=40)finishOnlineMatch(true,"40 LINEを先に達成しました。");if(g.over&&!onlineResultWritten)finishOnlineMatch(false,"ゲームオーバーになりました。");}
 if(mode==="cpu40"||mode==="cpuBattle"){cpuClock+=dt;if(!cpuAnimating&&cpuClock>getChar(selectedChar2).delay){cpuClock=0;cpuMove()}if(cpuAnimating){cpuActionClock+=dt;if(cpuActionClock>Math.max(96,getChar(selectedChar2).delay/4)){cpuActionClock=0;cpuStep()}}if(mode==="cpu40"?(g.over||cpu.over||g.lines>=40||cpu.lines>=40):(g.over||cpu.over)){paused=true;let msg=g.over?"CPUの勝ち！":cpu.over?"あなたの勝ち！":g.lines>=40?"あなたの勝ち！":"CPUの勝ち！";$("matchState").textContent=msg;$("stateLabel").textContent=msg;showCpuResult(msg.startsWith("あなたの勝ち")||msg.startsWith("YOU"));sound(600,.25,"triangle",.05);speakEvent(g.over?"lose":"win",selectedChar1)}}if(mode==="endless40"&&g.lines>=40){paused=true;$("stateLabel").textContent="40 LINE CLEAR！";sound(900,.3,"triangle",.05)}if(g.over&&mode!=="cpu40"&&mode!=="cpuBattle"&&mode!=="onlineBattle"&&mode!=="online40"){$("stateLabel").textContent=mode==="survival"?"サバイバル失敗！":"ゲームオーバー";sound(130,.3,"sawtooth",.04);paused=true;speakEvent("lose",selectedChar1)}render();if(!paused)raf=requestAnimationFrame(loop)}
@@ -1534,31 +1534,30 @@ const PAD_DAS=155, PAD_ARR=36, PAD_SOFT_DROP=32;
 function pollGamepads(){
  if($("controlHelpModal")?.classList.contains("show"))return;
  if(!navigator.getGamepads)return;
- const pads=navigator.getGamepads(),now=performance.now();
- // Gamepad APIのindexは必ずしも0から始まるとは限らないため、
- // 接続中の先頭コントローラーを1Pとして扱う。
- const connected=[];
- for(let i=0;i<pads.length;i++)if(pads[i])connected.push(i);
- const primaryIndex=connected.length?connected[0]:-1;
+ let pads;try{pads=navigator.getGamepads()}catch(e){return;}
+ if(!pads)return;
+ const now=performance.now(),connected=[];
+ for(let i=0;i<pads.length;i++){const p=pads[i];if(p&&p.connected!==false)connected.push(i);}
  const duoActive=$("duoGame").classList.contains("active");
- for(const i of connected){
-  const p=pads[i];if(!p)continue;
-  const pl=connected.indexOf(i)+1,isPrimary=i===primaryIndex;
-  const acts=new Set(),ax=p.axes||[],b=p.buttons||[];
-  if(isPrimary&&$("panelGame").classList.contains("active")&&b[0]?.pressed)acts.add("panelSwap");
+ for(let slot=0;slot<connected.length;slot++){
+  const i=connected[slot],p=pads[i];if(!p)continue;
+  const isPrimary=slot===0,pl=slot+1,acts=new Set(),ax=p.axes||[],b=p.buttons||[];
+  const pressed=n=>{const v=b[n];return !!(v&&(v.pressed||Number(v.value)>.5));};
   if(gamepadAxesEnabled){
    if(Number(ax[0])<-.5)acts.add("left");
    if(Number(ax[0])>.5)acts.add("right");
    if(Number(ax[1])>.5)acts.add("down");
   }
-  // 十字キー・各ボタンは設定画面のPAD番号をそのまま使用。
-  Object.entries(customPad).forEach(([a,index])=>{if(b[Number(index)]?.pressed)acts.add(a)});
+  // D-pad (standard Gamepad API indices)
+  if(pressed(14))acts.add("left");if(pressed(15))acts.add("right");if(pressed(13))acts.add("down");
+  if(isPrimary&&$("panelGame").classList.contains("active")&&pressed(Number(customPad.rotate)))acts.add("panelSwap");
+  Object.entries(customPad).forEach(([a,index])=>{if(pressed(Number(index)))acts.add(a)});
   for(const a of acts){
    const k=i+":"+a,prev=gamepadPrev[k];
    const dispatch=()=>{
-    if($("panelGame").classList.contains("active")&&isPrimary&&a==="panelSwap")panelAct("swap");
+    if($("panelGame").classList.contains("active")){if(isPrimary&&(a==="panelSwap"||a==="rotate"))panelAct("swap");else if(isPrimary&&["left","right","down"].includes(a))panelAct(a);}
     else if(duoActive)duoAct(pl,a);
-    else if(isPrimary&&$("game").classList.contains("active")&&(mode==="onlineBattle"||mode==="online40"||mode!=="onlineSpectator"))playerAct(a);
+    else if(isPrimary&&$("game").classList.contains("active")&&mode!=="onlineSpectator")playerAct(a);
    };
    if(!prev){dispatch();gamepadPrev[k]={started:now,last:now};}
    else if(["left","right","down"].includes(a)){
@@ -1568,8 +1567,7 @@ function pollGamepads(){
   }
   Object.keys(gamepadPrev).filter(k=>k.startsWith(i+":" )).forEach(k=>{if(!acts.has(k.slice(k.indexOf(":")+1)))delete gamepadPrev[k]});
  }
- // 切断済みコントローラーの押下状態を残さない。
- Object.keys(gamepadPrev).forEach(k=>{const index=Number(k.split(":")[0]);if(!pads[index])delete gamepadPrev[k]});
+ Object.keys(gamepadPrev).forEach(k=>{const index=Number(k.split(":")[0]);if(!pads[index]||pads[index].connected===false)delete gamepadPrev[k]});
 }
 function duoTogglePause(){duoPaused=!duoPaused;$("duoPause").textContent=duoPaused?"再開":"一時停止";if(!duoPaused){duoLast=0;raf=requestAnimationFrame(duoLoop)}}
 function applyNextPosition(){const layout=$("game")?.querySelector(".gameLayout");if(!layout)return;let v="top";try{v=localStorage.getItem("puzzleStudio_nextPosition")||"top"}catch(e){}layout.classList.toggle("next-right",v==="right");const sel=$("nextPosition");if(sel)sel.value=v;}

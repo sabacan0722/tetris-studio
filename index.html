@@ -1461,11 +1461,49 @@ function panelRandom(exclude=[]){let opts=[1,2,3,4,5,6].filter(v=>!exclude.inclu
 function panelStart(vs=false){configureMirror(selectedMirrorInterval(),Date.now(),"panel");addPlayXp(vs?15:10,vs?"cpu":"solo");panelOnlineMode=false;cancelAnimationFrame(panelRaf);panelVs=vs;panelChainAnim={until:0,count:0};panelState={board:panelEmpty(),score:0,chain:0,level:1,over:false,clearing:[],lastChain:0};panelCpuState=vs?{board:panelEmpty(),score:0,chain:0,level:1,over:false,clearing:[],lastChain:0}:null;panelCpuClock=0;panelCpuRiseClock=0;panelCpuPending=null;panelPaused=false;panelLast=0;panelRiseClock=0;panelClearTimer=0;panelSelected={x:2,y:9};for(let y=5;y<12;y++)for(let x=0;x<6;x++)panelState.board[y][x]=panelRandom([panelState.board[y][x-1],panelState.board[y-2]?.[x]]);panelResolveInitial();if(panelCpuState){for(let y=5;y<12;y++)for(let x=0;x<6;x++)panelCpuState.board[y][x]=panelRandom([panelCpuState.board[y][x-1],panelCpuState.board[y-2]?.[x]]);panelResolveBoard(panelCpuState);}$("panelCpuWrap").style.display=vs?"block":"none";$("panelStateLabel").textContent=vs?"CPU対戦中":"プレイ中";$("panelPauseBtn").textContent="一時停止";show("panelGame");panelRender();panelRaf=requestAnimationFrame(panelLoop)}
 function panelResolveInitial(){for(let n=0;n<5;n++){let m=panelMatches();if(!m.length)break;for(let k of m){let y=Math.floor(k/6),x=k%6;panelState.board[y][x]=panelRandom([panelState.board[y][x-1],panelState.board[y-1]?.[x]])}}}
 function panelMatches(){return panelMatchesBoard(panelState)}
-function panelMatchesBoard(st){let b=st.board,set=new Set();for(let y=0;y<12;y++)for(let x=0;x<6;x++){let c=b[y][x];if(!c)continue;let run=[y*6+x];for(let xx=x+1;xx<6&&b[y][xx]===c;xx++)run.push(y*6+xx);if(run.length>=3)run.forEach(k=>set.add(k));run=[y*6+x];for(let yy=y+1;yy<12&&b[yy][x]===c;yy++)run.push(yy*6+x);if(run.length>=3)run.forEach(k=>set.add(k));}return [...set]}
+function panelMatchesBoard(st){
+ if(!st||!Array.isArray(st.board))return [];
+ const b=st.board,set=new Set();
+ for(let y=0;y<12;y++)for(let x=0;x<6;x++){
+  const c=b[y]?.[x];if(!c)continue;
+  let end=x+1;while(end<6&&b[y]?.[end]===c)end++;
+  if(end-x>=3)for(let xx=x;xx<end;xx++)set.add(y*6+xx);
+  end=y+1;while(end<12&&b[end]?.[x]===c)end++;
+  if(end-y>=3)for(let yy=y;yy<end;yy++)set.add(yy*6+x);
+ }
+ return [...set];
+}
 function panelApplyGravity(){panelApplyGravityBoard(panelState)}
 function panelApplyGravityBoard(st){let b=st.board;for(let x=0;x<6;x++){let vals=[];if(mirrorActive&&mirrorGameType==="panel"){for(let y=0;y<12;y++)if(b[y][x])vals.push(b[y][x]);for(let y=0;y<12;y++)b[y][x]=vals[y]||0;}else{for(let y=11;y>=0;y--)if(b[y][x])vals.push(b[y][x]);for(let y=11;y>=0;y--)b[y][x]=vals[11-y]||0;}}}
-function panelCheck(){if(!panelState||panelState.over)return;let m=panelMatches();if(m.length){panelState.chain++;panelState.score+=m.length*10*panelState.chain;panelState.level=1+Math.floor(panelState.score/1500);panelState.clearing=m;panelClearTimer=520;panelPending=true;panelChainAnim={until:performance.now()+1750,count:panelState.chain};return true;}panelState.lastChain=panelState.chain;if(panelState.lastChain>=2)panelChainAnim={until:performance.now()+1900,count:panelState.lastChain};panelState.chain=0;return false;}
-function panelStepClear(){if(!panelPending)return;for(let k of panelState.clearing){let y=Math.floor(k/6),x=k%6;panelState.board[y][x]=0;}panelState.clearing=[];panelPending=false;panelApplyGravity();panelCheck();if(panelOnlineMode&&!panelPending&&panelState.lastChain>0){const sent=Math.max(0,Math.round(Math.min(9,Math.max(1,Math.ceil(panelState.lastChain)))*onlinePanelAttackRate));panelOnlineAttackSeq+=sent;if(sent)showCustomizationEvent("send",sent);}}
+function panelCheck(){
+ if(!panelState||panelState.over||panelPending)return false;
+ const m=panelMatches();
+ if(m.length){
+  panelState.chain=(panelState.chain||0)+1;
+  panelState.score+=m.length*10*panelState.chain;
+  panelState.level=1+Math.floor(panelState.score/1500);
+  panelState.clearing=m.slice();panelClearTimer=520;panelPending=true;
+  panelChainAnim={until:performance.now()+1750,count:panelState.chain};
+  return true;
+ }
+ panelState.lastChain=panelState.chain||0;
+ if(panelState.lastChain>=2)panelChainAnim={until:performance.now()+1900,count:panelState.lastChain};
+ panelState.chain=0;return false;
+}
+function panelStepClear(){
+ if(!panelPending||!panelState)return;
+ const cleared=Array.isArray(panelState.clearing)?panelState.clearing.slice():[];
+ for(const k of cleared){const y=Math.floor(k/6),x=k%6;if(y>=0&&y<12&&x>=0&&x<6)panelState.board[y][x]=0;}
+ panelState.clearing=[];panelPending=false;panelClearTimer=0;
+ panelApplyGravity();
+ // 消去後に落下して新たに揃ったパネルも、次の連鎖として必ず検出する。
+ const chained=panelCheck();
+ if(panelOnlineMode&&!chained&&panelState.lastChain>0){
+  const sent=Math.max(0,Math.round(Math.min(9,Math.max(1,Math.ceil(panelState.lastChain)))*onlinePanelAttackRate));
+  panelOnlineAttackSeq+=sent;if(sent)showCustomizationEvent("send",sent);
+ }
+ panelRender();
+}
 function panelResolveBoard(st){for(let n=0;n<8;n++){let m=panelMatchesBoard(st);if(!m.length)break;for(let k of m)st.board[Math.floor(k/6)][k%6]=0;panelApplyGravityBoard(st);}}
 function panelCpuCheck(){if(!panelCpuState||panelCpuState.over||panelCpuPending)return;let m=panelMatchesBoard(panelCpuState);if(m.length){panelCpuState.chain++;panelCpuState.score+=m.length*10*panelCpuState.chain;panelCpuState.clearing=m;panelCpuPending=true;panelCpuClearTimer=520;return true;}panelCpuState.lastChain=panelCpuState.chain;panelCpuState.chain=0;return false;}
 function panelCpuStepClear(){if(!panelCpuPending)return;for(let k of panelCpuState.clearing){panelCpuState.board[Math.floor(k/6)][k%6]=0;}panelCpuState.clearing=[];panelCpuPending=false;panelApplyGravityBoard(panelCpuState);panelCpuCheck();}

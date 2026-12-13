@@ -1497,25 +1497,41 @@ function pollGamepads(){
  if($("controlHelpModal")?.classList.contains("show"))return;
  if(!navigator.getGamepads)return;
  const pads=navigator.getGamepads(),now=performance.now();
- for(let i=0;i<pads.length;i++){
+ // Gamepad APIのindexは必ずしも0から始まるとは限らないため、
+ // 接続中の先頭コントローラーを1Pとして扱う。
+ const connected=[];
+ for(let i=0;i<pads.length;i++)if(pads[i])connected.push(i);
+ const primaryIndex=connected.length?connected[0]:-1;
+ const duoActive=$("duoGame").classList.contains("active");
+ for(const i of connected){
   const p=pads[i];if(!p)continue;
-  const pl=i===0?1:2,acts=new Set(),ax=p.axes||[],b=p.buttons||[];
-  if(i===0&&$("panelGame").classList.contains("active")&&b[0]?.pressed)acts.add("panelSwap");
-  if(gamepadAxesEnabled){if(ax[0]<-.5)acts.add("left");if(ax[0]>.5)acts.add("right");if(ax[1]>.5)acts.add("down");}
-  Object.entries(customPad).forEach(([a,index])=>{if(b[index]?.pressed)acts.add(a)});
+  const pl=connected.indexOf(i)+1,isPrimary=i===primaryIndex;
+  const acts=new Set(),ax=p.axes||[],b=p.buttons||[];
+  if(isPrimary&&$("panelGame").classList.contains("active")&&b[0]?.pressed)acts.add("panelSwap");
+  if(gamepadAxesEnabled){
+   if(Number(ax[0])<-.5)acts.add("left");
+   if(Number(ax[0])>.5)acts.add("right");
+   if(Number(ax[1])>.5)acts.add("down");
+  }
+  // 十字キー・各ボタンは設定画面のPAD番号をそのまま使用。
+  Object.entries(customPad).forEach(([a,index])=>{if(b[Number(index)]?.pressed)acts.add(a)});
   for(const a of acts){
    const k=i+":"+a,prev=gamepadPrev[k];
-   if(!prev){
-    if($("panelGame").classList.contains("active")&&i===0&&a==="panelSwap")panelAct("swap");else if($("duoGame").classList.contains("active"))duoAct(pl,a);else if(i===0)playerAct(a);
-    gamepadPrev[k]={started:now,last:now};
-   }else if(["left","right","down"].includes(a)){
+   const dispatch=()=>{
+    if($("panelGame").classList.contains("active")&&isPrimary&&a==="panelSwap")panelAct("swap");
+    else if(duoActive)duoAct(pl,a);
+    else if(isPrimary&&$("game").classList.contains("active")&&(mode==="onlineBattle"||mode==="online40"||mode!=="onlineSpectator"))playerAct(a);
+   };
+   if(!prev){dispatch();gamepadPrev[k]={started:now,last:now};}
+   else if(["left","right","down"].includes(a)){
     const repeat=a==="down"?PAD_SOFT_DROP:PAD_ARR;
-    const due=now-prev.started>=PAD_DAS&&now-prev.last>=repeat;
-    if(due){if($("duoGame").classList.contains("active"))duoAct(pl,a);else if(i===0)playerAct(a);prev.last=now;}
+    if(now-prev.started>=PAD_DAS&&now-prev.last>=repeat){dispatch();prev.last=now;}
    }
   }
   Object.keys(gamepadPrev).filter(k=>k.startsWith(i+":" )).forEach(k=>{if(!acts.has(k.slice(k.indexOf(":")+1)))delete gamepadPrev[k]});
  }
+ // 切断済みコントローラーの押下状態を残さない。
+ Object.keys(gamepadPrev).forEach(k=>{const index=Number(k.split(":")[0]);if(!pads[index])delete gamepadPrev[k]});
 }
 function duoTogglePause(){duoPaused=!duoPaused;$("duoPause").textContent=duoPaused?"再開":"一時停止";if(!duoPaused){duoLast=0;raf=requestAnimationFrame(duoLoop)}}
 function applyNextPosition(){const layout=$("game")?.querySelector(".gameLayout");if(!layout)return;let v="top";try{v=localStorage.getItem("puzzleStudio_nextPosition")||"top"}catch(e){}layout.classList.toggle("next-right",v==="right");const sel=$("nextPosition");if(sel)sel.value=v;}

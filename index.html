@@ -1600,6 +1600,7 @@ function panelStepClear(){
  panelApplyGravity();
  // 消去後に落下して新たに揃ったパネルも、次の連鎖として必ず検出する。
  const chained=panelCheck();
+ if(panelVs&&!chained&&panelState.lastChain>0)panelCpuReceiveAttack(panelState.lastChain);
  if(panelOnlineMode&&!chained&&panelState.lastChain>0){
   const sent=Math.max(0,Math.round(Math.min(9,Math.max(1,Math.ceil(panelState.lastChain)))*onlinePanelAttackRate));
   panelOnlineAttackSeq+=sent;if(sent)showCustomizationEvent("send",sent);
@@ -1608,13 +1609,15 @@ function panelStepClear(){
 }
 function panelResolveBoard(st){for(let n=0;n<8;n++){let m=panelMatchesBoard(st);if(!m.length)break;for(let k of m)st.board[Math.floor(k/6)][k%6]=0;panelApplyGravityBoard(st);}}
 function panelCpuCheck(){if(!panelCpuState||panelCpuState.over||panelCpuPending)return;let m=panelMatchesBoard(panelCpuState);if(m.length){panelCpuState.chain++;panelCpuState.score+=m.length*10*panelCpuState.chain;panelCpuState.clearing=m;panelCpuPending=true;panelCpuClearTimer=520;return true;}panelCpuState.lastChain=panelCpuState.chain;panelCpuState.chain=0;return false;}
-function panelCpuStepClear(){if(!panelCpuPending)return;for(let k of panelCpuState.clearing){panelCpuState.board[Math.floor(k/6)][k%6]=0;}panelCpuState.clearing=[];panelCpuPending=false;panelApplyGravityBoard(panelCpuState);panelCpuCheck();}
+function panelCpuStepClear(){if(!panelCpuPending||!panelCpuState)return;for(let k of panelCpuState.clearing){panelCpuState.board[Math.floor(k/6)][k%6]=0;}panelCpuState.clearing=[];panelCpuPending=false;panelApplyGravityBoard(panelCpuState);panelCpuCheck();}
+function panelCpuRise(){if(!panelCpuState||panelCpuState.over||panelCpuPending)return false;const b=panelCpuState.board;if(b[0].some(Boolean)){panelCpuState.over=true;return false;}const previousBottom=b[11].slice();b.shift();b.push(Array.from({length:6},(_,x)=>panelRandom([previousBottom[x],previousBottom[x-1],previousBottom[x+1]])));return true;}
+function panelCpuReceiveAttack(chain){if(!panelVs||!panelCpuState||panelCpuState.over)return;const rows=Math.min(3,Math.max(1,Math.floor((Number(chain)||1)/2)));for(let n=0;n<rows;n++){if(!panelCpuRise())break;}}
 function panelCpuThink(){if(!panelCpuState||panelCpuState.over||panelCpuPending)return;let best=null;for(let y=0;y<12;y++)for(let x=0;x<5;x++){let b=panelCpuState.board.map(r=>r.slice());[b[y][x],b[y][x+1]]=[b[y][x+1],b[y][x]];let st={board:b};let m=panelMatchesBoard(st);if(!m.length)continue;let score=m.length*10;for(let k of m){let yy=Math.floor(k/6),xx=k%6;b[yy][xx]=0;}panelApplyGravityBoard(st);let follow=panelMatchesBoard(st).length;score+=follow*16+(Math.random()*2);if(!best||score>best.score)best={x,y,score};}if(best){let b=panelCpuState.board;[b[best.y][best.x],b[best.y][best.x+1]]=[b[best.y][best.x+1],b[best.y][best.x]];panelCpuCheck();}else{let x=Math.floor(Math.random()*5),y=8+Math.floor(Math.random()*4),b=panelCpuState.board;[b[y][x],b[y][x+1]]=[b[y][x+1],b[y][x]];panelCpuCheck();}}
 function panelCpuRender(){if(!panelCpuState)return;let c=$("panelCpuBoard"),ctx=c.getContext("2d"),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#182440";ctx.fillRect(0,0,c.width,c.height);for(let y=0;y<12;y++)for(let x=0;x<6;x++){let v=panelCpuState.board[y][x];if(v){ctx.fillStyle=PANEL_COLORS[v-1];ctx.fillRect(x*w+2,y*h+2,w-4,h-4);}}$("panelCpuScore").textContent=panelCpuState.score;}
 function panelAct(a){if(!panelState||panelState.over||panelPaused)return;if(mirrorActive&&mirrorGameType==="panel"){if(a==="left")a="right";else if(a==="right")a="left";else if(a==="up")a="down";else if(a==="down")a="up";}let {x,y}=panelSelected;if(a==="left")x=Math.max(0,x-1);if(a==="right")x=Math.min(4,x+1);if(a==="up")y=Math.max(0,y-1);if(a==="down")y=Math.min(11,y+1);if(a==="swap"){if(panelPending)return;let b=panelState.board;if(y<0||y>=12)return;[b[y][x],b[y][x+1]]=[b[y][x+1],b[y][x]];panelCheck();}if(a==="rise"){if(!panelPending)panelRise();}panelSelected={x,y};panelRender();}
 function panelRise(){if(!panelState||panelState.over||panelPending)return false;const b=panelState.board;if(b[0].some(Boolean)){panelState.over=true;$("panelStateLabel").textContent="ゲームオーバー";return false;}const previousBottom=b[11].slice();b.shift();b.push(Array.from({length:6},(_,x)=>panelRandom([previousBottom[x],previousBottom[x-1],previousBottom[x+1]])));panelSelected.y=Math.max(0,Math.min(11,panelSelected.y-1));panelRender();return true;}
 function panelRender(){if(!panelState)return;let c=$("panelBoard"),ctx=c.getContext("2d"),w=c.width/6,h=c.height/12;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#182440";ctx.fillRect(0,0,c.width,c.height);const skin=getVisualSetting("puzzleStudio_panelSkin","classic");for(let y=0;y<12;y++)for(let x=0;x<6;x++){let v=panelState.board[y][x];if(v){let px=x*w+3,py=y*h+3,pw=w-6,ph=h-6;ctx.save();ctx.fillStyle=PANEL_COLORS[v-1];ctx.shadowBlur=skin==="neon"?14:0;ctx.shadowColor=PANEL_COLORS[v-1];ctx.beginPath();if(skin==="round"||skin==="glass"||skin==="neon"||skin==="holo"||skin==="wood"||skin==="marble")ctx.roundRect(px,py,pw,ph,(skin==="round"||skin==="wood")?9:4);else ctx.rect(px,py,pw,ph);ctx.fill();ctx.shadowBlur=0;if(skin==="glass"||skin==="holo"||skin==="marble"){ctx.fillStyle="#ffffff66";ctx.fillRect(px+3,py+3,pw-6,ph*.25);ctx.strokeStyle="#ffffffcc"; }else if(skin==="neon"||skin==="holo"){ctx.strokeStyle="#ffffff";ctx.lineWidth=2;}else if(skin==="wood"){ctx.fillStyle="#5b321f55";ctx.fillRect(px+3,py+3,pw-6,4);ctx.strokeStyle="#754523";ctx.lineWidth=2;}else{ctx.fillStyle="#ffffff55";ctx.fillRect(px+4,py+3,pw-8,5);ctx.strokeStyle="#17213c";ctx.lineWidth=2;}if(skin==="kudan"){ctx.strokeStyle="#d9a64d";ctx.lineWidth=3;ctx.strokeRect(px+1,py+1,pw-2,ph-2);ctx.strokeStyle="#e43b43";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px+pw*.28,py+ph*.72);ctx.lineTo(px+pw*.72,py+ph*.28);ctx.stroke();}ctx.stroke();ctx.restore();}}if(panelState.clearing?.length){ctx.fillStyle="#ffffffaa";for(let k of panelState.clearing){let y=Math.floor(k/6),x=k%6;ctx.fillRect(x*w+2,y*h+2,w-4,h-4);}}ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(panelSelected.x*w+1,panelSelected.y*h+1,w*2-2,h-2);ctx.strokeStyle="#ffffff30";ctx.lineWidth=1;for(let y=0;y<=12;y++){ctx.beginPath();ctx.moveTo(0,y*h);ctx.lineTo(c.width,y*h);ctx.stroke()}drawChainBanner(ctx,c.width,c.height,panelChainAnim);$("panelScore").textContent=panelState.score;$("panelChain").textContent=panelState.lastChain||panelState.chain;$("panelLevel").textContent=panelState.level;}
-function panelLoop(t){if(!panelState||panelPaused||panelState.over||!$("panelGame").classList.contains("active"))return;if(!panelLast)panelLast=t;let dt=t-panelLast;panelLast=t;if(panelPending){panelClearTimer-=dt;if(panelClearTimer<=0)panelStepClear();}else if(panelOnlineMode&&panelOnlinePendingRises>0){const n=panelOnlinePendingRises;panelOnlinePendingRises=0;for(let i=0;i<n;i++){if(!panelRise())break;}}else if(!panelVs&&!panelOnlineMode){panelRiseClock+=dt;let interval=Math.max(1800,8500-(panelState.level-1)*650);if(panelRiseClock>=interval){panelRiseClock=0;panelRise();} }if(panelVs&&panelCpuState&&!panelCpuState.over){panelCpuClock+=dt;if(panelCpuPending){panelCpuClearTimer-=dt;if(panelCpuClearTimer<=0)panelCpuStepClear();}else if(panelCpuClock>Math.max(420,1500-panelCpuState.level*80)){panelCpuClock=0;panelCpuThink();} }panelRender();panelCpuRender();if(panelOnlineMode){publishOnlinePanel();if(panelState.over&&!panelOnlineLastOver){panelOnlineLastOver=true;panelPaused=true;$("panelStateLabel").textContent="YOU LOSE…";if(!onlineResultWritten){onlineResultWritten=true;fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:"lose"}).catch(()=>{});}}}if(panelVs&&panelCpuState?.over){if(storyBattleActive)storyBattleResult(true);panelState.over=true;$("panelStateLabel").textContent="あなたの勝ち！";}if(panelVs&&panelState.over&&!panelCpuState?.over){$("panelStateLabel").textContent="CPUの勝ち！";if(storyBattleActive)storyBattleResult(false);}if(panelVs&&panelState.over&&storyBattleActive)storyBattleResult(!!panelCpuState?.over&&!panelState.over);if(!panelState.over)panelRaf=requestAnimationFrame(panelLoop);else panelRender();}
+function panelLoop(t){if(!panelState||panelPaused||panelState.over||!$("panelGame").classList.contains("active"))return;if(!panelLast)panelLast=t;let dt=t-panelLast;panelLast=t;if(panelPending){panelClearTimer-=dt;if(panelClearTimer<=0)panelStepClear();}else if(panelOnlineMode&&panelOnlinePendingRises>0){const n=panelOnlinePendingRises;panelOnlinePendingRises=0;for(let i=0;i<n;i++){if(!panelRise())break;}}else if(!panelVs&&!panelOnlineMode){panelRiseClock+=dt;let interval=Math.max(1800,8500-(panelState.level-1)*650);if(panelRiseClock>=interval){panelRiseClock=0;panelRise();} }if(panelVs&&panelCpuState&&!panelCpuState.over){panelCpuClock+=dt;panelCpuRiseClock+=dt;if(panelCpuPending){panelCpuClearTimer-=dt;if(panelCpuClearTimer<=0)panelCpuStepClear();}else if(panelCpuClock>Math.max(520,1750-panelCpuState.level*65)){panelCpuClock=0;panelCpuThink();}if(panelCpuRiseClock>6200){panelCpuRiseClock=0;panelCpuRise();}}panelRender();panelCpuRender();if(panelOnlineMode){publishOnlinePanel();if(panelState.over&&!panelOnlineLastOver){panelOnlineLastOver=true;panelPaused=true;$("panelStateLabel").textContent="YOU LOSE…";if(!onlineResultWritten){onlineResultWritten=true;fbDb.ref(`rooms/${activeRoomCode}/match/states/${fbUser.uid}`).update({over:true,result:"lose"}).catch(()=>{});}}}if(panelVs&&panelCpuState?.over){if(storyBattleActive)storyBattleResult(true);panelState.over=true;$("panelStateLabel").textContent="あなたの勝ち！";}if(panelVs&&panelState.over&&!panelCpuState?.over){$("panelStateLabel").textContent="CPUの勝ち！";if(storyBattleActive)storyBattleResult(false);}if(panelVs&&panelState.over&&storyBattleActive)storyBattleResult(!!panelCpuState?.over&&!panelState.over);if(!panelState.over)panelRaf=requestAnimationFrame(panelLoop);else panelRender();}
 function panelTogglePause(){if(!panelState||panelState.over)return;panelPaused=!panelPaused;$("panelPauseBtn").textContent=panelPaused?"再開":"一時停止";$("panelStateLabel").textContent=panelPaused?"一時停止中":"プレイ中";if(!panelPaused){panelLast=0;panelRaf=requestAnimationFrame(panelLoop)}}
 function duoStart(){
  mode="duo";duo1=state();duo2=state();initState(duo1);initState(duo2);duoPaused=false;duoWinner=false;duoLast=0;duoFall1=duoFall2=0;$("duoStatus").textContent=`${getChar(selectedChar1).name} VS ${getChar(selectedChar2).name}`;document.querySelector("#duoControls1").parentElement.querySelector("b").textContent=`1 PLAYER：${getChar(selectedChar1).name}`;document.querySelector("#duoControls2").parentElement.querySelector("b").textContent=`2 PLAYER：${getChar(selectedChar2).name}`;show("duoGame");startMusic();duoRender();cancelAnimationFrame(raf);raf=requestAnimationFrame(duoLoop);
@@ -1754,11 +1757,11 @@ const STORY_CHAPTERS=[
   ["いつもの帰り道","すず","🌸","今日はいい天気！ いつもの街を散歩していたら、道ばたで小さな光を見つけたよ。"],
   ["見知らぬ世界","すず","🌸","わあ、このピースきれい……。ちょっと触ってみようかな？"],
   ["最初の試練","すず","🌸","えっ！？ 景色が変わっちゃった！ ここはいったいどこなの？"],
-  ["黒い結晶","モモ","🍑","びっくりしたよね！ 私も最初は迷子だったんだ。一緒に出口を探そう！"],
+  ["黒い結晶","モモ","🍑","びっくりしたよね！ 私も最初は迷子だったんだ。一緒に出口を探そう！",true],
   ["小さな出会い","リク","🌊","この世界にはパズルの勝負で道が開く場所がある。僕も案内するよ。"],
   ["消えた記憶","カイリ","🪭","迷い込んだのか。元の場所へ戻りたいなら、各地にある光のかけらを探すといい。"],
   ["森の奥から","カイ","⚔️","旅の仲間になるなら、まずは腕前を見せてくれ。",true],
-  ["追いかけてくる影","ノア","🧭","勝負のコツなら任せて。焦らず盤面を見れば、きっと道は開けるよ。"],
+  ["追いかけてくる影","ノア","🧭","勝負のコツなら任せて。焦らず盤面を見れば、きっと道は開けるよ。",true],
   ["仲間として","番人","🛡️","この先へ通すわけにはいかない。勝負で道を切り開いてみろ。",true],
   ["旅立ちの日","すず","🌸","モモ、リク、カイ、ノア、カイリさん。みんなで森へ行こう！"]
  ]},
@@ -1766,11 +1769,11 @@ const STORY_CHAPTERS=[
   ["迷いの森","すず","🌸","同じ場所をぐるぐる回っている気がする……。森そのものが動いているのかな？"],
   ["森の案内役","ゆかり","🦋","この森の道は少し不思議なの。光の流れをたどれば、正しい道が見えるわ。"],
   ["森の試練","レイ","🌙","ここから先へ進むなら、私との勝負に勝ってみて。",true],
-  ["小さな発見","ひまり","🌼","あっ、木の根元に光のかけらがあるよ！ みんな、こっち！"],
+  ["小さな発見","ひまり","🌼","あっ、木の根元に光のかけらがあるよ！ みんな、こっち！",true],
   ["森のざわめき","紫苑","🪻","森の奥から妙な気配がする……。古い装置が動き始めたのかもしれない。"],
   ["森の番人","森の番人","🌳","森を守るため、力を試させてもらう。",true],
   ["古い装置","カイリ","🪭","仕組みが分かった。装置から不安定な光が漏れているようだ。"],
-  ["力を合わせて","すず","🌸","みんなで協力すれば、装置を止められるはず！"],
+  ["力を合わせて","すず","🌸","みんなで協力すれば、装置を止められるはず！",true],
   ["装置の守り","ノア","🧭","守りを突破するには連携が必要だ。僕たちの力を合わせよう。",true],
   ["新しい仲間","ゆかり","🦋","森は元に戻ったわ。私も一緒に行かせて。まだ調べたいことがあるの。"]
  ]},
@@ -1778,7 +1781,7 @@ const STORY_CHAPTERS=[
   ["雲の階段","すず","🌸","空に道ができてる！ あの上に街があるみたい。"],
   ["浮遊都市","なぎ","🌊","ここは空の街。風向きで道が変わるから、ついてきて！"],
   ["街の案内人","ノクス","🌑","中央広場へ行きたいのか。ならば、私の試験を受けてもらおう。",true],
-  ["にぎやかな広場","ユイナ","🎀","ようこそ空の街へ！ いろんな世界の人が集まる場所なんだよ。"],
+  ["にぎやかな広場","ユイナ","🎀","ようこそ空の街へ！ いろんな世界の人が集まる場所なんだよ。",true],
   ["競技場の挑戦者","ひなた","☀️","噂の旅人だね！ 私と勝負してみない？",true],
   ["空の図書館","森の住人","🍃","この本に、世界をつなぐ『大きなピース』の記録があるよ。"],
   ["古い記録","カイリ","🪭","大きなピースが不安定になると、世界の境目が揺らぐ……そう書いてある。"],
@@ -1790,11 +1793,11 @@ const STORY_CHAPTERS=[
   ["揺れる空","すず","🌸","空にひびみたいな光が走ってる……。急がないと！"],
   ["城への道","ミリア","💎","この先は光が弱くなっているわ。みんな、離れないで進みましょう。"],
   ["門番の勝負","エマ","🦋","この門を開けたければ、私との勝負に勝ってみて。",true],
-  ["閉ざされた回廊","紫苑","🪻","光のかけらが近くにある。でも、強い力に守られているみたい。"],
+  ["閉ざされた回廊","紫苑","🪻","光のかけらが近くにある。でも、強い力に守られているみたい。",true],
   ["黒いピース","すず","🌸","このピース、最初に見つけたものと似ている。でも色が違う……。"],
   ["城の守護者","黒い守護者","◼️","この先へ進ませるわけにはいかない。",true],
   ["静かな見守り","ナレーション","🌙","月明かりの向こうで、ルナが静かにこちらを見守っていた。彼女は何も語らず、小さくうなずいた。","", "luna"],
-  ["カイリの秘密","カイリ","🪭","俺は以前、この世界の境目を調べていた。異変を止められなかったんだ。"],
+  ["カイリの秘密","カイリ","🪭","俺は以前、この世界の境目を調べていた。異変を止められなかったんだ。",true],
   ["すずの決意","すず","🌸","過去のことは変えられないよ。でも、これから一緒にできることはある！"],
   ["最後の扉","エマ","🦋","その決意が本物か、最後の勝負で確かめさせてもらう。",true]
  ]},
@@ -1802,11 +1805,11 @@ const STORY_CHAPTERS=[
   ["世界の中心","すず","🌸","ここが世界の中心……。たくさんの光が集まっている。"],
   ["大きなピース","五里ゴリ蔵","💪","ガハハ！ ここから先は俺も手伝うぞ！ 力を合わせて進もうじゃないか！"],
   ["最後の守り","五里ゴリ蔵","💪","よし、ここは俺が相手だ！ 全力で来い！",true],
-  ["真実","謎の声","🌑","私は世界を壊したかったわけではない。ただ、崩壊を止めようとしていた。"],
+  ["真実","謎の声","🌑","私は世界を壊したかったわけではない。ただ、崩壊を止めようとしていた。",true],
   ["すずの答え","すず","🌸","元に戻すために、今あるものを壊さなくてもいいはずだよ！"],
   ["決戦前夜","カイリ","🪭","最後の勝負になる。どんな結果でも、俺たちは一緒だ。"],
   ["最後の対決","黒い守護者","◼️","君たちの絆が本物なら、この最後の試練を越えてみせて。",true],
-  ["光をつなぐ","モモ","🍑","みんなの力がひとつになっていく……！ これならきっと大丈夫！"],
+  ["光をつなぐ","モモ","🍑","みんなの力がひとつになっていく……！ これならきっと大丈夫！",true],
   ["帰り道","リク","🌊","扉が開いたよ。元の世界へ帰れるみたいだ。"],
   ["また会おう","すず","🌸","モモ、リク、カイ、ノア、カイリさん、そして出会ったみんな。冒険で出会えたこと、絶対に忘れないよ！ またいつか会おうね。"]
  ]}
@@ -1855,7 +1858,22 @@ function storyBuildDialogue(index){
  const stage=storyStageData(index),d=stage.data;
  const authored=STORY_DIALOGUE_SCRIPTS[index];
  if(authored&&authored.length){
-  return authored.map(([speaker,text])=>({speaker,text}));
+  const lines=authored.map(([speaker,text])=>({speaker,text}));
+  const title=d[0]||"この場所";
+  const chapterNotes=[
+   ["モモ","町で見たことと、今起きていることをつなげて考えよう。"],
+   ["リク","森で見つけた紋章と、さっきの現象には共通点があるはずだ。"],
+   ["なぎ","風の流れが変わっている。街の仕掛けにも影響しているみたい。"],
+   ["カイリ","結晶の反応が強くなっている。ここで見たことを記録しておこう。"],
+   ["すず","みんなが見つけた手がかりを無駄にしない。最後まで確かめよう。"]
+  ];
+  const note=chapterNotes[stage.chapter];
+  const additions=[
+   {speaker:"ナレーション",text:`「${title}」での出来事を受け、一行は周囲をもう一度見渡した。見落とした手がかりがないか、足元や壁の模様まで確かめていく。`},
+   {speaker:note[0],text:note[1]},
+   {speaker:"すず",text: d[4]===true ? "ここを通るには、目の前の相手と勝負するしかないみたい。みんな、見守っていてね！" : "今はまだ分からないことだらけだけど、一つずつ確かめればきっと答えに近づけるよ。"}
+  ];
+  return lines.concat(additions);
  }
  return [
   {speaker:d[1]||"すず",text:d[3]||"先へ進もう。"},

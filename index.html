@@ -289,6 +289,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <button class="menuCard" id="soloCpuBtn"><span class="emoji">⚔️</span><span><strong>CPU戦</strong><small>CPUと対戦しよう</small></span></button>
   <button class="menuCard" id="soloEndlessBtn"><span class="emoji">♾️</span><span><strong>とことん</strong><small>エンドレス・40 LINE</small></span></button>
   <button class="menuCard" id="soloActiveBtn"><span class="emoji">⚡</span><span><strong>アクティブ</strong><small>地形を掘り進め、消しきると新しい地形が出現</small></span></button>
+  <button class="menuCard" id="soloShapeActiveBtn"><span class="emoji">🧱</span><span><strong>シェイプアクティブ</strong><small>穴がつながった階段状の地形を攻略</small></span></button>
   <button class="menuCard" id="soloPuyoBtn"><span class="emoji">🟣</span><span><strong>ぷよぷよ</strong><small>とことんぷよぷよ・譜面作成</small></span></button>
   <button class="menuCard" id="soloPanelBtn"><span class="emoji">🟩</span><span><strong>パネルでポン</strong><small>ひとりで遊ぶ</small></span></button>
   <button class="menuCard" id="soloPanelVsBtn"><span class="emoji">⚔️</span><span><strong>パネルでポン CPU対戦</strong><small>CPUとスコアを競おう</small></span></button>
@@ -629,7 +630,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 <section id="free" class="screen">
  <div class="menuTitle"><h2>自由配置で譜面を作成</h2><small id="freeCharName">プレイヤー</small></div>
  <div class="toolbar"><button class="alt" id="freeClear">盤面消去</button><button id="freeSave">配置を保存</button></div>
- <div class="panel"><div class="label">ブロック色</div><div id="palette" style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0"></div><canvas id="freeBoard" class="board" width="300" height="600" style="margin:auto"></canvas><p class="note">色を選んでタップで配置。長押しで消去。</p></div>
+ <div class="panel"><div class="label">ブロック色</div><div id="palette" style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0"></div><canvas id="freeBoard" class="board" width="300" height="600" style="margin:auto"></canvas><p class="note">色を選んでタップで配置。長押しで消去。灰色は地形ブロックとして使えます。</p></div>
 </section>
 </main>
 
@@ -1151,13 +1152,37 @@ function initState(s,queueSize=5){s.board=empty();s.bag=[];s.q=[];for(let i=0;i<
 function generateActiveTerrain(s){
  s.board=empty();
  const rows=5+Math.floor(Math.random()*3);
- for(let y=H-rows;y<H;y++){
-  const holes=2+Math.floor(Math.random()*3), holeSet=new Set();
-  while(holeSet.size<holes)holeSet.add(Math.floor(Math.random()*W));
-  for(let x=0;x<W;x++)if(!holeSet.has(x))s.board[y][x]="#718096";
+ if(mode==="shapeActive"){
+  // 穴は中央に限定せず、左端・右端を含む盤面全体に配置する。
+  // 各段の穴はひとまとまりにし、隣の段とは少しずつずらして階段状につなぐ。
+  let holeWidth=2+Math.floor(Math.random()*3);
+  let holeStart=Math.floor(Math.random()*(W-holeWidth+1));
+  let drift=Math.random()<.5?-1:1;
+  for(let i=0;i<rows;i++){
+   if(i>0){
+    if(Math.random()<.82)holeStart+=drift;
+    if(Math.random()<.22)holeWidth+=Math.random()<.5?-1:1;
+    holeWidth=Math.max(2,Math.min(4,holeWidth));
+    holeStart=Math.max(0,Math.min(W-holeWidth,holeStart));
+    // 端に着いたら折り返し、左右どちらにも広がる地形にする。
+    if(holeStart===0)drift=1;
+    else if(holeStart===W-holeWidth)drift=-1;
+    else if(Math.random()<.20)drift*=-1;
+   }
+   const y=H-rows+i;
+   for(let x=0;x<W;x++)if(x<holeStart||x>=holeStart+holeWidth)s.board[y][x]="#718096";
+  }
+ }else{
+  // 従来のアクティブ：各段の穴位置がランダムに変わる地形
+  for(let y=H-rows;y<H;y++){
+   const holes=2+Math.floor(Math.random()*3), holeSet=new Set();
+   while(holeSet.size<holes)holeSet.add(Math.floor(Math.random()*W));
+   for(let x=0;x<W;x++)if(!holeSet.has(x))s.board[y][x]="#718096";
+  }
  }
  activeStage++;
- $("modeLabel").textContent=`アクティブ ／ 地形 ${activeStage}`;
+ const modeName=mode==="shapeActive"?"シェイプアクティブ":"アクティブ";
+ $("modeLabel").textContent=`${modeName} ／ 地形 ${activeStage}`;
 }
 function activeTerrainRemaining(s){return s.board.some(row=>row.some(v=>v==="#718096"))}
 function showCpuResult(won){
@@ -1195,7 +1220,7 @@ function stopMusic(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}const p
 function syncAudioSettings(){seVolume=+$('seVolume').value/100;bgmVolume=+$('bgmVolume').value/100;bgmEnabled=$('bgmEnabled').checked;$('seValue').textContent=Math.round(seVolume*100)+'%';$('bgmValue').textContent=Math.round(bgmVolume*100)+'%';$('soundOn').checked=$('seEnabled').checked;if(bgmEnabled&&bgmVolume>0&&$('game').classList.contains('active')&&!paused)startMusic();else stopMusic()}
 function snapshot(){return JSON.parse(JSON.stringify(g))}
 function record(label){if(mode!=="record")return;history=history.slice(0,cursor);history.push({label,s:snapshot()});cursor=history.length;$("historyInfo").textContent="記録 "+Math.max(0,cursor-1)}
-function start(m){if(!characterSelectionConfirmed)selectedChar1=getOnlineCharacterId();characterSelectionConfirmed=false;mode=m;if(!m.startsWith("online")){onlineSurvivalMode=false;onlineSurvivalClock=0;}configureMirror((m.startsWith("online")?0:selectedMirrorInterval()),Date.now(),"tetris");g=state();initState(g);survivalClock=0;activePower=0;activeStage=0;$("matchResultBanner").className="matchResultBanner";$("matchResultBanner").textContent="";cpu=(m==="cpu40"||m==="cpuBattle")?state():null;if(cpu)initState(cpu,12);paused=false;history=[];cursor=0;if(mode==="record"){history=[{label:"start",s:snapshot()}];cursor=1}$("historyInfo").textContent="";$("modeLabel").textContent=({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",renPractice:"RENれんしゅう：中開け4列",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m];$("cpuModeLabel").textContent=({cpu40:"CPU対戦：40 LINE対決",cpuBattle:"CPU対戦：通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m]||"CPU対戦";if(cpu){const cc=getChar(selectedChar2);$("youMatchCard").dataset.avatar=getChar(selectedChar1).emoji;$("cpuMatchCard").dataset.avatar=cc.emoji;[["youMatchCard",getChar(selectedChar1)],["cpuMatchCard",cc]].forEach(([id,ch])=>{const card=$(id);let portrait=card.querySelector(".matchPortrait");if(!portrait){portrait=document.createElement("div");portrait.className="matchPortrait";card.prepend(portrait)}portrait.innerHTML=portraitSvg(ch)});$("cpuModeLabel").textContent+=` ／ CPU：${cc.name}（${cc.style}）`;$("youNameLabel").textContent=`YOU：${getChar(selectedChar1).name}`;$("cpuNameLabel").textContent=`CPU：${cc.name}`;$("youBoard").title=`${getChar(selectedChar1).name}`;$("cpuBoard").title=cc.name;}else{$("modeLabel").textContent+=` ／ ${getChar(selectedChar1).name}`;}if(m==="active")generateActiveTerrain(g);$("stateLabel").textContent="プレイ中";$("matchState").textContent="対戦中";$("soloArea").classList.toggle("hidden",(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("cpuArea").classList.toggle("hidden",!(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("controls").classList.toggle("hidden",m==="onlineSpectator");const isOnlineTetris=m==="onlineBattle"||m==="online40"||m==="onlineSpectator";$("restartBtn").classList.toggle("hidden",isOnlineTetris);$("pauseBtn").classList.toggle("hidden",isOnlineTetris);document.querySelectorAll(".recordOnly").forEach(b=>b.classList.toggle("hidden",m!=="record"));$("pauseBtn").textContent="一時停止";show("game");setCharacterBoardBackground();render();last=0;fall=0;cpuClock=0;cpuPlan=null;cpuAnimating=false;cpuActionClock=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);startMusic()}
+function start(m){if(!characterSelectionConfirmed)selectedChar1=getOnlineCharacterId();characterSelectionConfirmed=false;mode=m;if(!m.startsWith("online")){onlineSurvivalMode=false;onlineSurvivalClock=0;}configureMirror((m.startsWith("online")?0:selectedMirrorInterval()),Date.now(),"tetris");g=state();initState(g);survivalClock=0;activePower=0;activeStage=0;$("matchResultBanner").className="matchResultBanner";$("matchResultBanner").textContent="";cpu=(m==="cpu40"||m==="cpuBattle")?state():null;if(cpu)initState(cpu,12);paused=false;history=[];cursor=0;if(mode==="record"){history=[{label:"start",s:snapshot()}];cursor=1}$("historyInfo").textContent="";$("modeLabel").textContent=({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",renPractice:"RENれんしゅう：中開け4列",active:"アクティブ：地形攻略",shapeActive:"シェイプアクティブ：整形地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m];$("cpuModeLabel").textContent=({cpu40:"CPU対戦：40 LINE対決",cpuBattle:"CPU対戦：通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[m]||"CPU対戦";if(cpu){const cc=getChar(selectedChar2);$("youMatchCard").dataset.avatar=getChar(selectedChar1).emoji;$("cpuMatchCard").dataset.avatar=cc.emoji;[["youMatchCard",getChar(selectedChar1)],["cpuMatchCard",cc]].forEach(([id,ch])=>{const card=$(id);let portrait=card.querySelector(".matchPortrait");if(!portrait){portrait=document.createElement("div");portrait.className="matchPortrait";card.prepend(portrait)}portrait.innerHTML=portraitSvg(ch)});$("cpuModeLabel").textContent+=` ／ CPU：${cc.name}（${cc.style}）`;$("youNameLabel").textContent=`YOU：${getChar(selectedChar1).name}`;$("cpuNameLabel").textContent=`CPU：${cc.name}`;$("youBoard").title=`${getChar(selectedChar1).name}`;$("cpuBoard").title=cc.name;}else{$("modeLabel").textContent+=` ／ ${getChar(selectedChar1).name}`;}if(m==="active"||m==="shapeActive")generateActiveTerrain(g);$("stateLabel").textContent="プレイ中";$("matchState").textContent="対戦中";$("soloArea").classList.toggle("hidden",(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("cpuArea").classList.toggle("hidden",!(m==="cpu40"||m==="cpuBattle"||m==="onlineBattle"||m==="online40"||m==="onlineSpectator"));$("controls").classList.toggle("hidden",m==="onlineSpectator");const isOnlineTetris=m==="onlineBattle"||m==="online40"||m==="onlineSpectator";$("restartBtn").classList.toggle("hidden",isOnlineTetris);$("pauseBtn").classList.toggle("hidden",isOnlineTetris);document.querySelectorAll(".recordOnly").forEach(b=>b.classList.toggle("hidden",m!=="record"));$("pauseBtn").textContent="一時停止";show("game");setCharacterBoardBackground();render();last=0;fall=0;cpuClock=0;cpuPlan=null;cpuAnimating=false;cpuActionClock=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);startMusic()}
 
 function startRenPractice(){start("renPractice");g.board=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>y>=H-8&&(x<3||x>=7)?C.Z:null));g.board[H-1][3]=C.Z;g.board[H-1][4]=C.Z;g.board[H-1][5]=C.Z;g.lines=0;g.score=0;g.level=1;g.ren=0;g.maxRen=0;$("modeLabel").textContent="RENれんしゅう：中開け4列";$("stateLabel").textContent="中央4列を使って連続消し！";render();}
 
@@ -1255,12 +1280,12 @@ function lock(s,isCpu=false){
  let renAttack=0;if(n>0){s.ren=(s.ren||0)+1;s.maxRen=Math.max(s.maxRen||0,s.ren);if(s.ren>=3)renAttack=Math.min(4,1+Math.floor((s.ren-3)/2));}else{s.ren=0;}
  if(!isCpu&&mode==="renPractice"){for(let y=H-8;y<H;y++)for(let x=0;x<W;x++)if(x<3||x>=7)s.board[y][x]=C.Z;}
  if(tspin){s.score+=(n===0?400:n===1?800:n===2?1200:1600)*s.level;if(isCpu&&$("cpuNameLabel"))$("cpuNameLabel").textContent=`CPU：${getChar(selectedChar2).name}（T-SPIN！）`;}
- if(n){s.lines+=n;s.score+=[0,100,300,500,800][n]*s.level;s.level=1+Math.floor(s.lines/10);if(!isCpu&&mode==="active")activePower+=([0,1,2,4,7][n]||0);}
+ if(n){s.lines+=n;s.score+=[0,100,300,500,800][n]*s.level;s.level=1+Math.floor(s.lines/10);if(!isCpu&&(mode==="active"||mode==="shapeActive"))activePower+=([0,1,2,4,7][n]||0);}
  const perfectClear=n>0&&s.board.every(row=>row.every(cell=>!cell));const baseAttack=tspin?(n===0?0:n===1?2:n===2?4:n===3?6:8):(n===2?1:n===3?2:n>=4?4:0);let attack=baseAttack+renAttack+(perfectClear?10:0);if(!isCpu&&renAttack>0)showCustomizationEvent("ren",s.ren);if(!isCpu&&tspin)showCustomizationEvent("tspin",1);if(!isCpu&&perfectClear)showCustomizationEvent("allclear",1);
  // 相殺：自分に届いている未処理のお邪魔を先に消し、余った火力だけ相手へ送る。
  let canceled=0;if(attack>0&&(s.pendingGarbage||0)>0){canceled=Math.min(attack,s.pendingGarbage);s.pendingGarbage-=canceled;attack-=canceled;if(!isCpu&&canceled)showOnlineCombatFx("cancel",canceled);}
  if(attack&&!isCpu&&mode!=="onlineBattle"&&mode!=="online40")showCustomizationEvent("send",attack);if(attack){if(mode==="cpuBattle"){if(isCpu)queueGarbage(g,attack);else queueGarbage(cpu,attack);}if((mode==="onlineBattle"||mode==="online40")&&!isCpu&&!onlineSurvivalMode){const sent=Math.max(0,Math.round(attack*onlineTetrisAttackRate));onlineAttackSeq+=sent;if(sent)showOnlineCombatFx("send",sent);publishOnlineState(true);}}
- if(!isCpu&&mode==="active"&&!activeTerrainRemaining(s)){generateActiveTerrain(s);s.score+=500;sound(1040,.22,"triangle",.04);}
+ if(!isCpu&&(mode==="active"||mode==="shapeActive")&&!activeTerrainRemaining(s)){generateActiveTerrain(s);s.score+=500;sound(1040,.22,"triangle",.04);}
  applyPendingGarbage(s);spawn(s);s.lastRotate=false;
  if(!isCpu){record("lock");sound(tspin?880:(n?720:180),tspin?.22:(n?.18:.06),tspin?"sawtooth":(n?"triangle":"square"),.045);if(n>=4)sound(980,.2,"sawtooth",.025);if(tspin)speakEvent("tspin");else if(n>=4)speakEvent("four");else if(n)speakEvent("clear");}
  else if(n){sound(520,.1,"triangle",.02);speakEvent(tspin?"tspin":n>=4?"four":"clear",selectedChar2);}
@@ -1732,7 +1757,7 @@ $("puyoRoomSettings").style.display="none";$("otherAttackSettings").style.displa
   select.onchange=async()=>{localStorage.setItem("puzzleStudio_equippedTitle",select.value);$("equippedTitleStatus").textContent=select.value?`「${select.value}」をオンライン対戦で表示します。`:"称号を表示しません。";if(activeRoomCode&&fbDb&&fbUser)try{await fbDb.ref(`rooms/${activeRoomCode}/players/${fbUser.uid}/title`).set(select.value);}catch(e){console.warn("称号同期",e);}};
  }
 $("titlesOpenBtn").onclick=()=>{renderTitles();show("titlesScreen")};$("titlesBackBtn").onclick=()=>show("mainMenu");
-$("mainSettingsBtn").onclick=()=>{refreshCharacterBgmChoices();show("settings")};$("characterBgmChoice").addEventListener("change",()=>{localStorage.setItem("puzzleStudio_characterBgmChoice",$("characterBgmChoice").value);if($("game").classList.contains("active")&&!paused)startMusic();});document.querySelectorAll("[data-settings-tab]").forEach(btn=>btn.onclick=()=>{const tab=btn.dataset.settingsTab;document.getElementById("settingsOperationGroup").style.display=tab==="operation"?"block":"none";document.getElementById("settingsUiGroup").style.display=tab==="ui"?"block":"none";document.querySelectorAll("[data-settings-tab]").forEach(b=>b.classList.toggle("active",b===btn));});$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloPuyoBtn").onclick=()=>show("puyoMenu");$("soloPanelBtn").onclick=()=>panelStart(false);$("soloPanelVsBtn").onclick=()=>panelStart(true);$("panelRestartBtn").onclick=()=>panelStart(panelVs);$("panelPauseBtn").onclick=panelTogglePause;$("panelHomeBtn").onclick=()=>{panelPaused=true;show("soloMenu")};$("panelControls").querySelectorAll("button").forEach(b=>{
+$("mainSettingsBtn").onclick=()=>{refreshCharacterBgmChoices();show("settings")};$("characterBgmChoice").addEventListener("change",()=>{localStorage.setItem("puzzleStudio_characterBgmChoice",$("characterBgmChoice").value);if($("game").classList.contains("active")&&!paused)startMusic();});document.querySelectorAll("[data-settings-tab]").forEach(btn=>btn.onclick=()=>{const tab=btn.dataset.settingsTab;document.getElementById("settingsOperationGroup").style.display=tab==="operation"?"block":"none";document.getElementById("settingsUiGroup").style.display=tab==="ui"?"block":"none";document.querySelectorAll("[data-settings-tab]").forEach(b=>b.classList.toggle("active",b===btn));});$("mainBackBtn").onclick=()=>show("menu");$("soloCpuBtn").onclick=()=>show("cpuMenu");$("soloEndlessBtn").onclick=()=>show("endlessMenu");$("soloRecordBtn").onclick=()=>requestMode("record");$("soloFreeBtn").onclick=()=>requestMode("free");$("soloActiveBtn").onclick=()=>requestMode("active");$("soloShapeActiveBtn").onclick=()=>requestMode("shapeActive");$("soloPuyoBtn").onclick=()=>show("puyoMenu");$("soloPanelBtn").onclick=()=>panelStart(false);$("soloPanelVsBtn").onclick=()=>panelStart(true);$("panelRestartBtn").onclick=()=>panelStart(panelVs);$("panelPauseBtn").onclick=panelTogglePause;$("panelHomeBtn").onclick=()=>{panelPaused=true;show("soloMenu")};$("panelControls").querySelectorAll("button").forEach(b=>{
  let timer=null;
  const stop=()=>{if(timer!==null){clearInterval(timer);timer=null;}};
  b.addEventListener("pointerdown",e=>{
@@ -1917,7 +1942,7 @@ document.addEventListener("keydown",e=>{if($("controlHelpModal")?.classList.cont
 function download(o,n){let u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("saveBtn").onclick=()=>download({kind:"PuzzleStudioTetrisReplay",history,cursor},"puzzle-studio-replay.json");$("loadBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(d.kind!=="PuzzleStudioTetrisReplay"||!d.history.length)throw 0;mode="record";history=d.history;cursor=Math.min(d.cursor,history.length);g=JSON.parse(JSON.stringify(history[cursor-1].s));paused=true;show("game");$("modeLabel").textContent="譜面リプレイ";render()}catch{alert("譜面を読み込めませんでした")}e.target.value=""};
 function drawFree(){drawBoard($("freeBoard"),{board:free,active:null,over:true},false)}
-Object.entries(C).forEach(([k,v])=>{let b=document.createElement("button");b.style.cssText=`width:28px;height:28px;padding:0;background:${v}`;b.onclick=()=>selected=v;$("palette").append(b)});
+[...Object.entries(C),["GRAY","#718096"]].forEach(([k,v])=>{let b=document.createElement("button");b.style.cssText=`width:${k==="GRAY"?34:28}px;height:28px;padding:0;background:${v};border:2px solid #fff`;if(k==="GRAY"){b.textContent="灰";b.style.fontSize="11px";b.style.color="#fff";b.style.textShadow="0 1px 2px #263445";b.title="灰色の地形ブロック";b.setAttribute("aria-label","灰色の地形ブロック");}else{b.title=k+"ブロック";b.setAttribute("aria-label",k+"ブロック");}b.onclick=()=>selected=v;$("palette").append(b)});
 function freePoint(e){let r=$("freeBoard").getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)]}
 $("freeBoard").addEventListener("pointerdown",e=>{pressCell=freePoint(e);freeHoldTimer=setTimeout(()=>{if(pressCell){let[x,y]=pressCell;if(free[y])free[y][x]=null;drawFree();pressCell=null}},500)});
 $("freeBoard").addEventListener("pointerup",e=>{clearTimeout(freeHoldTimer);if(!pressCell)return;let[x,y]=pressCell;if(free[y]&&x>=0&&x<W)free[y][x]=selected;pressCell=null;drawFree()});

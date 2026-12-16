@@ -1151,30 +1151,29 @@ function spawn(s){s.active=make(s.q.shift());s.q.push(next(s));s.holdUsed=false;
 function initState(s,queueSize=5){s.board=empty();s.bag=[];s.q=[];for(let i=0;i<queueSize;i++)s.q.push(next(s));s.hold=null;s.holdUsed=false;s.score=0;s.lines=0;s.level=1;s.over=false;spawn(s)}
 function generateActiveTerrain(s){
  s.board=empty();
- const rows=5+Math.floor(Math.random()*3);
  if(mode==="shapeActive"){
-  // 穴は中央に限定せず、左端・右端を含む盤面全体に配置する。
-  // 各段の穴はひとまとまりにし、隣の段とは少しずつずらして階段状につなぐ。
-  let holeWidth=2+Math.floor(Math.random()*3);
-  let holeStart=Math.floor(Math.random()*(W-holeWidth+1));
-  let drift=Math.random()<.5?-1:1;
-  for(let i=0;i<rows;i++){
-   if(i>0){
-    if(Math.random()<.82)holeStart+=drift;
-    if(Math.random()<.22)holeWidth+=Math.random()<.5?-1:1;
-    holeWidth=Math.max(2,Math.min(4,holeWidth));
-    holeStart=Math.max(0,Math.min(W-holeWidth,holeStart));
-    // 端に着いたら折り返し、左右どちらにも広がる地形にする。
-    if(holeStart===0)drift=1;
-    else if(holeStart===W-holeWidth)drift=-1;
-    else if(Math.random()<.20)drift*=-1;
+  // 火力練習用：テトリス用の縦穴、Tスピン用の段差ポケット。
+  const pattern=Math.random()<.52?"tetris":"tspin";
+  const side=Math.floor(Math.random()*3); // 左・中央・右
+  if(pattern==="tetris"){
+   const well=[0,4,9][side];
+   for(let y=H-6;y<H;y++)for(let x=0;x<W;x++)if(x!==well)s.board[y][x]="#718096";
+  }else{
+   const left=[0,3,7][side];
+   for(let y=H-6;y<H;y++){
+    for(let x=0;x<W;x++){
+     let filled=true; const relY=y-(H-6);
+     if(relY>=3 && x>=left && x<=left+2)filled=false;
+     if(relY===2 && x===left+1)filled=false;
+     if(relY===1 && x===left+1)filled=false;
+     if(filled)s.board[y][x]="#718096";
+    }
    }
-   const y=H-rows+i;
-   for(let x=0;x<W;x++)if(x<holeStart||x>=holeStart+holeWidth)s.board[y][x]="#718096";
   }
+  s.shapePractice=pattern;
  }else{
-  // 従来のアクティブ：各段の穴位置がランダムに変わる地形
-  for(let y=H-rows;y<H;y++){
+  const rowsOld=5+Math.floor(Math.random()*3);
+  for(let y=H-rowsOld;y<H;y++){
    const holes=2+Math.floor(Math.random()*3), holeSet=new Set();
    while(holeSet.size<holes)holeSet.add(Math.floor(Math.random()*W));
    for(let x=0;x<W;x++)if(!holeSet.has(x))s.board[y][x]="#718096";
@@ -1182,7 +1181,8 @@ function generateActiveTerrain(s){
  }
  activeStage++;
  const modeName=mode==="shapeActive"?"シェイプアクティブ":"アクティブ";
- $("modeLabel").textContent=`${modeName} ／ 地形 ${activeStage}`;
+ const detail=mode==="shapeActive"?(s.shapePractice==="tetris"?" ／ テトリス練習":" ／ Tスピン練習"):"";
+ $("modeLabel").textContent=`${modeName}${detail} ／ 地形 ${activeStage}`;
 }
 function activeTerrainRemaining(s){return s.board.some(row=>row.some(v=>v==="#718096"))}
 function showCpuResult(won){

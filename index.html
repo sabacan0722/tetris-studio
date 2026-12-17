@@ -264,6 +264,13 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <div class="storySpeaker" id="storySpeaker">すず</div>
   <h2 id="storySceneTitle">いつもの日常</h2>
   <p id="storyDialogue" class="storyDialogue"></p>
+  <div id="storyPuzzlePanel" class="storyPuzzlePanel hidden">
+   <div class="storyPuzzleTop"><b>🔎 探索・謎解き</b><span id="storyPuzzleReward">光のかけら 0/5</span></div>
+   <h3 id="storyPuzzleTitle">仕掛けを解こう</h3><p id="storyPuzzleQuestion"></p>
+   <div id="storyPuzzleChoices" class="storyPuzzleChoices"></div>
+   <p id="storyPuzzleFeedback" class="storyPuzzleFeedback" aria-live="polite"></p>
+   <button id="storyPuzzleHint" class="alt" type="button">ヒントを見る</button>
+  </div>
   <div id="storyBattleChoice" class="storyBattleChoice hidden">
    <b>対決イベント！</b>
    <p>対戦するゲームを選んでください。</p>
@@ -658,6 +665,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 @keyframes portraitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes portraitSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}@keyframes portraitPulse{0%,100%{filter:brightness(1) drop-shadow(0 0 0 transparent)}50%{filter:brightness(1.12) drop-shadow(0 0 8px #a8e8ff)}}
 .customizationSlot{border:1px solid #ffffff22;border-radius:12px;padding:10px;margin:10px 0;background:#ffffff08}
 @keyframes customFxPop{0%{opacity:0;transform:translateY(12px) scale(.65)}22%{opacity:1;transform:translateY(0) scale(1.12)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-10px) scale(.94)}}
+.storyPuzzlePanel{margin:12px 0;padding:14px;border:2px solid #7c65b5;border-radius:14px;background:linear-gradient(145deg,#f5f0ff,#fffaf0);color:#40345e;box-shadow:0 5px 16px #47336a18}.storyPuzzleTop{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:#62479a}.storyPuzzleTop span{font-size:11px;background:#e8defb;padding:5px 9px;border-radius:99px}.storyPuzzlePanel h3{margin:10px 0 6px;color:#49336f}.storyPuzzlePanel p{line-height:1.7;font-size:13px}.storyPuzzleChoices{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0}.storyPuzzleChoices button{background:#fff;border:1px solid #b8a4dc;color:#44335f;text-align:left;padding:11px;border-radius:9px}.storyPuzzleChoices button:disabled{opacity:.6}.storyPuzzleFeedback{min-height:22px;font-weight:800;color:#6849a0}
 </style>
 <script>
 (()=>{
@@ -1790,7 +1798,7 @@ $("mainSettingsBtn").onclick=()=>{refreshCharacterBgmChoices();show("settings")}
  });
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
  window.addEventListener("blur",stop);
-});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storyShowStage();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storyShowStage();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;$("storyPuzzleHint").onclick=storyTogglePuzzleHint;$("storyPuzzleChoices").addEventListener("click",e=>{const b=e.target.closest("[data-story-puzzle-choice]");if(b)storyAnswerPuzzle(b.dataset.storyPuzzleChoice);});storyLoadPuzzleProgress();document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 renderCustomControls();loadBoardTintSettings();$("boardTintColor")?.addEventListener("input",saveBoardTintSettings);$("boardTintOpacity")?.addEventListener("input",saveBoardTintSettings);$("boardTintReset")?.addEventListener("click",()=>{if($("boardTintColor"))$("boardTintColor").value="#101a2d";if($("boardTintOpacity"))$("boardTintOpacity").value="75";saveBoardTintSettings();});$("gamepadAxesEnabled").checked=gamepadAxesEnabled;$("gamepadAxesEnabled").addEventListener("change",()=>{gamepadAxesEnabled=$("gamepadAxesEnabled").checked;localStorage.setItem("ts_gamepad_axes",gamepadAxesEnabled?"true":"false")});$("characterBackgroundEnabled").checked=localStorage.getItem("ts_character_bg")!=="false";$("characterBackgroundEnabled").addEventListener("change",()=>{localStorage.setItem("ts_character_bg",$("characterBackgroundEnabled").checked?"true":"false");setCharacterBoardBackground()});
 const onlineMyCharacterSelect=$("onlineMyCharacter"),onlineMyOutfitSelect=$("onlineMyOutfit");
 
@@ -1879,12 +1887,27 @@ function storyRenderDialogueLine(){
  $("storyNextBtn").textContent=last?"次の話へ":"次の会話へ";
  $("storyPrevBtn").disabled=storyState.stage===0&&storyCurrentDialogue===0;
 }
+const STORY_PUZZLES={
+2:{title:"光の門の試験",question:"扉には「暗いほど姿を見せ、光を当てると消える」と書かれている。壁に浮かぶ紋章を見つけるには？",choices:["部屋を明るくする","明かりを消して壁を見る","扉を何度も押す"],answer:1,hint:"紋章は光の中では見えないようだ。"},
+21:{title:"風見塔の進路",question:"風見塔の羽根は「東→北→西」の順に向きを変えた。次に向く方角は？",choices:["南","東","北"],answer:0,hint:"四方位を順番に一周する規則だ。"},
+31:{title:"古城の三つの紋章",question:"石板には「月は太陽の左、星は月の左」とある。左から正しく並んでいるのは？",choices:["太陽・月・星","星・月・太陽","月・太陽・星"],answer:1,hint:"星、月、太陽の順に並べると条件を満たす。"},
+41:{title:"中央装置の起動順",question:"装置の記録には「水は火の前、風は水の前、光は風の後」とある。正しい順番は？",choices:["風→水→火→光","水→風→光→火","光→風→水→火"],answer:0,hint:"風、水、火の順を守り、光は風より後ろに置く。"},
+48:{title:"最後のピース",question:"帰還の扉を開く最後の条件は？「力を一つにする」のではなく、仲間たちが守ってきたものは何？",choices:["全員が同じ答えを選ぶこと","それぞれの違う願いと選択","一番強い人の命令"],answer:1,hint:"ゼノが奪おうとしたものを思い出そう。"}
+};
+let storyPuzzleProgress={};
+function storyLoadPuzzleProgress(){try{storyPuzzleProgress=JSON.parse(localStorage.getItem("puzzleStudio_storyPuzzles")||"{}")||{};}catch(e){storyPuzzleProgress={};}}
+function storySavePuzzleProgress(){try{localStorage.setItem("puzzleStudio_storyPuzzles",JSON.stringify(storyPuzzleProgress));}catch(e){}}
+function storyPuzzleCount(){return Object.values(storyPuzzleProgress).filter(Boolean).length;}
+function storyShowPuzzle(stage){const p=STORY_PUZZLES[stage];if(!p||storyPuzzleProgress[stage])return false;$("storyPuzzlePanel").classList.remove("hidden");$("storyPuzzleTitle").textContent=p.title;$("storyPuzzleQuestion").textContent=p.question;$("storyPuzzleFeedback").textContent="正しい答えを選んで仕掛けを解こう。";$("storyPuzzleReward").textContent=`光のかけら ${storyPuzzleCount()}/5`;$("storyPuzzleHint").style.display="";$("storyPuzzleChoices").innerHTML=p.choices.map((v,i)=>`<button type="button" data-story-puzzle-choice="${i}">${["①","②","③"][i]} ${v}</button>`).join("");$("storyNextBtn").style.display="none";return true;}
+function storyAnswerPuzzle(choice){const stage=storyState.stage,p=STORY_PUZZLES[stage];if(!p||storyPuzzleProgress[stage])return;if(Number(choice)===p.answer){storyPuzzleProgress[stage]=true;storySavePuzzleProgress();$("storyPuzzleFeedback").textContent="正解！ 光のかけらを手に入れた。道の奥で何かが動き出した……！";$("storyPuzzleReward").textContent=`光のかけら ${storyPuzzleCount()}/5`;$("storyPuzzleChoices").querySelectorAll("button").forEach(b=>b.disabled=true);$("storyPuzzleHint").style.display="none";$("storyNextBtn").style.display="";$("storyNextBtn").textContent="次へ進む";}else{$("storyPuzzleFeedback").textContent="まだ違うようだ……。手掛かりを見直してみよう。";}}
+function storyTogglePuzzleHint(){const p=STORY_PUZZLES[storyState.stage];if(p)$("storyPuzzleFeedback").textContent="ヒント："+p.hint;}
 function storyShowStage(){
  if(storyState.stage>=50){
   $("storySceneBackdrop").style.backgroundImage=`url("${STORY_BG_IMAGES.citadel}")`;
   $("storyStageTag").textContent="エピローグ";$("storySceneTitle").textContent="物語の完結";$("storySpeaker").textContent="ナレーション";$("storyPortrait").textContent="✨";$("storyDialogue").textContent="すずたちの冒険は、ひとまず幕を閉じた。全50話クリア！";$("storyBattleChoice").classList.add("hidden");$("storyNextBtn").textContent="ステージ一覧";$("storyNextBtn").style.display="";show("storyScene");return;
  }
  storySetBackdrop(storyState.stage);
+ $("storyPuzzlePanel").classList.add("hidden");
  const s=storyStageData(storyState.stage),d=s.data;
  storyDialogueLines=storyBuildDialogue(storyState.stage);storyCurrentDialogue=0;
  $("storyStageTag").textContent=`第${s.chapter+1}章・第${s.number+1}話（${storyCurrentDialogue+1}/${storyDialogueLines.length}）`;
@@ -1896,6 +1919,7 @@ function storyAdvance(){
  const stageNow=Math.max(0,Math.min(50,Number(storyState.stage)||0));
  if(stageNow>=50){storyOpen();return;}
  const stageData=storyStageData(stageNow).data,trigger=storyBattleTrigger(stageNow);
+ if(storyCurrentDialogue>=storyDialogueLines.length-1&&STORY_PUZZLES[stageNow]&&!storyPuzzleProgress[stageNow]){storyShowPuzzle(stageNow);return;}
  if(stageData[4]===true&&trigger!==null&&storyCurrentDialogue+1===trigger){$("storyBattleChoice").classList.remove("hidden");return;}
  if(storyCurrentDialogue<storyDialogueLines.length-1){storyCurrentDialogue++;$("storyStageTag").textContent=`第${Math.floor(stageNow/10)+1}章・第${stageNow%10+1}話（${storyCurrentDialogue+1}/${storyDialogueLines.length}）`;storyRenderDialogueLine();return;}
  if(stageData[4]===true&&trigger===null){$("storyBattleChoice").classList.remove("hidden");return;}

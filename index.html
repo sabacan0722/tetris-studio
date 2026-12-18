@@ -2464,6 +2464,40 @@ const chestPanel=document.createElement("div");chestPanel.className="economyCard
 let lastQuestDate=dateKey();setInterval(()=>{if(dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}});
 
 setLayout();
+// Navigation safety net: if a menu/back button handler fails to change screens,
+// retry its known navigation action once after the normal click handlers finish.
+(function installNavigationFallback(){
+ const fallbackActions={
+  gameStartBtn:()=>show("mainMenu"),
+  soloBtn:()=>show("soloMenu"),
+  duoBtn:()=>requestMode("duo"),
+  internetBtn:()=>{show("internetLobby");initFirebase();refreshPublicRooms();},
+  storyOpenBtn:()=>storyOpen(),
+  mainSettingsBtn:()=>{refreshCharacterBgmChoices();show("settings");},
+  mainBackBtn:()=>show("menu"),
+  soloBackBtn:()=>show("mainMenu"),
+  storyBackBtn:()=>show("mainMenu"),
+  storyContinueBtn:()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storySave();storyRpgOpen();},
+  storyMapBtn:()=>{storyRenderMap();show("storyMenu");},
+  storyExploreBackBtn:()=>{storyRenderMap();show("storyMenu");},
+  settingsBack:()=>show("mainMenu"),
+  internetBackBtn:()=>show("mainMenu"),
+  cpuBackBtn:()=>show("soloMenu"),
+  endlessBackBtn:()=>show("soloMenu"),
+  charBackBtn:()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu");}
+ };
+ document.addEventListener("click",e=>{
+  const button=e.target?.closest?.("button[id]");
+  if(!button||!fallbackActions[button.id])return;
+  const before=document.querySelector(".screen.active")?.id||"";
+  Promise.resolve().then(()=>{
+   const after=document.querySelector(".screen.active")?.id||"";
+   if(after===before&&button.isConnected&&!button.disabled){
+    try{fallbackActions[button.id]();}catch(err){console.error("Puzzle Studio navigation fallback:",button.id,err);}
+   }
+  });
+ });
+})();
 // First launch: require a one-time setup confirmation before entering the main menu.
 const firstSetupDone = (()=>{try{return localStorage.getItem("puzzleStudio_firstSetupComplete")==="1"}catch(e){return false}})();
 if(!firstSetupDone){

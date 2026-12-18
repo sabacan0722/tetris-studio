@@ -12,7 +12,7 @@ header{padding:12px 14px;background:linear-gradient(180deg,#fff7c9 0%,#ffd96b 10
 header h1{color:#59391b;text-shadow:0 1px 0 #fff}
 #currentModeBadge{display:none;margin-top:5px;padding:3px 9px;border:2px solid #fff;border-radius:999px;background:#fff;color:#68401d;font-size:11px;font-weight:900;box-shadow:0 2px 0 #d68b24}
 h1{font-size:22px;margin:0}small,.muted{color:var(--muted)}
-button{border:2px solid #fff;border-radius:13px;padding:10px 13px;background:linear-gradient(180deg,#ff9b45,#ed5c35);color:white;font-weight:850;font-size:14px;text-shadow:0 1px 1px #8c351b;box-shadow:0 4px 0 #a83c27,0 5px 7px #0003;transition:transform .08s,box-shadow .08s}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:2px solid #fff;border-radius:13px;padding:10px 13px;background:linear-gradient(180deg,#ff9b45,#ed5c35);color:white;font-weight:850;font-size:14px;text-shadow:0 1px 1px #8c351b;box-shadow:0 4px 0 #a83c27,0 5px 7px #0003;transition:transform .08s,box-shadow .08s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #a83c27}
 button.alt{background:linear-gradient(180deg,#75c9ff,#397ee8);color:#fff;box-shadow:0 4px 0 #2452a5,0 5px 7px #0003}.screen{display:none}.screen.active{display:block}
 main{max-width:850px;margin:auto;padding:12px;background:radial-gradient(ellipse at top,#fff2b9 0%,#f6b95e 45%,#e88b58 100%);min-height:calc(100vh - 65px);color:#4a321e}
@@ -1885,7 +1885,7 @@ $("mainSettingsBtn").onclick=()=>{refreshCharacterBgmChoices();show("settings")}
  });
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
  window.addEventListener("blur",stop);
-});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storySave();storyRpgOpen();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;$("storyPuzzleHint").onclick=storyTogglePuzzleHint;$("storyPuzzleChoices").addEventListener("click",e=>{const b=e.target.closest("[data-story-puzzle-choice]");if(b)storyAnswerPuzzle(b.dataset.storyPuzzleChoice);});storyLoadPuzzleProgress();document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storySave();storyRpgOpen();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;$("storyPuzzleHint").onclick=storyTogglePuzzleHint;$("storyPuzzleChoices").addEventListener("click",e=>{const b=e.target.closest("[data-story-puzzle-choice]");if(b)storyAnswerPuzzle(b.dataset.storyPuzzleChoice);});let storyPuzzleProgress={};storyLoadPuzzleProgress();document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 renderCustomControls();loadBoardTintSettings();$("boardTintColor")?.addEventListener("input",saveBoardTintSettings);$("boardTintOpacity")?.addEventListener("input",saveBoardTintSettings);$("boardTintReset")?.addEventListener("click",()=>{if($("boardTintColor"))$("boardTintColor").value="#101a2d";if($("boardTintOpacity"))$("boardTintOpacity").value="75";saveBoardTintSettings();});$("gamepadAxesEnabled").checked=gamepadAxesEnabled;$("gamepadAxesEnabled").addEventListener("change",()=>{gamepadAxesEnabled=$("gamepadAxesEnabled").checked;localStorage.setItem("ts_gamepad_axes",gamepadAxesEnabled?"true":"false")});$("characterBackgroundEnabled").checked=localStorage.getItem("ts_character_bg")!=="false";$("characterBackgroundEnabled").addEventListener("change",()=>{localStorage.setItem("ts_character_bg",$("characterBackgroundEnabled").checked?"true":"false");setCharacterBoardBackground()});
 const onlineMyCharacterSelect=$("onlineMyCharacter"),onlineMyOutfitSelect=$("onlineMyOutfit");
 
@@ -2080,7 +2080,7 @@ const STORY_PUZZLES={
 41:{title:"中央装置の起動順",question:"装置の記録には「水は火の前、風は水の前、光は風の後」とある。正しい順番は？",choices:["風→水→火→光","水→風→光→火","光→風→水→火"],answer:0,hint:"風、水、火の順を守り、光は風より後ろに置く。"},
 48:{title:"最後のピース",question:"帰還の扉を開く最後の条件は？「力を一つにする」のではなく、仲間たちが守ってきたものは何？",choices:["全員が同じ答えを選ぶこと","それぞれの違う願いと選択","一番強い人の命令"],answer:1,hint:"ゼノが奪おうとしたものを思い出そう。"}
 };
-let storyPuzzleProgress={};
+
 function storyLoadPuzzleProgress(){try{storyPuzzleProgress=JSON.parse(localStorage.getItem("puzzleStudio_storyPuzzles")||"{}")||{};}catch(e){storyPuzzleProgress={};}}
 function storySavePuzzleProgress(){try{localStorage.setItem("puzzleStudio_storyPuzzles",JSON.stringify(storyPuzzleProgress));}catch(e){}}
 function storyPuzzleCount(){return Object.values(storyPuzzleProgress).filter(Boolean).length;}
@@ -2188,7 +2188,7 @@ economy.titleStats={totalLoginDays:0,lastLoginDate:"",playCount:0,...(economy.ti
  economy.titleStats.totalLoginDays=(Number(economy.titleStats.totalLoginDays)||0)+1;
  if(now.getHours()>=5&&now.getHours()<11)economy.titleStats.morningDays=(Number(economy.titleStats.morningDays)||0)+1;
  if(now.getHours()>=20||now.getHours()<5)economy.titleStats.nightDays=(Number(economy.titleStats.nightDays)||0)+1;
- economy.titleStats.lastLoginDate=today;economy.titleStats.lastLoginHour=now.getHours();saveEconomy();
+ economy.titleStats.lastLoginDate=today;economy.titleStats.lastLoginHour=now.getHours();try{localStorage.setItem(ECON_KEY,JSON.stringify(economy))}catch(e){}
 }
 })();
 const OUTFIT_CATALOG=[
@@ -2464,6 +2464,35 @@ const chestPanel=document.createElement("div");chestPanel.className="economyCard
 let lastQuestDate=dateKey();setInterval(()=>{if(dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}});
 
 setLayout();
+// Mobile navigation safety net: handle mode-menu taps at the document level.
+// This covers devices/browsers where a button's normal click handler is lost
+// after touch/pointer interaction. The following synthetic click is suppressed
+// so each tap runs the navigation action only once.
+(function installModeMenuTapFallback(){
+ const actions={
+  soloBtn:()=>show("soloMenu"),
+  soloSurvivalBtn:()=>requestMode("survival"),
+  race40Btn:()=>requestMode("cpu40"),
+  battleBtn:()=>requestMode("cpuBattle"),
+  endlessClassicBtn:()=>requestMode("endless"),
+  endless40Btn:()=>requestMode("endless40"),
+  duoBtn:()=>requestMode("duo"),
+  storyOpenBtn:()=>storyOpen()
+ };
+ let suppressClickFor=null;
+ document.addEventListener("pointerup",e=>{
+  const b=e.target?.closest?.("button[id]");
+  const action=b&&actions[b.id];
+  if(!action||b.disabled||!b.getClientRects().length)return;
+  suppressClickFor=b.id;
+  try{action();}catch(err){console.error("Puzzle Studio tap fallback:",b.id,err);}
+ },true);
+ document.addEventListener("click",e=>{
+  const b=e.target?.closest?.("button[id]");
+  if(b&&suppressClickFor===b.id){suppressClickFor=null;e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+})();
+
 // Navigation safety net: if a menu/back button handler fails to change screens,
 // retry its known navigation action once after the normal click handlers finish.
 (function installNavigationFallback(){

@@ -12,7 +12,7 @@ header{padding:12px 14px;background:linear-gradient(180deg,#fff7c9 0%,#ffd96b 10
 header h1{color:#59391b;text-shadow:0 1px 0 #fff}
 #currentModeBadge{display:none;margin-top:5px;padding:3px 9px;border:2px solid #fff;border-radius:999px;background:#fff;color:#68401d;font-size:11px;font-weight:900;box-shadow:0 2px 0 #d68b24}
 h1{font-size:22px;margin:0}small,.muted{color:var(--muted)}
-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:2px solid #fff;border-radius:13px;padding:10px 13px;background:linear-gradient(180deg,#ff9b45,#ed5c35);color:white;font-weight:850;font-size:14px;text-shadow:0 1px 1px #8c351b;box-shadow:0 4px 0 #a83c27,0 5px 7px #0003;transition:transform .08s,box-shadow .08s}
+button{border:2px solid #fff;border-radius:13px;padding:10px 13px;background:linear-gradient(180deg,#ff9b45,#ed5c35);color:white;font-weight:850;font-size:14px;text-shadow:0 1px 1px #8c351b;box-shadow:0 4px 0 #a83c27,0 5px 7px #0003;transition:transform .08s,box-shadow .08s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #a83c27}
 button.alt{background:linear-gradient(180deg,#75c9ff,#397ee8);color:#fff;box-shadow:0 4px 0 #2452a5,0 5px 7px #0003}.screen{display:none}.screen.active{display:block}
 main{max-width:850px;margin:auto;padding:12px;background:radial-gradient(ellipse at top,#fff2b9 0%,#f6b95e 45%,#e88b58 100%);min-height:calc(100vh - 65px);color:#4a321e}
@@ -214,9 +214,9 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 @media(prefers-reduced-motion:reduce){.storyPortrait:after{animation:none;opacity:1;transform:none}}
 
 
-.storyExplorePanel{max-width:760px;margin:auto}
+.storyExplorePanel{max-width:1000px;width:100%;margin:0 auto}
 .storyExploreHint{font-size:12px;font-weight:900;color:#76502d;margin:2px 0 9px}
-#storyWorldCanvas{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#17283a;border:3px solid #fff;border-radius:12px;touch-action:none;image-rendering:pixelated}
+#storyWorldCanvas{display:block;width:100%;height:auto;max-height:none;object-fit:contain;background:#17283a;border:3px solid #fff;border-radius:12px;touch-action:none;image-rendering:pixelated}
 .storyExploreStatus{font-size:11px;font-weight:900;color:#80552f;margin:auto 0}
 .storyExploreControls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px auto 4px;max-width:500px}
 .storyDpad{display:grid;gap:4px;justify-items:center;touch-action:none}
@@ -225,8 +225,13 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 .storyDpad>div button{width:48px;height:42px;padding:4px}
 .storyInteractBtn{min-width:145px;min-height:58px;font-size:16px}
 @media(min-width:700px){.storyExploreControls{display:none}}
+@media(max-width:600px){#storyExplore{width:100vw;margin-left:calc(50% - 50vw)}.storyExplorePanel{width:100%;max-width:none;padding:7px;border-radius:10px}.storyExploreHint{font-size:13px}#storyWorldCanvas{width:100%;max-height:none;border-width:2px}}
 @media(max-width:420px){.storyExploreControls{gap:6px}.storyDpad>button,.storyDpad>div button{width:43px;height:39px}.storyInteractBtn{min-width:125px;font-size:13px}}
 
+/* Story RPG HUD and turn-based combat */
+.storyRpgHud{margin:8px auto 10px;padding:10px 12px;max-width:640px;border:2px solid #e5c27d;border-radius:13px;background:linear-gradient(135deg,#fff8df,#f5dfad);color:#49331e;box-shadow:0 3px 0 #b88a4d}
+.storyRpgVitals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:900}.storyRpgVitals b{color:#8a4a16}.storyRpgXp{height:8px;background:#c9c2b4;border-radius:9px;overflow:hidden;margin-top:8px}.storyRpgXp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#53a7e8,#7668dc);transition:width .2s}.storyRpgHud small{font-size:10px;font-weight:800;color:#705b40}
+.storyRpgBattle{max-width:640px;margin:12px auto;padding:14px;border:3px solid #a94b52;border-radius:16px;background:linear-gradient(145deg,#fff0e8,#f7c9c5);color:#49252a;box-shadow:0 5px 0 #8b3d45}.storyRpgBattle.hidden{display:none}.storyRpgEnemy{text-align:center;font-size:22px;font-weight:1000;padding:8px}.storyRpgEnemyHp{height:12px;background:#d6a5a5;border-radius:9px;overflow:hidden}.storyRpgEnemyHp i{display:block;height:100%;width:100%;background:#d94b55;transition:width .2s}.storyRpgBattleActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.storyRpgBattleActions button{min-height:44px}.storyRpgBattle p{font-weight:800;min-height:22px}
 /* First-launch setup and animated title showcase */
 .homeGameShowcase{display:flex;justify-content:center;align-items:center;gap:12px;width:min(100%,420px);margin:4px auto 22px;padding:12px;border:2px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff8d9,#f6c66e);box-shadow:0 6px 0 #bd792c,0 10px 18px #633b1e33;overflow:hidden}
 .showcaseGame{flex:1;min-width:0;text-align:center}.showcaseLabel{font-size:10px;font-weight:1000;letter-spacing:.16em;color:#7b4a25;margin-bottom:7px}
@@ -335,7 +340,8 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <span class="storyExploreStatus" id="storyExploreStatus">光のかけら 0/3</span>
  </div>
  <div class="panel storyExplorePanel">
-  <div class="storyExploreHint">歩いて探索しよう！ 人物の近くで「話す」、宝箱の近くで「調べる」</div>
+  <div class="storyExploreHint">歩いて探索しよう！ 人物の近くで「話す」、宝箱の近くで「調べる」。草むらや洞窟には魔物がいるよ！</div>
+  <div class="storyRpgHud" id="storyRpgHud"><div class="storyRpgVitals"><b id="storyRpgLevel">Lv.1</b><span>HP <strong id="storyRpgHp">100/100</strong></span><span>MP <strong id="storyRpgMp">20/20</strong></span><span>G <strong id="storyRpgGold">0</strong></span></div><div class="storyRpgXp"><i id="storyRpgXpFill"></i></div><small id="storyRpgXpText">EXP 0/30</small></div>
   <canvas id="storyWorldCanvas" width="640" height="480" aria-label="ストーリーの探索マップ"></canvas>
   <div class="storyExploreControls">
    <div class="storyDpad">
@@ -344,6 +350,7 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
    </div>
    <button class="storyInteractBtn" id="storyInteractBtn">A 話す・調べる</button>
   </div>
+  <div id="storyRpgBattle" class="storyRpgBattle hidden"><div class="storyRpgEnemy" id="storyRpgEnemy">👾 スライム</div><div class="storyRpgEnemyHp"><i id="storyRpgEnemyHpFill"></i></div><p id="storyRpgBattleLog" aria-live="polite">魔物が現れた！</p><div class="storyRpgBattleActions"><button id="storyRpgAttack">⚔️ こうげき</button><button id="storyRpgSkill">✨ スキル (MP5)</button><button id="storyRpgPotion" class="alt">🧪 ポーション</button><button id="storyRpgRun" class="alt">🏃 にげる</button></div></div>
   <p class="note">PC：矢印キー／WASDで移動、Enter・Spaceで話す。スマホ：画面の方向ボタンとAボタン。</p>
  </div>
 </section>
@@ -1885,7 +1892,7 @@ $("mainSettingsBtn").onclick=()=>{refreshCharacterBgmChoices();show("settings")}
  });
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
  window.addEventListener("blur",stop);
-});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storySave();storyRpgOpen();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;$("storyPuzzleHint").onclick=storyTogglePuzzleHint;$("storyPuzzleChoices").addEventListener("click",e=>{const b=e.target.closest("[data-story-puzzle-choice]");if(b)storyAnswerPuzzle(b.dataset.storyPuzzleChoice);});let storyPuzzleProgress={};storyLoadPuzzleProgress();document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storySave();storyRpgOpen();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;$("storyPuzzleHint").onclick=storyTogglePuzzleHint;$("storyPuzzleChoices").addEventListener("click",e=>{const b=e.target.closest("[data-story-puzzle-choice]");if(b)storyAnswerPuzzle(b.dataset.storyPuzzleChoice);});storyLoadPuzzleProgress();document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 renderCustomControls();loadBoardTintSettings();$("boardTintColor")?.addEventListener("input",saveBoardTintSettings);$("boardTintOpacity")?.addEventListener("input",saveBoardTintSettings);$("boardTintReset")?.addEventListener("click",()=>{if($("boardTintColor"))$("boardTintColor").value="#101a2d";if($("boardTintOpacity"))$("boardTintOpacity").value="75";saveBoardTintSettings();});$("gamepadAxesEnabled").checked=gamepadAxesEnabled;$("gamepadAxesEnabled").addEventListener("change",()=>{gamepadAxesEnabled=$("gamepadAxesEnabled").checked;localStorage.setItem("ts_gamepad_axes",gamepadAxesEnabled?"true":"false")});$("characterBackgroundEnabled").checked=localStorage.getItem("ts_character_bg")!=="false";$("characterBackgroundEnabled").addEventListener("change",()=>{localStorage.setItem("ts_character_bg",$("characterBackgroundEnabled").checked?"true":"false");setCharacterBoardBackground()});
 const onlineMyCharacterSelect=$("onlineMyCharacter"),onlineMyOutfitSelect=$("onlineMyOutfit");
 
@@ -1899,85 +1906,72 @@ function storyBattleTrigger(index){return STORY_BATTLE_TRIGGER_INDEX[index]??nul
 
 // Story RPG exploration: top-down tile map, keyboard/touch movement, NPC and treasure interactions.
 const storyRpg = {x:2,y:11,dir:"up",fragments:0,found:{},lastStep:0,moveTimer:null};
-const STORY_MAP_W=20, STORY_MAP_H=15;
+// Persistent RPG progression: stats, currency, consumables and defeated monsters.
+const STORY_RPG_DEFAULTS={level:1,xp:0,hp:100,maxHp:100,mp:20,maxMp:20,gold:0,potions:3,defeated:{},treasure:{}};
+let storyRpgBattle=null;
+function storyRpgNormalize(){for(const [k,v] of Object.entries(STORY_RPG_DEFAULTS)){if(storyState[k]===undefined)storyState[k]=v;}if(!storyState.defeated||typeof storyState.defeated!=="object")storyState.defeated={};if(!storyState.treasure||typeof storyState.treasure!=="object")storyState.treasure={};}
+function storyRpgHud(){storyRpgNormalize();$("storyRpgLevel").textContent=`Lv.${storyState.level}`;$("storyRpgHp").textContent=`${storyState.hp}/${storyState.maxHp}`;$("storyRpgMp").textContent=`${storyState.mp}/${storyState.maxMp}`;$("storyRpgGold").textContent=storyState.gold;$ ("storyRpgXpFill").style.width=Math.min(100,storyState.xp/(storyState.level*30)*100)+"%";$("storyRpgXpText").textContent=`EXP ${storyState.xp}/${storyState.level*30} ・ ポーション ${storyState.potions}個`;}
+function storyRpgGainXp(n){storyState.xp+=n;let leveled=false;while(storyState.xp>=storyState.level*30){storyState.xp-=storyState.level*30;storyState.level++;storyState.maxHp+=15;storyState.maxMp+=5;storyState.hp=storyState.maxHp;storyState.mp=storyState.maxMp;leveled=true;}storyRpgHud();storySave();if(leveled)alert(`レベルアップ！ Lv.${storyState.level}になった！ HP・MPが全回復したよ！`);}
+function storyRpgBeginBattle(x,y){const key=`${Math.floor(storyState.stage/10)}-${x}-${y}`;if(storyState.defeated[key])return false;const names=["森のスライム","迷いキノコ","風のゴーレム","闇の番兵","結晶ドラゴン"],faces=["🟢","🍄","🪨","👹","🐉"],ch=Math.floor(storyState.stage/10),max=24+ch*18+storyState.level*3;storyRpgBattle={key,name:names[ch],face:faces[ch],hp:max,maxHp:max,attack:7+ch*3};$("storyRpgEnemy").textContent=`${faces[ch]} ${names[ch]}（HP ${max}/${max}）`;$ ("storyRpgEnemyHpFill").style.width="100%";$("storyRpgBattleLog").textContent=`${names[ch]}が飛び出してきた！`;$ ("storyRpgBattle").classList.remove("hidden");$("storyRpgAttack").disabled=false;$("storyRpgSkill").disabled=false;$("storyRpgPotion").disabled=false;return true;}
+function storyRpgBattleTurn(action){const b=storyRpgBattle;if(!b)return;let msg="";if(action==="attack"){const dmg=8+storyState.level*3+Math.floor(Math.random()*7);b.hp=Math.max(0,b.hp-dmg);msg=`すずの攻撃！ ${dmg}ダメージ！`;}else if(action==="skill"){if(storyState.mp<5){$("storyRpgBattleLog").textContent="MPが足りない！";return;}storyState.mp-=5;const dmg=20+storyState.level*5;b.hp=Math.max(0,b.hp-dmg);msg=`光のピース！ ${dmg}ダメージ！`; }else if(action==="potion"){if(storyState.potions<1){$("storyRpgBattleLog").textContent="ポーションを持っていない！";return;}if(storyState.hp===storyState.maxHp){$("storyRpgBattleLog").textContent="HPは満タンだよ！";return;}storyState.potions--;const heal=Math.min(40,storyState.maxHp-storyState.hp);storyState.hp+=heal;msg=`ポーションでHPが${heal}回復！`;}else if(action==="run"){storyRpgBattle=null;$("storyRpgBattle").classList.add("hidden");$("storyRpgBattleLog").textContent="うまく逃げ切った！";storyRpgHud();storySave();return;}
+ if(b.hp<=0){storyState.defeated[b.key]=true;storyState.gold+=12+Math.floor(storyState.stage/2);$("storyRpgBattleLog").textContent=msg+` ${b.name}を倒した！ EXP ${15+Math.floor(storyState.stage/3)}・G ${12+Math.floor(storyState.stage/2)}を獲得！`;$ ("storyRpgEnemy").textContent="🏆 勝利！";$ ("storyRpgEnemyHpFill").style.width="0%";const reward=15+Math.floor(storyState.stage/3);storyRpgBattle=null;storyRpgGainXp(reward);storyRpgHud();storySave();setTimeout(()=>{$("storyRpgBattle").classList.add("hidden");storyRpgDraw();},1100);return;}
+ const taken=Math.max(1,b.attack-Math.floor(storyState.level/2));storyState.hp=Math.max(0,storyState.hp-taken);msg+=` ${b.name}の反撃！ ${taken}ダメージ！`;if(storyState.hp<=0){storyState.hp=Math.max(1,Math.floor(storyState.maxHp*.35));storyState.gold=Math.max(0,storyState.gold-5);msg+=" 気がつくと入口に戻っていた……（Gを5失った）";storyRpg.x=STORY_SPAWN.x;storyRpg.y=STORY_SPAWN.y;storyRpgBattle=null;$("storyRpgBattle").classList.add("hidden");}$("storyRpgBattleLog").textContent=msg;$("storyRpgEnemy").textContent=`${b.face} ${b.name}（HP ${b.hp}/${b.maxHp}）`;$("storyRpgEnemyHpFill").style.width=(b.hp/b.maxHp*100)+"%";storyRpgHud();storySave();storyRpgDraw();}
+$("storyRpgAttack")?.addEventListener("click",()=>storyRpgBattleTurn("attack"));$("storyRpgSkill")?.addEventListener("click",()=>storyRpgBattleTurn("skill"));$("storyRpgPotion")?.addEventListener("click",()=>storyRpgBattleTurn("potion"));$("storyRpgRun")?.addEventListener("click",()=>storyRpgBattleTurn("run"));
+
+// 広大な冒険フィールド。画面には20x15タイルだけを表示し、プレイヤーに合わせてカメラがスクロールする。
+const STORY_MAP_W=64, STORY_MAP_H=48, STORY_VIEW_W=20, STORY_VIEW_H=15;
+const STORY_SPAWN={x:3,y:43}, STORY_NPC={x:32,y:22}, STORY_EXIT={x:60,y:43};
+const STORY_CHESTS=[[12,10],[48,11],[50,37]];
+const STORY_ENEMIES=[[15,17],[23,9],[42,12],[51,22],[18,34],[35,39],[55,34],[8,25],[39,27],[27,43],[58,14],[46,31]];
 function storyRpgMap(){
- const map=Array.from({length:STORY_MAP_H},(_,y)=>Array.from({length:STORY_MAP_W},(_,x)=>
-  (x===0||y===0||x===STORY_MAP_W-1||y===STORY_MAP_H-1)?1:0));
+ const map=Array.from({length:STORY_MAP_H},(_,y)=>Array.from({length:STORY_MAP_W},(_,x)=>(x===0||y===0||x===STORY_MAP_W-1||y===STORY_MAP_H-1)?1:0));
  const chapter=Math.floor(Math.min(49,storyState.stage)/10);
- // Scenic obstacles vary by chapter; all maps keep a clear route through the center.
- const obstacles=[
-  [[4,3],[4,4],[4,5],[9,3],[10,3],[15,4],[15,5],[7,9],[8,9],[13,10]],
-  [[3,3],[3,4],[3,5],[6,3],[7,3],[12,4],[12,5],[16,8],[16,9],[8,10],[9,10]],
-  [[4,4],[5,4],[14,3],[15,3],[9,7],[10,7],[3,10],[4,10],[15,10]],
-  [[3,3],[4,3],[15,3],[16,3],[6,7],[7,7],[12,8],[13,8],[4,11],[15,11]],
-  [[4,4],[5,4],[14,4],[15,4],[8,6],[9,6],[10,6],[11,6],[5,10],[14,10]]
- ][chapter]||[];
- obstacles.forEach(([x,y])=>{map[y][x]=1});
- // A few decorative water/rock tiles.
- [[2,2],[3,2],[16,2],[17,2],[2,12],[17,12]].forEach(([x,y])=>{if(map[y][x]===0)map[y][x]=2});
+ // 広い水辺・岩山・森を配置。ただし主要な道や施設への通路は必ず確保する。
+ let seed=20261219+chapter*7919;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<250;i++){const x=2+Math.floor(rand()*(STORY_MAP_W-4)),y=2+Math.floor(rand()*(STORY_MAP_H-4));if(map[y][x]===0)map[y][x]=rand()<.28?2:1;}
+ // 大きな道を曲線状に通す（歩行可能な地面）。
+ const carve=(x,y,r=1)=>{for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++)if(xx>0&&yy>0&&xx<STORY_MAP_W-1&&yy<STORY_MAP_H-1)map[yy][xx]=0;};
+ for(let x=STORY_SPAWN.x;x<=STORY_NPC.x;x++){const y=Math.round(43-(x-STORY_SPAWN.x)*.68+Math.sin(x*.22)*3);carve(x,y,1);}
+ for(let y=STORY_NPC.y;y<=STORY_EXIT.y;y++){const x=Math.round(STORY_NPC.x+(y-STORY_NPC.y)*.72+Math.sin(y*.2)*3);carve(x,y,1);}
+ for(let x=STORY_NPC.x;x<=STORY_EXIT.x;x++){const y=Math.round(STORY_NPC.y+(x-STORY_NPC.x)*.62+Math.sin(x*.19)*3);carve(x,y,1);}
+ // 目的地・宝箱・敵の周囲を開けて、必ず近づけるようにする。
+ [STORY_SPAWN,STORY_NPC,STORY_EXIT,...STORY_CHESTS,...STORY_ENEMIES.map(([x,y])=>({x,y}))].forEach(o=>{for(let yy=o.y-2;yy<=o.y+2;yy++)for(let xx=o.x-2;xx<=o.x+2;xx++)if(xx>0&&yy>0&&xx<STORY_MAP_W-1&&yy<STORY_MAP_H-1)map[yy][xx]=0;});
  return map;
 }
 let storyRpgGrid=storyRpgMap();
 function storyRpgOpen(){
  if(storyState.stage>=50){storyRenderMap();show("storyMenu");return;}
- storyRpgGrid=storyRpgMap();
- storyRpg.x=2;storyRpg.y=11;storyRpg.dir="up";
- storyRpgDraw();
+ storyRpgGrid=storyRpgMap();storyRpgNormalize();storyRpg.x=STORY_SPAWN.x;storyRpg.y=STORY_SPAWN.y;storyRpg.dir="up";storyRpgBattle=null;$ ("storyRpgBattle").classList.add("hidden");storyRpgHud();storyRpgDraw();
  $("storyExploreStageTag").textContent=`第${Math.floor(storyState.stage/10)+1}章・${storyStageData(storyState.stage).data[0]}`;
- $("storyExploreStatus").textContent=`光のかけら ${storyRpg.fragments}/3`;
+ $("storyExploreStatus").textContent=`光のかけら ${storyRpg.fragments}/3 ・ 広大なフィールドを探索しよう`;
  show("storyExplore");
 }
 function storyRpgDraw(){
- const canvas=$("storyWorldCanvas");if(!canvas)return;
- const ctx=canvas.getContext("2d"),tw=canvas.width/STORY_MAP_W,th=canvas.height/STORY_MAP_H;
- const chapter=Math.floor(Math.min(49,storyState.stage)/10);
- const palettes=[
-  ["#78b85b","#5c9b48","#397d46"],["#4e9b58","#367e4a","#235e42"],
-  ["#a9d9ee","#76b8dc","#548eb9"],["#697b9c","#4b5d7e","#303e60"],
-  ["#8c79ba","#69569a","#493d79"]
- ][chapter]||["#78b85b","#5c9b48","#397d46"];
+ const canvas=$("storyWorldCanvas");if(!canvas)return;const ctx=canvas.getContext("2d"),tw=canvas.width/STORY_VIEW_W,th=canvas.height/STORY_VIEW_H;
+ const chapter=Math.floor(Math.min(49,storyState.stage)/10),palettes=[["#78b85b","#5c9b48","#397d46"],["#4e9b58","#367e4a","#235e42"],["#a9d9ee","#76b8dc","#548eb9"],["#697b9c","#4b5d7e","#303e60"],["#8c79ba","#69569a","#493d79"]],pal=palettes[chapter]||palettes[0];
+ const camX=Math.max(0,Math.min(STORY_MAP_W-STORY_VIEW_W,Math.floor(storyRpg.x-STORY_VIEW_W/2))),camY=Math.max(0,Math.min(STORY_MAP_H-STORY_VIEW_H,Math.floor(storyRpg.y-STORY_VIEW_H/2)));
  ctx.clearRect(0,0,canvas.width,canvas.height);
- for(let y=0;y<STORY_MAP_H;y++)for(let x=0;x<STORY_MAP_W;x++){
-  const t=storyRpgGrid[y][x],px=x*tw,py=y*th;
-  ctx.fillStyle=t===1?"#465064":t===2?palettes[2]:((x+y)%2?palettes[0]:palettes[1]);
-  ctx.fillRect(px,py,tw,th);
-  ctx.strokeStyle="#ffffff12";ctx.strokeRect(px,py,tw,th);
-  if(t===1){ctx.fillStyle="#263448";ctx.fillRect(px+3,py+3,tw-6,th-6);ctx.fillStyle="#71819a";ctx.fillRect(px+6,py+6,tw-12,th-12);}
-  if(t===2){ctx.fillStyle="#b6e8ff88";ctx.fillRect(px+2,py+5,tw-4,th-10);}
- }
- // Path and a few decorative trees.
- for(let i=0;i<7;i++){const x=2+i*2,y=7+(i%2);if(storyRpgGrid[y][x]===0){ctx.font=`${Math.floor(th*.75)}px sans-serif`;ctx.textAlign="center";ctx.fillText("🌿",x*tw+tw/2,y*th+th*.78);}}
- const stage=storyStageData(storyState.stage).data;
- const npcX=14,npcY=6;
- ctx.textAlign="center";ctx.font=`${Math.floor(th*.95)}px sans-serif`;
- ctx.fillText(stage[2]||"🙂",npcX*tw+tw/2,npcY*th+th*.78);
- ctx.font="bold 13px system-ui";ctx.fillStyle="#fff";ctx.strokeStyle="#243044";ctx.lineWidth=3;
- ctx.strokeText(stage[1]||"住人",npcX*tw+tw/2,npcY*th-3);ctx.fillText(stage[1]||"住人",npcX*tw+tw/2,npcY*th-3);
- // Treasure chests; each stage has up to three collectible fragments.
- [[6,4],[11,11],[17,7]].forEach(([x,y],i)=>{if(!storyRpg.found[storyState.stage+"-"+i]){ctx.font=`${Math.floor(th*.8)}px sans-serif`;ctx.fillText("🎁",x*tw+tw/2,y*th+th*.8);}});
- // Exit gate
- ctx.font=`${Math.floor(th*.9)}px sans-serif`;ctx.fillText("🚪",18*tw+tw/2,12*th+th*.8);
- // Player
- ctx.font=`${Math.floor(th*1.05)}px sans-serif`;ctx.fillText("🌸",storyRpg.x*tw+tw/2,storyRpg.y*th+th*.8);
- ctx.fillStyle="#fff";ctx.font="bold 12px system-ui";ctx.textAlign="left";ctx.fillText("すず",storyRpg.x*tw+2,storyRpg.y*th-2);
+ for(let vy=0;vy<STORY_VIEW_H;vy++)for(let vx=0;vx<STORY_VIEW_W;vx++){const x=camX+vx,y=camY+vy,t=storyRpgGrid[y]?.[x]??1,px=vx*tw,py=vy*th;ctx.fillStyle=t===1?"#465064":t===2?pal[2]:((x+y)%2?pal[0]:pal[1]);ctx.fillRect(px,py,tw,th);ctx.strokeStyle="#ffffff12";ctx.strokeRect(px,py,tw,th);if(t===1){ctx.fillStyle="#263448";ctx.fillRect(px+3,py+3,tw-6,th-6);ctx.fillStyle="#71819a";ctx.fillRect(px+6,py+6,tw-12,th-12);}else if(t===2){ctx.fillStyle="#b6e8ff88";ctx.fillRect(px+2,py+5,tw-4,th-10);}else if((x*13+y*7)%17===0){ctx.font=`${Math.floor(th*.65)}px sans-serif`;ctx.textAlign="center";ctx.fillText(chapter===2?"☁️":chapter===4?"✦":"🌲",px+tw/2,py+th*.8);}}
+ const drawIcon=(x,y,icon,label)=>{const vx=x-camX,vy=y-camY;if(vx<0||vy<0||vx>=STORY_VIEW_W||vy>=STORY_VIEW_H)return;ctx.textAlign="center";ctx.font=`${Math.floor(th*.9)}px sans-serif`;ctx.fillText(icon,vx*tw+tw/2,vy*th+th*.8);if(label){ctx.font="bold 12px system-ui";ctx.fillStyle="#fff";ctx.strokeStyle="#243044";ctx.lineWidth=3;ctx.strokeText(label,vx*tw+tw/2,vy*th-3);ctx.fillText(label,vx*tw+tw/2,vy*th-3);}};
+ const stage=storyStageData(storyState.stage).data;drawIcon(STORY_NPC.x,STORY_NPC.y,stage[2]||"🙂",stage[1]||"住人");
+ STORY_CHESTS.forEach(([x,y],i)=>{if(!storyState.treasure[storyState.stage+"-"+i])drawIcon(x,y,"🎁");});drawIcon(STORY_EXIT.x,STORY_EXIT.y,"🚪","出口");
+ STORY_ENEMIES.forEach(([x,y],i)=>{const k=`${chapter}-${x}-${y}`;if(!storyState.defeated?.[k])drawIcon(x,y,["🟢","🍄","👾","🪨"][i%4]);});
+ drawIcon(storyRpg.x,storyRpg.y,"🌸","すず");
+ // 右上に現在地と全体マップの位置を表示
+ ctx.fillStyle="#142033cc";ctx.fillRect(canvas.width-126,8,118,66);ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.textAlign="left";ctx.fillText(`エリア ${camX+1}-${camY+1}`,canvas.width-119,23);ctx.fillText(`座標 ${storyRpg.x+1}, ${storyRpg.y+1}`,canvas.width-119,39);ctx.fillStyle="#6b8c65";ctx.fillRect(canvas.width-119,47,104,18);ctx.fillStyle="#fff";ctx.fillRect(canvas.width-119+storyRpg.x/STORY_MAP_W*100,49,4,14);
 }
 function storyRpgMove(dir){
- if(!$("storyExplore")?.classList.contains("active"))return;
- const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!delta)return;
- storyRpg.dir=dir;const nx=storyRpg.x+delta[0],ny=storyRpg.y+delta[1];
- if(ny<0||ny>=STORY_MAP_H||nx<0||nx>=STORY_MAP_W||storyRpgGrid[ny][nx]!==0){storyRpgDraw();return;}
- storyRpg.x=nx;storyRpg.y=ny;storyRpgDraw();
+ if(storyRpgBattle||!$("storyExplore")?.classList.contains("active"))return;const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!delta)return;storyRpg.dir=dir;const nx=storyRpg.x+delta[0],ny=storyRpg.y+delta[1];if(ny<0||ny>=STORY_MAP_H||nx<0||nx>=STORY_MAP_W||storyRpgGrid[ny][nx]===1||storyRpgGrid[ny][nx]===2){storyRpgDraw();return;}
+ const chapter=Math.floor(storyState.stage/10),enemy=STORY_ENEMIES.some(([ex,ey])=>ex===nx&&ey===ny&&!storyState.defeated?.[`${chapter}-${ex}-${ey}`]);storyRpg.x=nx;storyRpg.y=ny;storyRpgDraw();if(enemy)storyRpgBeginBattle(nx,ny);
 }
 function storyRpgInteract(){
- if(!$("storyExplore")?.classList.contains("active"))return;
- const stage=storyStageData(storyState.stage).data;
- const npcNear=Math.abs(storyRpg.x-14)+Math.abs(storyRpg.y-6)<=1;
+ if(!$ ("storyExplore")?.classList.contains("active"))return;
+ const npcNear=Math.abs(storyRpg.x-STORY_NPC.x)+Math.abs(storyRpg.y-STORY_NPC.y)<=1;
  if(npcNear){storyCurrentDialogue=0;storyShowStage();return;}
- const chests=[[6,4],[11,11],[17,7]];
- const near=chests.findIndex(([x,y],i)=>Math.abs(storyRpg.x-x)+Math.abs(storyRpg.y-y)<=1&&!storyRpg.found[storyState.stage+"-"+i]);
- if(near>=0){storyRpg.found[storyState.stage+"-"+near]=true;storyRpg.fragments=Math.min(3,storyRpg.fragments+1);$("storyExploreStatus").textContent=`光のかけら ${storyRpg.fragments}/3`;storyRpgDraw();return;}
- if(Math.abs(storyRpg.x-18)+Math.abs(storyRpg.y-12)<=1){$("storyExploreStatus").textContent="まずはこの場所の人に話しかけよう！";return;}
- $("storyExploreStatus").textContent="近くに調べられるものはないみたい。";
+ const near=STORY_CHESTS.findIndex(([x,y],i)=>Math.abs(storyRpg.x-x)+Math.abs(storyRpg.y-y)<=1&&!storyRpg.found[storyState.stage+"-"+i]);
+ if(near>=0){const chestKey=storyState.stage+"-"+near;if(!storyState.treasure[chestKey]){storyState.treasure[chestKey]=true;storyRpg.found[chestKey]=true;storyRpg.fragments=Math.min(3,storyRpg.fragments+1);const gold=15+near*5;storyState.gold+=gold;if(near===0)storyState.potions++;storyRpgGainXp(8);storyRpgHud();storySave();$("storyExploreStatus").textContent=`宝箱を発見！ 光のかけら +1 / ${gold}G${near===0?" / ポーション+1":""}`;}else{$("storyExploreStatus").textContent="宝箱は空っぽだ。";}storyRpgDraw();return;}
+ if(Math.abs(storyRpg.x-STORY_EXIT.x)+Math.abs(storyRpg.y-STORY_EXIT.y)<=1){$("storyExploreStatus").textContent="出口だ！ まずはこの場所の人に話しかけて物語を進めよう。";return;}
+ $("storyExploreStatus").textContent="近くに調べられるものはないみたい。宝箱や住人を探してみよう！";
 }
 function storyRpgKeydown(e){
  if(!$("storyExplore")?.classList.contains("active"))return;
@@ -1995,8 +1989,8 @@ document.querySelectorAll("[data-story-move]").forEach(btn=>{
 $("storyInteractBtn")?.addEventListener("click",storyRpgInteract);
 $("storyExploreBackBtn")?.addEventListener("click",()=>{storyRenderMap();show("storyMenu");});
 
-function storyAdvanceEpisode(){const stageNow=Math.max(0,Math.min(50,Number(storyState.stage)||0));storyState.stage=Math.min(50,stageNow+1);storyCurrentDialogue=0;storyDialogueLines=[];storySave();storyRenderMap();if(storyState.stage<50)storyRpgOpen();else storyShowStage();}
-function storyLoad(){try{const v=JSON.parse(localStorage.getItem("puzzleStudio_storyProgress")||"{}");storyState.stage=Math.max(0,Math.min(50,Number(v.stage)||0));}catch(e){storyState.stage=0;}}
+function storyAdvanceEpisode(){const stageNow=Math.max(0,Math.min(50,Number(storyState.stage)||0));storyState.stage=Math.min(50,stageNow+1);storyRpgNormalize();storyState.hp=Math.min(storyState.maxHp,storyState.hp+20);storyState.mp=Math.min(storyState.maxMp,storyState.mp+5);storyCurrentDialogue=0;storyDialogueLines=[];storySave();storyRenderMap();if(storyState.stage<50)storyRpgOpen();else storyShowStage();}
+function storyLoad(){try{const v=JSON.parse(localStorage.getItem("puzzleStudio_storyProgress")||"{}");storyState={...STORY_RPG_DEFAULTS,...v,stage:Math.max(0,Math.min(50,Number(v.stage)||0)),defeated:v.defeated||{},treasure:v.treasure||{}};}catch(e){storyState={...STORY_RPG_DEFAULTS,stage:0,defeated:{},treasure:{}};}storyRpgNormalize();}
 function storySave(){try{localStorage.setItem("puzzleStudio_storyProgress",JSON.stringify(storyState));}catch(e){}}
 function storyStageData(index){const ch=Math.floor(index/10),st=index%10;return {chapter:ch,number:st,chapterData:STORY_CHAPTERS[ch],data:STORY_CHAPTERS[ch].stages[st]};}
 function storyRenderMap(){
@@ -2080,7 +2074,7 @@ const STORY_PUZZLES={
 41:{title:"中央装置の起動順",question:"装置の記録には「水は火の前、風は水の前、光は風の後」とある。正しい順番は？",choices:["風→水→火→光","水→風→光→火","光→風→水→火"],answer:0,hint:"風、水、火の順を守り、光は風より後ろに置く。"},
 48:{title:"最後のピース",question:"帰還の扉を開く最後の条件は？「力を一つにする」のではなく、仲間たちが守ってきたものは何？",choices:["全員が同じ答えを選ぶこと","それぞれの違う願いと選択","一番強い人の命令"],answer:1,hint:"ゼノが奪おうとしたものを思い出そう。"}
 };
-
+let storyPuzzleProgress={};
 function storyLoadPuzzleProgress(){try{storyPuzzleProgress=JSON.parse(localStorage.getItem("puzzleStudio_storyPuzzles")||"{}")||{};}catch(e){storyPuzzleProgress={};}}
 function storySavePuzzleProgress(){try{localStorage.setItem("puzzleStudio_storyPuzzles",JSON.stringify(storyPuzzleProgress));}catch(e){}}
 function storyPuzzleCount(){return Object.values(storyPuzzleProgress).filter(Boolean).length;}
@@ -2188,7 +2182,7 @@ economy.titleStats={totalLoginDays:0,lastLoginDate:"",playCount:0,...(economy.ti
  economy.titleStats.totalLoginDays=(Number(economy.titleStats.totalLoginDays)||0)+1;
  if(now.getHours()>=5&&now.getHours()<11)economy.titleStats.morningDays=(Number(economy.titleStats.morningDays)||0)+1;
  if(now.getHours()>=20||now.getHours()<5)economy.titleStats.nightDays=(Number(economy.titleStats.nightDays)||0)+1;
- economy.titleStats.lastLoginDate=today;economy.titleStats.lastLoginHour=now.getHours();try{localStorage.setItem(ECON_KEY,JSON.stringify(economy))}catch(e){}
+ economy.titleStats.lastLoginDate=today;economy.titleStats.lastLoginHour=now.getHours();saveEconomy();
 }
 })();
 const OUTFIT_CATALOG=[

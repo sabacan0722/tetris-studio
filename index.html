@@ -213,6 +213,46 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 @keyframes storyExpressionPop{to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.storyPortrait:after{animation:none;opacity:1;transform:none}}
 
+
+.storyExplorePanel{max-width:760px;margin:auto}
+.storyExploreHint{font-size:12px;font-weight:900;color:#76502d;margin:2px 0 9px}
+#storyWorldCanvas{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#17283a;border:3px solid #fff;border-radius:12px;touch-action:none;image-rendering:pixelated}
+.storyExploreStatus{font-size:11px;font-weight:900;color:#80552f;margin:auto 0}
+.storyExploreControls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px auto 4px;max-width:500px}
+.storyDpad{display:grid;gap:4px;justify-items:center;touch-action:none}
+.storyDpad>button{width:48px;height:42px;padding:4px}
+.storyDpad>div{display:flex;gap:4px}
+.storyDpad>div button{width:48px;height:42px;padding:4px}
+.storyInteractBtn{min-width:145px;min-height:58px;font-size:16px}
+@media(min-width:700px){.storyExploreControls{display:none}}
+@media(max-width:420px){.storyExploreControls{gap:6px}.storyDpad>button,.storyDpad>div button{width:43px;height:39px}.storyInteractBtn{min-width:125px;font-size:13px}}
+
+/* First-launch setup and animated title showcase */
+.homeGameShowcase{display:flex;justify-content:center;align-items:center;gap:12px;width:min(100%,420px);margin:4px auto 22px;padding:12px;border:2px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff8d9,#f6c66e);box-shadow:0 6px 0 #bd792c,0 10px 18px #633b1e33;overflow:hidden}
+.showcaseGame{flex:1;min-width:0;text-align:center}.showcaseLabel{font-size:10px;font-weight:1000;letter-spacing:.16em;color:#7b4a25;margin-bottom:7px}
+.miniTetrisBoard{height:150px;max-width:145px;margin:auto;position:relative;overflow:hidden;border:4px solid #fff;border-radius:9px;background:repeating-linear-gradient(0deg,#18263d 0 13px,#263a58 14px 15px),repeating-linear-gradient(90deg,transparent 0 13px,#ffffff12 14px 15px);box-shadow:inset 0 0 18px #0008,0 3px 0 #9b642b}
+.tetraPiece{position:absolute;display:grid;grid-template-columns:repeat(2,18px);grid-template-rows:repeat(2,18px);gap:1px;left:30px;top:-42px;animation:tetraDrop 3.6s cubic-bezier(.4,0,.7,1) infinite}
+.tetraPiece b{display:block;border:2px solid #ffffffaa;border-radius:4px;background:linear-gradient(135deg,#8beaff,#1596d7);box-shadow:inset 2px 2px 3px #fff9,inset -2px -2px 3px #075b9a}
+.tetraPiece b:nth-child(2),.tetraPiece b:nth-child(3){background:linear-gradient(135deg,#ffe98b,#e9a51b)}
+.tetraTwo{left:77px;top:-50px;grid-template-columns:repeat(2,16px);grid-template-rows:repeat(2,16px);animation:tetraDropTwo 4.3s 1.3s cubic-bezier(.4,0,.7,1) infinite}.tetraTwo b{background:linear-gradient(135deg,#d7a8ff,#8b4fd0)}
+.landedBlocks{position:absolute;bottom:0;left:0;width:100%;height:38px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(2,1fr);gap:1px;align-items:end}
+.landedBlocks b{background:linear-gradient(135deg,#79e6a2,#20a96b);border:1px solid #d5ffe5;border-radius:3px;box-shadow:inset 2px 2px 3px #fff8}.landedBlocks b:nth-child(3n){background:linear-gradient(135deg,#ff9c8d,#e64d58)}
+.boardShine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,#ffffff20 45%,transparent 65%);transform:translateX(-130%);animation:boardShine 4s 1s infinite}
+.miniPuyoField{height:150px;max-width:145px;margin:auto;position:relative;border:4px solid #fff;border-radius:9px;background:linear-gradient(180deg,#344a70,#172b4b);box-shadow:inset 0 0 18px #0008,0 3px 0 #9b642b;overflow:hidden}
+.puyo{position:absolute;width:34px;height:34px;border-radius:48% 48% 45% 45%;border:2px solid #ffffffb0;box-shadow:inset 5px 5px 7px #ffffff88,inset -4px -5px 6px #0005,0 3px 3px #0005;animation:puyoBounce 1.6s ease-in-out infinite}
+.puyo:after{content:"";position:absolute;left:8px;top:6px;width:8px;height:5px;border-radius:50%;background:#fff9;transform:rotate(-30deg)}
+.puyoRed{background:#f04d55;left:18px;bottom:18px}.puyoBlue{background:#438ff0;left:52px;bottom:18px;animation-delay:.15s}.puyoGreen{background:#4acb7c;left:86px;bottom:18px;animation-delay:.3s}.puyoYellow{background:#f6c83e;left:35px;bottom:52px;animation-delay:.45s}.puyoPurple{background:#a56be9;left:69px;bottom:52px;animation-delay:.6s}.puyoRed2{background:#f04d55;left:52px;bottom:86px;animation-delay:.75s}
+.puyoPop{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.4);font-weight:1000;font-size:20px;color:#fff6a2;text-shadow:0 2px 0 #a34b1f,0 0 12px #fff;opacity:0;animation:puyoChain 3.8s 1.5s infinite;white-space:nowrap}
+@keyframes tetraDrop{0%{transform:translateY(0) rotate(0)}62%{transform:translateY(105px) rotate(90deg)}70%,100%{transform:translateY(105px) rotate(90deg)}}
+@keyframes tetraDropTwo{0%{transform:translateY(0) rotate(0)}58%{transform:translateY(112px) rotate(-90deg)}68%,100%{transform:translateY(112px) rotate(-90deg)}}
+@keyframes boardShine{0%,35%{transform:translateX(-130%)}65%,100%{transform:translateX(130%)}}
+@keyframes puyoBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.05,.96)}}
+@keyframes puyoChain{0%,40%{opacity:0;transform:translate(-50%,-50%) scale(.4)}48%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}58%{opacity:1;transform:translate(-50%,-50%) scale(1)}72%,100%{opacity:0;transform:translate(-50%,-80%) scale(1.3)}}
+.firstSetupNote{margin:16px 0 9px;padding:12px;border:2px solid #e5a83c;border-radius:12px;background:#fff5d8;color:#71431e;font-weight:800;font-size:13px;line-height:1.6}
+.firstSetupConfirm{width:100%;margin:8px 0 4px;padding:16px;font-size:19px;background:linear-gradient(180deg,#5bd58c,#209b62);box-shadow:0 5px 0 #176b48,0 7px 12px #235c3b44}
+@media(prefers-reduced-motion:reduce){.tetraPiece,.boardShine,.puyo,.puyoPop{animation:none!important}}
+@media(max-width:360px){.homeGameShowcase{gap:7px;padding:8px}.miniTetrisBoard,.miniPuyoField{height:132px}.puyo{width:29px;height:29px}}
+
 </style></head><body>
 <div id="controllerNavHint" aria-live="polite">↑↓←→ 移動 ／ A・Enter 決定 ／ B・Esc 戻る</div>
 <audio id="characterSelectBgm" preload="auto" loop></audio>
@@ -224,6 +264,10 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <div class="titleLogo">PUZZLE<span>Studio</span></div>
   <div class="titleTag">YOUR PUZZLE PLAYGROUND</div>
   <div class="titleBlocks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="homeGameShowcase" aria-label="テトリスとぷよぷよのアニメーション">
+   <div class="showcaseGame"><div class="showcaseLabel">TETRIS</div><div class="miniTetrisBoard"><i class="tetraPiece tetraOne"><b></b><b></b><b></b><b></b></i><i class="tetraPiece tetraTwo"><b></b><b></b><b></b><b></b></i><i class="landedBlocks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span class="boardShine"></span></div></div>
+   <div class="showcaseGame"><div class="showcaseLabel">PUYO PUYO</div><div class="miniPuyoField"><i class="puyo puyoRed"></i><i class="puyo puyoBlue"></i><i class="puyo puyoGreen"></i><i class="puyo puyoYellow"></i><i class="puyo puyoPurple"></i><i class="puyo puyoRed2"></i><span class="puyoPop">CHAIN!</span></div></div>
+  </div>
   <button class="startButton" id="gameStartBtn">ゲームスタート</button>
  </div>
 </section>
@@ -282,6 +326,25 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
    </div>
   </div>
   <div class="storySceneActions"><button class="alt" id="storyPrevBtn">戻る</button><button id="storyNextBtn">次へ</button></div>
+ </div>
+</section>
+<section id="storyExplore" class="screen">
+ <div class="toolbar">
+  <button class="alt" id="storyExploreBackBtn">章選択へ</button>
+  <span class="storyStageTag" id="storyExploreStageTag">第1章・探索</span>
+  <span class="storyExploreStatus" id="storyExploreStatus">光のかけら 0/3</span>
+ </div>
+ <div class="panel storyExplorePanel">
+  <div class="storyExploreHint">歩いて探索しよう！ 人物の近くで「話す」、宝箱の近くで「調べる」</div>
+  <canvas id="storyWorldCanvas" width="640" height="480" aria-label="ストーリーの探索マップ"></canvas>
+  <div class="storyExploreControls">
+   <div class="storyDpad">
+    <button data-story-move="up" aria-label="上へ">▲</button>
+    <div><button data-story-move="left" aria-label="左へ">◀</button><button data-story-move="down" aria-label="下へ">▼</button><button data-story-move="right" aria-label="右へ">▶</button></div>
+   </div>
+   <button class="storyInteractBtn" id="storyInteractBtn">A 話す・調べる</button>
+  </div>
+  <p class="note">PC：矢印キー／WASDで移動、Enter・Spaceで話す。スマホ：画面の方向ボタンとAボタン。</p>
  </div>
 </section>
 <section id="titlesScreen" class="screen">
@@ -478,6 +541,8 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
   <div class="settingItem"><label for="bgmVolume"><strong>BGM音量</strong><span id="bgmValue">45%</span></label><input id="bgmVolume" type="range" min="0" max="100" value="45"></div>
   <label class="settingCheck"><input id="bgmEnabled" type="checkbox" checked> BGMをONにする</label>
   </div>
+  <div id="firstSetupNote" class="firstSetupNote" style="display:none">はじめての起動ありがとうございます！ 操作方法や音量などを確認して、最後に「設定を確定」を押してください。</div>
+  <button id="firstSetupConfirm" class="firstSetupConfirm" style="display:none">設定を確定</button>
   <button class="alt" id="settingsBack" style="width:100%;margin-top:10px">メニューへ戻る</button>
  </div>
 </section>
@@ -1820,7 +1885,7 @@ $("mainSettingsBtn").onclick=()=>{refreshCharacterBgmChoices();show("settings")}
  });
  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
  window.addEventListener("blur",stop);
-});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storyShowStage();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;$("storyPuzzleHint").onclick=storyTogglePuzzleHint;$("storyPuzzleChoices").addEventListener("click",e=>{const b=e.target.closest("[data-story-puzzle-choice]");if(b)storyAnswerPuzzle(b.dataset.storyPuzzleChoice);});storyLoadPuzzleProgress();document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
+});$("storyOpenBtn").onclick=storyOpen;$("storyBackBtn").onclick=()=>show("mainMenu");$("storyContinueBtn").onclick=()=>{if(storyState.stage>=50)storyState.stage=0;storyCurrentDialogue=0;storySave();storyRpgOpen();};$("storyMapBtn").onclick=()=>{storyRenderMap();show("storyMenu");};$("storyNextBtn").onclick=storyAdvance;$("storyPrevBtn").onclick=storyStepBack;$("storyPuzzleHint").onclick=storyTogglePuzzleHint;$("storyPuzzleChoices").addEventListener("click",e=>{const b=e.target.closest("[data-story-puzzle-choice]");if(b)storyAnswerPuzzle(b.dataset.storyPuzzleChoice);});storyLoadPuzzleProgress();document.querySelectorAll("[data-story-game]").forEach(b=>b.addEventListener("click",()=>storyStartBattle(b.dataset.storyGame)));$("soloSurvivalBtn").onclick=()=>requestMode("survival");$("soloBackBtn").onclick=()=>show("mainMenu");$("settingsBack").onclick=()=>show("mainMenu");$("tetrisSkin").value=getVisualSetting("puzzleStudio_tetrisSkin","classic");$("puyoSkin").value=getVisualSetting("puzzleStudio_puyoSkin","glossy");$("panelSkin").value=getVisualSetting("puzzleStudio_panelSkin","classic");[ ["tetrisSkin","tetris"],["puyoSkin","puyo"],["panelSkin","panel"] ].forEach(([id,game])=>$(id).addEventListener("change",()=>{const value=$(id).value;const selected=$(id).selectedOptions[0];const itemId=selected?.dataset.visualItem;if(itemId&&(economy.inventory.items[itemId]||0)<1){alert("この見た目アイテムはまだ所持していません。");$(id).value=game==="tetris"?"classic":game==="puyo"?"glossy":"classic";return;}saveVisualSetting(visualSettingKey(game),value);renderGachaInventory();}));$("nextPosition").addEventListener("change",()=>{try{localStorage.setItem("puzzleStudio_nextPosition",$("nextPosition").value)}catch(e){}applyNextPosition()});applyNextPosition();$("controlLayout").addEventListener("change",()=>{try{localStorage.setItem("ts_layout",$("controlLayout").value)}catch(e){}setLayout()});["seVolume","bgmVolume","seEnabled","bgmEnabled"].forEach(id=>$(id).addEventListener("input",syncAudioSettings));$("race40Btn").onclick=()=>requestMode("cpu40");$("battleBtn").onclick=()=>requestMode("cpuBattle");$("cpuBackBtn").onclick=()=>show("soloMenu");$("endlessClassicBtn").onclick=()=>requestMode("endless");$("endless40Btn").onclick=()=>requestMode("endless40");$("endlessBackBtn").onclick=()=>show("soloMenu");$("homeBtn").onclick=()=>{if(activeRoomCode){leaveOnlineRoom();return;}paused=true;duoPaused=true;show("mainMenu")};$("restartBtn").onclick=()=>{if(mode!=="onlineBattle"&&mode!=="online40"&&mode!=="onlineSpectator")start(mode)};$("pauseBtn").onclick=togglePause;$("rewindBtn").onclick=rewind;
 renderCustomControls();loadBoardTintSettings();$("boardTintColor")?.addEventListener("input",saveBoardTintSettings);$("boardTintOpacity")?.addEventListener("input",saveBoardTintSettings);$("boardTintReset")?.addEventListener("click",()=>{if($("boardTintColor"))$("boardTintColor").value="#101a2d";if($("boardTintOpacity"))$("boardTintOpacity").value="75";saveBoardTintSettings();});$("gamepadAxesEnabled").checked=gamepadAxesEnabled;$("gamepadAxesEnabled").addEventListener("change",()=>{gamepadAxesEnabled=$("gamepadAxesEnabled").checked;localStorage.setItem("ts_gamepad_axes",gamepadAxesEnabled?"true":"false")});$("characterBackgroundEnabled").checked=localStorage.getItem("ts_character_bg")!=="false";$("characterBackgroundEnabled").addEventListener("change",()=>{localStorage.setItem("ts_character_bg",$("characterBackgroundEnabled").checked?"true":"false");setCharacterBoardBackground()});
 const onlineMyCharacterSelect=$("onlineMyCharacter"),onlineMyOutfitSelect=$("onlineMyOutfit");
 
@@ -1831,7 +1896,106 @@ let storyState={stage:0},storyCurrentDialogue=0,storyBattleActive=false,storyDia
 // 対決に勝利すると、この位置から勝利後の会話を再開する。
 const STORY_BATTLE_TRIGGER_INDEX={"3":8,"6":8,"7":8,"8":8,"12":8,"13":13,"15":8,"17":7,"18":7,"22":8,"23":11,"24":5,"27":13,"32":10,"33":12,"35":9,"37":13,"39":7,"42":6,"43":12,"46":10,"47":12,"10":13,"14":13,"20":16,"25":13,"30":12,"34":14,"1":16,"5":14,"9":12,"11":12,"16":12,"28":12,"40":12};
 function storyBattleTrigger(index){return STORY_BATTLE_TRIGGER_INDEX[index]??null;}
-function storyAdvanceEpisode(){const stageNow=Math.max(0,Math.min(50,Number(storyState.stage)||0));storyState.stage=Math.min(50,stageNow+1);storyCurrentDialogue=0;storyDialogueLines=[];storySave();storyRenderMap();storyShowStage();}
+
+// Story RPG exploration: top-down tile map, keyboard/touch movement, NPC and treasure interactions.
+const storyRpg = {x:2,y:11,dir:"up",fragments:0,found:{},lastStep:0,moveTimer:null};
+const STORY_MAP_W=20, STORY_MAP_H=15;
+function storyRpgMap(){
+ const map=Array.from({length:STORY_MAP_H},(_,y)=>Array.from({length:STORY_MAP_W},(_,x)=>
+  (x===0||y===0||x===STORY_MAP_W-1||y===STORY_MAP_H-1)?1:0));
+ const chapter=Math.floor(Math.min(49,storyState.stage)/10);
+ // Scenic obstacles vary by chapter; all maps keep a clear route through the center.
+ const obstacles=[
+  [[4,3],[4,4],[4,5],[9,3],[10,3],[15,4],[15,5],[7,9],[8,9],[13,10]],
+  [[3,3],[3,4],[3,5],[6,3],[7,3],[12,4],[12,5],[16,8],[16,9],[8,10],[9,10]],
+  [[4,4],[5,4],[14,3],[15,3],[9,7],[10,7],[3,10],[4,10],[15,10]],
+  [[3,3],[4,3],[15,3],[16,3],[6,7],[7,7],[12,8],[13,8],[4,11],[15,11]],
+  [[4,4],[5,4],[14,4],[15,4],[8,6],[9,6],[10,6],[11,6],[5,10],[14,10]]
+ ][chapter]||[];
+ obstacles.forEach(([x,y])=>{map[y][x]=1});
+ // A few decorative water/rock tiles.
+ [[2,2],[3,2],[16,2],[17,2],[2,12],[17,12]].forEach(([x,y])=>{if(map[y][x]===0)map[y][x]=2});
+ return map;
+}
+let storyRpgGrid=storyRpgMap();
+function storyRpgOpen(){
+ if(storyState.stage>=50){storyRenderMap();show("storyMenu");return;}
+ storyRpgGrid=storyRpgMap();
+ storyRpg.x=2;storyRpg.y=11;storyRpg.dir="up";
+ storyRpgDraw();
+ $("storyExploreStageTag").textContent=`第${Math.floor(storyState.stage/10)+1}章・${storyStageData(storyState.stage).data[0]}`;
+ $("storyExploreStatus").textContent=`光のかけら ${storyRpg.fragments}/3`;
+ show("storyExplore");
+}
+function storyRpgDraw(){
+ const canvas=$("storyWorldCanvas");if(!canvas)return;
+ const ctx=canvas.getContext("2d"),tw=canvas.width/STORY_MAP_W,th=canvas.height/STORY_MAP_H;
+ const chapter=Math.floor(Math.min(49,storyState.stage)/10);
+ const palettes=[
+  ["#78b85b","#5c9b48","#397d46"],["#4e9b58","#367e4a","#235e42"],
+  ["#a9d9ee","#76b8dc","#548eb9"],["#697b9c","#4b5d7e","#303e60"],
+  ["#8c79ba","#69569a","#493d79"]
+ ][chapter]||["#78b85b","#5c9b48","#397d46"];
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<STORY_MAP_H;y++)for(let x=0;x<STORY_MAP_W;x++){
+  const t=storyRpgGrid[y][x],px=x*tw,py=y*th;
+  ctx.fillStyle=t===1?"#465064":t===2?palettes[2]:((x+y)%2?palettes[0]:palettes[1]);
+  ctx.fillRect(px,py,tw,th);
+  ctx.strokeStyle="#ffffff12";ctx.strokeRect(px,py,tw,th);
+  if(t===1){ctx.fillStyle="#263448";ctx.fillRect(px+3,py+3,tw-6,th-6);ctx.fillStyle="#71819a";ctx.fillRect(px+6,py+6,tw-12,th-12);}
+  if(t===2){ctx.fillStyle="#b6e8ff88";ctx.fillRect(px+2,py+5,tw-4,th-10);}
+ }
+ // Path and a few decorative trees.
+ for(let i=0;i<7;i++){const x=2+i*2,y=7+(i%2);if(storyRpgGrid[y][x]===0){ctx.font=`${Math.floor(th*.75)}px sans-serif`;ctx.textAlign="center";ctx.fillText("🌿",x*tw+tw/2,y*th+th*.78);}}
+ const stage=storyStageData(storyState.stage).data;
+ const npcX=14,npcY=6;
+ ctx.textAlign="center";ctx.font=`${Math.floor(th*.95)}px sans-serif`;
+ ctx.fillText(stage[2]||"🙂",npcX*tw+tw/2,npcY*th+th*.78);
+ ctx.font="bold 13px system-ui";ctx.fillStyle="#fff";ctx.strokeStyle="#243044";ctx.lineWidth=3;
+ ctx.strokeText(stage[1]||"住人",npcX*tw+tw/2,npcY*th-3);ctx.fillText(stage[1]||"住人",npcX*tw+tw/2,npcY*th-3);
+ // Treasure chests; each stage has up to three collectible fragments.
+ [[6,4],[11,11],[17,7]].forEach(([x,y],i)=>{if(!storyRpg.found[storyState.stage+"-"+i]){ctx.font=`${Math.floor(th*.8)}px sans-serif`;ctx.fillText("🎁",x*tw+tw/2,y*th+th*.8);}});
+ // Exit gate
+ ctx.font=`${Math.floor(th*.9)}px sans-serif`;ctx.fillText("🚪",18*tw+tw/2,12*th+th*.8);
+ // Player
+ ctx.font=`${Math.floor(th*1.05)}px sans-serif`;ctx.fillText("🌸",storyRpg.x*tw+tw/2,storyRpg.y*th+th*.8);
+ ctx.fillStyle="#fff";ctx.font="bold 12px system-ui";ctx.textAlign="left";ctx.fillText("すず",storyRpg.x*tw+2,storyRpg.y*th-2);
+}
+function storyRpgMove(dir){
+ if(!$("storyExplore")?.classList.contains("active"))return;
+ const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!delta)return;
+ storyRpg.dir=dir;const nx=storyRpg.x+delta[0],ny=storyRpg.y+delta[1];
+ if(ny<0||ny>=STORY_MAP_H||nx<0||nx>=STORY_MAP_W||storyRpgGrid[ny][nx]!==0){storyRpgDraw();return;}
+ storyRpg.x=nx;storyRpg.y=ny;storyRpgDraw();
+}
+function storyRpgInteract(){
+ if(!$("storyExplore")?.classList.contains("active"))return;
+ const stage=storyStageData(storyState.stage).data;
+ const npcNear=Math.abs(storyRpg.x-14)+Math.abs(storyRpg.y-6)<=1;
+ if(npcNear){storyCurrentDialogue=0;storyShowStage();return;}
+ const chests=[[6,4],[11,11],[17,7]];
+ const near=chests.findIndex(([x,y],i)=>Math.abs(storyRpg.x-x)+Math.abs(storyRpg.y-y)<=1&&!storyRpg.found[storyState.stage+"-"+i]);
+ if(near>=0){storyRpg.found[storyState.stage+"-"+near]=true;storyRpg.fragments=Math.min(3,storyRpg.fragments+1);$("storyExploreStatus").textContent=`光のかけら ${storyRpg.fragments}/3`;storyRpgDraw();return;}
+ if(Math.abs(storyRpg.x-18)+Math.abs(storyRpg.y-12)<=1){$("storyExploreStatus").textContent="まずはこの場所の人に話しかけよう！";return;}
+ $("storyExploreStatus").textContent="近くに調べられるものはないみたい。";
+}
+function storyRpgKeydown(e){
+ if(!$("storyExplore")?.classList.contains("active"))return;
+ const key=e.key.toLowerCase(),dirs={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+ if(dirs[key]){e.preventDefault();storyRpgMove(dirs[key]);}
+ else if(key===" "||key==="enter"||key==="z"){e.preventDefault();storyRpgInteract();}
+}
+document.addEventListener("keydown",storyRpgKeydown);
+document.querySelectorAll("[data-story-move]").forEach(btn=>{
+ let repeat=null;
+ const stop=()=>{if(repeat){clearInterval(repeat);repeat=null;}};
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();stop();const d=btn.dataset.storyMove;storyRpgMove(d);repeat=setInterval(()=>storyRpgMove(d),145);});
+ ["pointerup","pointercancel","lostpointercapture","pointerleave"].forEach(ev=>btn.addEventListener(ev,stop));
+});
+$("storyInteractBtn")?.addEventListener("click",storyRpgInteract);
+$("storyExploreBackBtn")?.addEventListener("click",()=>{storyRenderMap();show("storyMenu");});
+
+function storyAdvanceEpisode(){const stageNow=Math.max(0,Math.min(50,Number(storyState.stage)||0));storyState.stage=Math.min(50,stageNow+1);storyCurrentDialogue=0;storyDialogueLines=[];storySave();storyRenderMap();if(storyState.stage<50)storyRpgOpen();else storyShowStage();}
 function storyLoad(){try{const v=JSON.parse(localStorage.getItem("puzzleStudio_storyProgress")||"{}");storyState.stage=Math.max(0,Math.min(50,Number(v.stage)||0));}catch(e){storyState.stage=0;}}
 function storySave(){try{localStorage.setItem("puzzleStudio_storyProgress",JSON.stringify(storyState));}catch(e){}}
 function storyStageData(index){const ch=Math.floor(index/10),st=index%10;return {chapter:ch,number:st,chapterData:STORY_CHAPTERS[ch],data:STORY_CHAPTERS[ch].stages[st]};}
@@ -2300,6 +2464,28 @@ const chestPanel=document.createElement("div");chestPanel.className="economyCard
 let lastQuestDate=dateKey();setInterval(()=>{if(dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}});
 
 setLayout();
+// First launch: require a one-time setup confirmation before entering the main menu.
+const firstSetupDone = (()=>{try{return localStorage.getItem("puzzleStudio_firstSetupComplete")==="1"}catch(e){return false}})();
+if(!firstSetupDone){
+ const note=$("firstSetupNote"),confirm=$("firstSetupConfirm"),back=$("settingsBack");
+ if(note)note.style.display="block";
+ if(confirm)confirm.style.display="block";
+ if(back)back.style.display="none";
+ refreshCharacterBgmChoices();
+ show("settings");
+ confirm?.addEventListener("click",()=>{
+  syncAudioSettings();
+  try{localStorage.setItem("puzzleStudio_firstSetupComplete","1")}catch(e){}
+  if(note)note.style.display="none";
+  if(confirm)confirm.style.display="none";
+  if(back)back.style.display="";
+  show("mainMenu");
+ });
+}else{
+ const confirm=$("firstSetupConfirm"),note=$("firstSetupNote");
+ if(confirm)confirm.style.display="none";
+ if(note)note.style.display="none";
+}
 $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>download({kind:"PuzzleStudioFreeBoard",board:free},"puzzle-studio-board.json");
 })();
 </script></body></html>

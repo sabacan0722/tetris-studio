@@ -1925,7 +1925,7 @@ function duoLoop(t){if(!$("duoGame").classList.contains("active")||duoPaused)ret
  if(duo1.over||duo2.over){duoWinner=true;$("duoStatus").textContent=duo1.over?(duo2.over?"引き分け":"2Pの勝ち！"):"1Pの勝ち！"}duoRender();if(!duoWinner)raf=requestAnimationFrame(duoLoop)}
 // Gamepad polling runs once per animation frame. DAS/ARR repeat is handled here
 // instead of setInterval so held directions stay in sync with the render loop.
-const PAD_DAS=150, PAD_ARR=80, PAD_SOFT_DROP=75;
+const PAD_DAS=150, PAD_ARR=60, PAD_SOFT_DROP=55;
 function pollGamepads(){
  if(controlCaptureActive()||$("controlHelpModal")?.classList.contains("show"))return;
  if(!navigator.getGamepads)return;

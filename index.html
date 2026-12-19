@@ -1362,7 +1362,7 @@ function empty(){return Array.from({length:H},()=>Array(W).fill(null))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function state(){return{board:empty(),bag:[],q:[],active:null,hold:null,holdUsed:false,score:0,lines:0,level:1,over:false,lastRotate:false,lastAction:"",lockTimer:0,lockResets:0,b2b:false,b2bCount:0}}
 function next(s){if(!s.bag.length)s.bag=shuffle([...types]);return s.bag.pop()}
-function make(t){const spawnRow=H-19;return{type:t,x:3,y:spawnRow,r:0}}
+function make(t){const spawnRow=0;return{type:t,x:3,y:spawnRow,r:0}}
 function cells(p){
  let a=SH[p.type].map(([x,y])=>[x,y]);
  const pivot=p.type==="I"?[1.5,1.5]:[1,1];
@@ -1527,8 +1527,8 @@ function applyPendingGarbage(s){if(!s||!s.pendingGarbage)return;const n=s.pendin
 function lock(s,isCpu=false){
  s.lockTimer=0;s.lockResets=0;
  const lockedCells=cells(s.active);
- // ミノが盤面の最上部より上に残ったまま固定される場合はトップアウト。
- // 上側のマスを黙って捨てるとCPUが同じ位置で再出現し続けるため、明確に終了させる。
+ // 内部盤面の最上段（22段目・y=0）にミノが固定されたらトップアウト。
+ // 表示は下側20段のみだが、上の2段も内部判定に使う。
  if(lockedCells.some(([,y])=>y<=0)){s.over=true;if(isCpu){cpuAnimating=false;cpuPlan=null;}return;}
  const tspin=isTSpin(s);lockedCells.forEach(([x,y])=>{if(y>=0&&y<H)s.board[y][x]=C[s.active.type]});
  let n=0;for(let y=H-1;y>=0;y--)if(s.board[y].every(Boolean)){s.board.splice(y,1);s.board.unshift(Array(W).fill(null));n++;y++;}
@@ -1764,7 +1764,7 @@ function cpuStep(){
  cpuAnimating=false;cpuPlan=null;lock(cpu,true);render();
 }
 function cpuMove(){cpuBeginTurn()}
-function loop(t){if(!g||paused||!$("game").classList.contains("active"))return;pollGamepads();if(!last)last=t;const rawDt=Math.max(0,t-last);let dt=Math.min(100,rawDt);last=t;const onlineTetris=(mode==="onlineBattle"||mode==="online40");if(mode!=="onlineSpectator"){if(!g.active&&!g.over)spawn(g);fall+=dt;}if((mode==="survival"||(mode==="onlineBattle"&&onlineSurvivalMode))&&!g.over){if(mode==="onlineBattle")onlineSurvivalClock+=rawDt;else survivalClock+=dt;const interval=Math.max(2200,9000-g.level*420);let safety=0;while((mode==="onlineBattle"?onlineSurvivalClock:survivalClock)>=interval&&safety++<4){if(mode==="onlineBattle")onlineSurvivalClock-=interval;else survivalClock-=interval;addGarbage(g,1);sound(145,.12,"sawtooth",.035);showOnlineCombatFx("send",1);if(g.over){$("stateLabel").textContent="サバイバル失敗！";break;}if(mode==="onlineBattle")publishOnlineState(true);}}if(mode!=="onlineSpectator"){let gravityInterval=(onlineCrossMode&&onlineLocalGameType==="tetris")?800:Math.max(100,800-(g.level-1)*55),gravitySteps=0;let gravityClock=fall;while(gravityClock>=gravityInterval&&gravitySteps<8&&!g.over){gravityClock-=gravityInterval;gravitySteps++;let p={...g.active,y:g.active.y+1};if(valid(g,p)){g.active=p;g.lockTimer=0;record("fall")}else{gravityClock=0;break;}gravityInterval=Math.max(100,800-(g.level-1)*55);}fall=gravityClock;if(onlineTetris)onlineGravityClock=gravityClock;if(gravitySteps===8&&gravityClock>gravityInterval*8){if(onlineTetris)onlineGravityClock=gravityInterval*8;else fall=gravityInterval*8;}
+function loop(t){if(!g||paused||!$("game").classList.contains("active"))return;if(!last)last=t;const rawDt=Math.max(0,t-last);let dt=Math.min(100,rawDt);last=t;const onlineTetris=(mode==="onlineBattle"||mode==="online40");if(mode!=="onlineSpectator"){if(!g.active&&!g.over)spawn(g);fall+=dt;}if((mode==="survival"||(mode==="onlineBattle"&&onlineSurvivalMode))&&!g.over){if(mode==="onlineBattle")onlineSurvivalClock+=rawDt;else survivalClock+=dt;const interval=Math.max(2200,9000-g.level*420);let safety=0;while((mode==="onlineBattle"?onlineSurvivalClock:survivalClock)>=interval&&safety++<4){if(mode==="onlineBattle")onlineSurvivalClock-=interval;else survivalClock-=interval;addGarbage(g,1);sound(145,.12,"sawtooth",.035);showOnlineCombatFx("send",1);if(g.over){$("stateLabel").textContent="サバイバル失敗！";break;}if(mode==="onlineBattle")publishOnlineState(true);}}if(mode!=="onlineSpectator"){let gravityInterval=(onlineCrossMode&&onlineLocalGameType==="tetris")?800:Math.max(100,800-(g.level-1)*55),gravitySteps=0;let gravityClock=fall;while(gravityClock>=gravityInterval&&gravitySteps<8&&!g.over){gravityClock-=gravityInterval;gravitySteps++;let p={...g.active,y:g.active.y+1};if(valid(g,p)){g.active=p;g.lockTimer=0;record("fall")}else{gravityClock=0;break;}gravityInterval=Math.max(100,800-(g.level-1)*55);}fall=gravityClock;if(onlineTetris)onlineGravityClock=gravityClock;if(gravitySteps===8&&gravityClock>gravityInterval*8){if(onlineTetris)onlineGravityClock=gravityInterval*8;else fall=gravityInterval*8;}
  if(isGrounded(g)){g.lockTimer=(g.lockTimer||0)+dt;if(g.lockTimer>=LOCK_DELAY_MS){lock(g);}}else{g.lockTimer=0;}}
 if(mode==="onlineBattle"||mode==="online40"){if(Date.now()-onlineLastPublish>80)publishOnlineState();if(mode==="online40"&&g.lines>=40)finishOnlineMatch(true,"40 LINEを先に達成しました。");if(g.over&&!onlineResultWritten)finishOnlineMatch(false,"ゲームオーバーになりました。");}
 if(mode==="cpu40"||mode==="cpuBattle"){cpuClock+=dt;if(!cpuAnimating&&cpuClock>getChar(selectedChar2).delay){cpuClock=0;cpuMove()}if(cpuAnimating){cpuActionClock+=dt;if(cpuActionClock>Math.max(96,getChar(selectedChar2).delay/4)){cpuActionClock=0;cpuStep()}}if(mode==="cpu40"?(g.over||cpu.over||g.lines>=40||cpu.lines>=40):(g.over||cpu.over)){paused=true;let msg=g.over?"CPUの勝ち！":cpu.over?"あなたの勝ち！":g.lines>=40?"あなたの勝ち！":"CPUの勝ち！";$("matchState").textContent=msg;$("stateLabel").textContent=msg;showCpuResult(msg.startsWith("あなたの勝ち")||msg.startsWith("YOU"));if(storyBattleActive)storyBattleResult(msg.startsWith("あなたの勝ち")||msg.startsWith("YOU"));sound(600,.25,"triangle",.05);speakEvent(g.over?"lose":"win",selectedChar1)}}if(mode==="endless40"&&g.lines>=40){paused=true;$("stateLabel").textContent="40 LINE CLEAR！";sound(900,.3,"triangle",.05);submitSoloRankingForCurrent()}if(g.over&&mode!=="cpu40"&&mode!=="cpuBattle"&&mode!=="onlineBattle"&&mode!=="online40"){$("stateLabel").textContent=mode==="survival"?"サバイバル失敗！":"ゲームオーバー";sound(130,.3,"sawtooth",.04);paused=true;speakEvent("lose",selectedChar1);submitSoloRankingForCurrent()}render();if(!paused)raf=requestAnimationFrame(loop)}
@@ -1920,10 +1920,10 @@ function duoAct(player,act){let s=player===1?duo1:duo2;if(!s||s.over||duoPaused|
 function duoLock(s,player){const locked=cells(s.active);if(locked.some(([,y])=>y<=0)){s.over=true;return;}let cleared=0;locked.forEach(([x,y])=>{if(y>=0&&y<H)s.board[y][x]=C[s.active.type]});for(let y=H-1;y>=0;y--)if(s.board[y].every(Boolean)){s.board.splice(y,1);s.board.unshift(Array(W).fill(null));cleared++;y++}s.lines+=cleared;s.score+=([0,100,300,500,800][cleared]||0);const perfect=cleared>0&&s.board.every(row=>row.every(cell=>!cell));const difficult=cleared>0&&cleared>=4;if(difficult){s.b2bCount=(s.b2bCount||0)+1;s.b2b=true;}else if(cleared>0){s.b2b=false;s.b2bCount=0;}const b2bBonus=difficult&&s.b2bCount>1?1:0;const attack=(cleared>=4?4:cleared===3?2:cleared===2?1:0)+(perfect?10:0)+b2bBonus;applyPendingGarbage(s);spawn(s);if(attack){let target=player===1?duo2:duo1;queueGarbage(target,attack)}}
 function duoRender(){if(!duo1||!duo2)return;drawBoard($("duoBoard1"),duo1,true);drawBoard($("duoBoard2"),duo2,true);renderGarbageMeter("duoGarbageMeter1",duo1.pendingGarbage);renderGarbageMeter("duoGarbageMeter2",duo2.pendingGarbage);mini($("duoHold1"),duo1.hold);mini($("duoHold2"),duo2.hold);[ [duo1,"duoNext1"],[duo2,"duoNext2"] ].forEach(([st,id])=>{let el=$(id);el.innerHTML="";st.q.slice(0,3).forEach(t=>{let d=document.createElement("div");d.className="nextItem";el.append(d);mini(d,t)})});$("duoLines1").textContent=duo1.lines;$("duoLines2").textContent=duo2.lines}
 function duoLoop(t){if(!$("duoGame").classList.contains("active")||duoPaused)return;if(!duoLast)duoLast=t;let dt=Math.min(80,t-duoLast);duoLast=t;duoFall1+=dt;duoFall2+=dt;let speed1=Math.max(100,800-(duo1.level-1)*55),speed2=Math.max(100,800-(duo2.level-1)*55);if(duoFall1>=speed1){duoFall1=0;let q={...duo1.active,y:duo1.active.y+1};if(valid(duo1,q))duo1.active=q;else duoLock(duo1,1)}if(duoFall2>=speed2){duoFall2=0;let q={...duo2.active,y:duo2.active.y+1};if(valid(duo2,q))duo2.active=q;else duoLock(duo2,2)}
- pollGamepads();if(duo1.over||duo2.over){duoWinner=true;$("duoStatus").textContent=duo1.over?(duo2.over?"引き分け":"2Pの勝ち！"):"1Pの勝ち！"}duoRender();if(!duoWinner)raf=requestAnimationFrame(duoLoop)}
+ if(duo1.over||duo2.over){duoWinner=true;$("duoStatus").textContent=duo1.over?(duo2.over?"引き分け":"2Pの勝ち！"):"1Pの勝ち！"}duoRender();if(!duoWinner)raf=requestAnimationFrame(duoLoop)}
 // Gamepad polling runs once per animation frame. DAS/ARR repeat is handled here
 // instead of setInterval so held directions stay in sync with the render loop.
-const PAD_DAS=45, PAD_ARR=28, PAD_SOFT_DROP=28;
+const PAD_DAS=150, PAD_ARR=45, PAD_SOFT_DROP=45;
 function pollGamepads(){
  if(controlCaptureActive()||$("controlHelpModal")?.classList.contains("show"))return;
  if(!navigator.getGamepads)return;
@@ -1960,6 +1960,7 @@ function pollGamepads(){
  }
  Object.keys(gamepadPrev).forEach(k=>{const index=Number(k.split(":")[0]);if(!pads[index]||pads[index].connected===false)delete gamepadPrev[k]});
 }
+setInterval(pollGamepads,8); // ゲームループの描画負荷と切り離して高頻度で入力を拾う。
 function duoTogglePause(){duoPaused=!duoPaused;$("duoPause").textContent=duoPaused?"再開":"一時停止";if(!duoPaused){duoLast=0;raf=requestAnimationFrame(duoLoop)}}
 function readPreviewPositions(){let hold="top",next="top";try{hold=localStorage.getItem("puzzleStudio_holdPosition")||"top";next=localStorage.getItem("puzzleStudio_nextPosition")||"top";if(next==="right")hold="left";}catch(e){}return{hold,next};}
 function positionGridCell(pos,used){const base={top:[2,1],left:[1,2],right:[3,2],bottom:[2,3]};let [col,row]=base[pos]||base.top;const key=col+":"+row;if(used.has(key)){if(row===2)row=used.has(col+":1")?3:1;else row=row===1?3:1;}used.add(col+":"+row);return[col,row];}

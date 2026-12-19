@@ -2773,7 +2773,20 @@ setLayout();
  const fallbackActions={
   gameStartBtn:()=>show("mainMenu"),
   soloBtn:()=>show("soloMenu"),
+  soloCpuBtn:()=>show("cpuMenu"),
+  soloEndlessBtn:()=>show("endlessMenu"),
+  soloPuyoBtn:()=>show("puyoMenu"),
+  soloPanelBtn:()=>panelStart(false),
+  soloPanelVsBtn:()=>panelStart(true),
+  soloRecordBtn:()=>requestMode("record"),
+  soloFreeBtn:()=>requestMode("free"),
+  soloActiveBtn:()=>requestMode("active"),
+  soloShapeActiveBtn:()=>requestMode("shapeActive"),
   soloSurvivalBtn:()=>requestMode("survival"),
+  puyoEndlessBtn:()=>puyoStart("endless"),
+  puyoIceBtn:()=>puyoStart("ice"),
+  puyoRecordBtn:()=>puyoStart("record"),
+  puyoVsSoonBtn:()=>puyoStart("vs"),
   race40Btn:()=>requestMode("cpu40"),
   battleBtn:()=>requestMode("cpuBattle"),
   endlessClassicBtn:()=>requestMode("endless"),
@@ -2792,7 +2805,12 @@ setLayout();
   internetBackBtn:()=>show("mainMenu"),
   cpuBackBtn:()=>show("soloMenu"),
   endlessBackBtn:()=>show("soloMenu"),
-  charBackBtn:()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu");}
+  charBackBtn:()=>{if(pendingMode==="duo")show("mainMenu");else if(pendingMode==="cpu40"||pendingMode==="cpuBattle")show("cpuMenu");else if(pendingMode==="endless"||pendingMode==="endless40")show("endlessMenu");else show("soloMenu");},
+  panelRestartBtn:()=>panelStart(panelVs),
+  panelPauseBtn:()=>panelTogglePause(),
+  panelHomeBtn:()=>{panelPaused=true;show("soloMenu");},
+  freeClear:()=>{free=empty();drawFree();},
+  freeSave:()=>download({kind:"PuzzleStudioFreeBoard",board:free},"puzzle-studio-board.json")
  };
  document.addEventListener("click",e=>{
   const button=e.target?.closest?.("button[id]");

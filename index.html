@@ -205,6 +205,30 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
  .outfitPreviewIllustrated{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;min-height:150px;border:1px solid #ffffff70;background-image:radial-gradient(circle at 50% 28%,#ffffffa8,transparent 42%),linear-gradient(145deg,#ffffff22,#00000022)}.outfitPreviewIllustrated .outfitPreviewCharacter{font-size:56px;filter:drop-shadow(0 5px 3px #0004);z-index:1}.outfitPreviewIllustrated .outfitPreviewGlow{position:absolute;width:82px;height:82px;border-radius:50%;background:#fff7;filter:blur(8px);top:20px}.outfitPreviewIllustrated .outfitPreviewClothes{position:absolute;bottom:12px;width:76%;height:66px;object-fit:contain;filter:drop-shadow(0 4px 3px #0005)}.outfitPreviewIllustrated small{position:absolute;bottom:5px;left:6px;right:6px;text-align:center;font-weight:900;color:#fff;text-shadow:0 2px 4px #0009;z-index:2}
 
 @media(max-width:420px){.outfitShopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* PC・大画面向け着せ替え表示 */
+@media (min-width: 900px){
+ main:has(#shopMenu.active){max-width:1240px;padding:22px 28px}
+ #shopMenu.active .panel{padding:20px 24px}
+ #shopMenu.active .outfitShop{padding:20px 22px}
+ #shopMenu.active .outfitShopGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ #shopMenu.active .outfitShopCard{padding:14px;border-radius:15px}
+ #shopMenu.active .outfitPreview{height:clamp(280px,27vw,360px);border-radius:12px}
+ #shopMenu.active .outfitPreviewBase,#shopMenu.active .outfitPreviewOverlay{object-fit:contain;object-position:center bottom}
+ #shopMenu.active .outfitShopCard>b{font-size:16px;margin:9px 0}
+ #shopMenu.active .outfitShopCard small{font-size:13px;line-height:1.55;min-height:0;margin-top:4px}
+ #shopMenu.active .outfitShopCard button{font-size:14px;padding:11px;margin-top:12px}
+ #shopMenu.active .outfitCharacterHeading{padding:12px 14px}
+ #shopMenu.active .outfitCharacterThumb,#shopMenu.active .outfitCharacterEmoji{width:54px;height:54px}
+ #shopMenu.active .outfitCharacterHeading b{font-size:18px}
+}
+@media (min-width: 1300px){
+ #shopMenu.active .outfitShopGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+ #shopMenu.active .outfitPreview{height:340px}
+}
+@media (min-width: 900px) and (max-width: 1100px){
+ #shopMenu.active .outfitShopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
  .settingsCategoryTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.settingsTab{background:#6b4b2b;color:#fff;border:2px solid #d9a64c;border-radius:10px;padding:12px;font-weight:800}.settingsTab.active{background:#f0bd58;color:#402812}
 .xpProgressCard{margin:10px 0 14px;padding:14px}.xpProgressHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.xpProgressHeading strong{font-variant-numeric:tabular-nums}.xpProgressTrack{height:14px;border-radius:999px;background:rgba(120,130,150,.22);overflow:hidden;border:1px solid rgba(120,130,150,.28)}.xpProgressFill{height:100%;width:0;background:linear-gradient(90deg,#65b7ff,#8bdb9a);border-radius:999px;transition:width .25s ease}.xpProgressCard .note{margin:8px 0 0}
 

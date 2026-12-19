@@ -1376,7 +1376,7 @@ function cells(p){
  return a.map(([x,y])=>[Math.round(x)+p.x,Math.round(y)+p.y]);
 }
 function valid(s,p){return cells(p).every(([x,y])=>x>=0&&x<W&&y<H&&(y<0||!s.board[y][x]))}
-function spawn(s){s.active=make(s.q.shift());s.q.push(next(s));s.holdUsed=false;s.lockTimer=0;s.lockResets=0;if(!valid(s,s.active))s.over=true}
+function spawn(s){s.active=make(s.q.shift());s.q.push(next(s));s.holdUsed=false;s.lockTimer=0;s.lockResets=0;if(s.board[0].some(Boolean)||!valid(s,s.active))s.over=true}
 function initState(s,queueSize=5){s.board=empty();s.bag=[];s.q=[];for(let i=0;i<queueSize;i++)s.q.push(next(s));s.hold=null;s.holdUsed=false;s.score=0;s.lines=0;s.level=1;s.over=false;spawn(s)}
 function generateActiveTerrain(s){
  s.board=empty();
@@ -1531,6 +1531,8 @@ function lock(s,isCpu=false){
  // 表示は下側20段のみだが、上の2段も内部判定に使う。
  if(lockedCells.some(([,y])=>y<=0)){s.over=true;if(isCpu){cpuAnimating=false;cpuPlan=null;}return;}
  const tspin=isTSpin(s);lockedCells.forEach(([x,y])=>{if(y>=0&&y<H)s.board[y][x]=C[s.active.type]});
+ // 22段目（内部盤面の最上段 y=0）にブロックが残った時点で即トップアウト。
+ if(s.board[0].some(Boolean)){s.over=true;if(isCpu){cpuAnimating=false;cpuPlan=null;}return;}
  let n=0;for(let y=H-1;y>=0;y--)if(s.board[y].every(Boolean)){s.board.splice(y,1);s.board.unshift(Array(W).fill(null));n++;y++;}
  // RENは連続してラインを消した回数。3REN目から攻撃が発生する。
  let renAttack=0;if(n>0){s.ren=(s.ren||0)+1;s.maxRen=Math.max(s.maxRen||0,s.ren);if(s.ren>=3)renAttack=Math.min(4,1+Math.floor((s.ren-3)/2));}else{s.ren=0;}
@@ -1589,10 +1591,10 @@ function isTSpin(s){
  }
  return count>=3;
 }
-function playerAct(a){if(!g||g.over||paused||mode==="free"||mode==="onlineSpectator")return;if(mirrorActive&&mirrorGameType==="tetris"){if(a==="left")a="right";else if(a==="right")a="left";}if(a==="left"||a==="right"||a==="down"){const wasGrounded=isGrounded(g);let p={...g.active,x:g.active.x+(a==="left"?-1:a==="right"?1:0),y:g.active.y+(a==="down"?1:0)};if(valid(g,p)){g.active=p;g.lastRotate=false;resetLockDelay(g,wasGrounded);if(a==="down")g.score++;record(a);sound(a==="down"?110:240,.035,"square",.018);render()}}
-if(a==="rotate"||a==="rotateCCW"){const wasGrounded=isGrounded(g);if(rotatePiece(g,a==="rotate"?1:-1)){resetLockDelay(g,wasGrounded);record(a);sound(390,.05,"sine",.025);render()}}
-if(a==="drop"){let n=0;while(valid(g,{...g.active,y:g.active.y+1})){g.active.y++;n++}g.score+=n*2;sound(95,.12,"triangle",.06);lock(g);render()}
-if(a==="hold"&&!g.holdUsed){let t=g.active.type;if(g.hold){g.active=make(g.hold);g.hold=t;g.lockTimer=0;g.lockResets=0}else{g.hold=t;spawn(g)}g.holdUsed=true;record(a);sound(330,.07,"sine",.03);render()}if(mode==="onlineBattle"||mode==="online40")publishOnlineState(true)}
+function playerAct(a){if(!g||g.over||paused||mode==="free"||mode==="onlineSpectator")return;if(mirrorActive&&mirrorGameType==="tetris"){if(a==="left")a="right";else if(a==="right")a="left";}if(a==="left"||a==="right"||a==="down"){const wasGrounded=isGrounded(g);let p={...g.active,x:g.active.x+(a==="left"?-1:a==="right"?1:0),y:g.active.y+(a==="down"?1:0)};if(valid(g,p)){g.active=p;g.lastRotate=false;resetLockDelay(g,wasGrounded);if(a==="down")g.score++;record(a);sound(a==="down"?110:240,.035,"square",.018);}}
+if(a==="rotate"||a==="rotateCCW"){const wasGrounded=isGrounded(g);if(rotatePiece(g,a==="rotate"?1:-1)){resetLockDelay(g,wasGrounded);record(a);sound(390,.05,"sine",.025);}}
+if(a==="drop"){let n=0;while(valid(g,{...g.active,y:g.active.y+1})){g.active.y++;n++}g.score+=n*2;sound(95,.12,"triangle",.06);lock(g);}
+if(a==="hold"&&!g.holdUsed){let t=g.active.type;if(g.hold){g.active=make(g.hold);g.hold=t;g.lockTimer=0;g.lockResets=0}else{g.hold=t;spawn(g)}g.holdUsed=true;record(a);sound(330,.07,"sine",.03);}if(mode==="onlineBattle"||mode==="online40")publishOnlineState(true)}
 function boardAfterPlacement(s,p){
  const b=s.board.map(r=>r.slice());
  cells(p).forEach(([x,y])=>{if(y>=0&&y<H)b[y][x]=1});
@@ -1917,13 +1919,13 @@ function duoAct(player,act){let s=player===1?duo1:duo2;if(!s||s.over||duoPaused|
  if(act==="hold"&&!s.holdUsed){let t=s.active.type;if(s.hold){s.active=make(s.hold);s.hold=t}else{s.hold=t;spawn(s)}s.holdUsed=true;}
  duoRender();
 }
-function duoLock(s,player){const locked=cells(s.active);if(locked.some(([,y])=>y<=0)){s.over=true;return;}let cleared=0;locked.forEach(([x,y])=>{if(y>=0&&y<H)s.board[y][x]=C[s.active.type]});for(let y=H-1;y>=0;y--)if(s.board[y].every(Boolean)){s.board.splice(y,1);s.board.unshift(Array(W).fill(null));cleared++;y++}s.lines+=cleared;s.score+=([0,100,300,500,800][cleared]||0);const perfect=cleared>0&&s.board.every(row=>row.every(cell=>!cell));const difficult=cleared>0&&cleared>=4;if(difficult){s.b2bCount=(s.b2bCount||0)+1;s.b2b=true;}else if(cleared>0){s.b2b=false;s.b2bCount=0;}const b2bBonus=difficult&&s.b2bCount>1?1:0;const attack=(cleared>=4?4:cleared===3?2:cleared===2?1:0)+(perfect?10:0)+b2bBonus;applyPendingGarbage(s);spawn(s);if(attack){let target=player===1?duo2:duo1;queueGarbage(target,attack)}}
+function duoLock(s,player){const locked=cells(s.active);if(locked.some(([,y])=>y<=0)){s.over=true;return;}let cleared=0;locked.forEach(([x,y])=>{if(y>=0&&y<H)s.board[y][x]=C[s.active.type]});if(s.board[0].some(Boolean)){s.over=true;return;}for(let y=H-1;y>=0;y--)if(s.board[y].every(Boolean)){s.board.splice(y,1);s.board.unshift(Array(W).fill(null));cleared++;y++}s.lines+=cleared;s.score+=([0,100,300,500,800][cleared]||0);const perfect=cleared>0&&s.board.every(row=>row.every(cell=>!cell));const difficult=cleared>0&&cleared>=4;if(difficult){s.b2bCount=(s.b2bCount||0)+1;s.b2b=true;}else if(cleared>0){s.b2b=false;s.b2bCount=0;}const b2bBonus=difficult&&s.b2bCount>1?1:0;const attack=(cleared>=4?4:cleared===3?2:cleared===2?1:0)+(perfect?10:0)+b2bBonus;applyPendingGarbage(s);spawn(s);if(attack){let target=player===1?duo2:duo1;queueGarbage(target,attack)}}
 function duoRender(){if(!duo1||!duo2)return;drawBoard($("duoBoard1"),duo1,true);drawBoard($("duoBoard2"),duo2,true);renderGarbageMeter("duoGarbageMeter1",duo1.pendingGarbage);renderGarbageMeter("duoGarbageMeter2",duo2.pendingGarbage);mini($("duoHold1"),duo1.hold);mini($("duoHold2"),duo2.hold);[ [duo1,"duoNext1"],[duo2,"duoNext2"] ].forEach(([st,id])=>{let el=$(id);el.innerHTML="";st.q.slice(0,3).forEach(t=>{let d=document.createElement("div");d.className="nextItem";el.append(d);mini(d,t)})});$("duoLines1").textContent=duo1.lines;$("duoLines2").textContent=duo2.lines}
 function duoLoop(t){if(!$("duoGame").classList.contains("active")||duoPaused)return;if(!duoLast)duoLast=t;let dt=Math.min(80,t-duoLast);duoLast=t;duoFall1+=dt;duoFall2+=dt;let speed1=Math.max(100,800-(duo1.level-1)*55),speed2=Math.max(100,800-(duo2.level-1)*55);if(duoFall1>=speed1){duoFall1=0;let q={...duo1.active,y:duo1.active.y+1};if(valid(duo1,q))duo1.active=q;else duoLock(duo1,1)}if(duoFall2>=speed2){duoFall2=0;let q={...duo2.active,y:duo2.active.y+1};if(valid(duo2,q))duo2.active=q;else duoLock(duo2,2)}
  if(duo1.over||duo2.over){duoWinner=true;$("duoStatus").textContent=duo1.over?(duo2.over?"引き分け":"2Pの勝ち！"):"1Pの勝ち！"}duoRender();if(!duoWinner)raf=requestAnimationFrame(duoLoop)}
 // Gamepad polling runs once per animation frame. DAS/ARR repeat is handled here
 // instead of setInterval so held directions stay in sync with the render loop.
-const PAD_DAS=150, PAD_ARR=45, PAD_SOFT_DROP=45;
+const PAD_DAS=150, PAD_ARR=80, PAD_SOFT_DROP=75;
 function pollGamepads(){
  if(controlCaptureActive()||$("controlHelpModal")?.classList.contains("show"))return;
  if(!navigator.getGamepads)return;
@@ -1960,7 +1962,8 @@ function pollGamepads(){
  }
  Object.keys(gamepadPrev).forEach(k=>{const index=Number(k.split(":")[0]);if(!pads[index]||pads[index].connected===false)delete gamepadPrev[k]});
 }
-setInterval(pollGamepads,8); // ゲームループの描画負荷と切り離して高頻度で入力を拾う。
+function gamepadInputFrame(){pollGamepads();requestAnimationFrame(gamepadInputFrame)}
+requestAnimationFrame(gamepadInputFrame); // Gamepad APIの更新タイミングに合わせて毎フレーム入力を取得。
 function duoTogglePause(){duoPaused=!duoPaused;$("duoPause").textContent=duoPaused?"再開":"一時停止";if(!duoPaused){duoLast=0;raf=requestAnimationFrame(duoLoop)}}
 function readPreviewPositions(){let hold="top",next="top";try{hold=localStorage.getItem("puzzleStudio_holdPosition")||"top";next=localStorage.getItem("puzzleStudio_nextPosition")||"top";if(next==="right")hold="left";}catch(e){}return{hold,next};}
 function positionGridCell(pos,used){const base={top:[2,1],left:[1,2],right:[3,2],bottom:[2,3]};let [col,row]=base[pos]||base.top;const key=col+":"+row;if(used.has(key)){if(row===2)row=used.has(col+":1")?3:1;else row=row===1?3:1;}used.add(col+":"+row);return[col,row];}

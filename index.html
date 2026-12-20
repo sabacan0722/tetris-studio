@@ -1936,7 +1936,7 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
 #rpgRoot .rpg-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}#rpgRoot .rpg-muted{color:#aab8c9;line-height:1.7}
 #rpgRoot #rpgViewport{height:min(62vh,560px);min-height:330px;border:1px solid #9d875c;border-radius:16px;overflow:hidden;position:relative;background:#9bbdce;}
 #rpgRoot #rpgViewport canvas{display:block;width:100%;height:100%}#rpgRoot .rpg-hud{position:absolute;left:12px;top:12px;background:#07111dcc;padding:10px 14px;border:1px solid #b59a65;border-radius:10px;pointer-events:none}
-#rpgRoot .rpg-controls{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}#rpgRoot .rpg-controls button{background:#101c2bcc;min-width:54px;padding:12px}
+#rpgRoot .rpg-controls{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}#rpgRoot .rpg-controls button{background:#101c2bcc;min-width:48px;padding:10px 8px}#rpgRoot #rpgTouchPad{position:absolute;left:12px;bottom:12px;display:grid;gap:4px;touch-action:none}#rpgRoot #rpgTouchPad>button{justify-self:center}#rpgRoot #rpgTouchPad>div{display:flex;gap:4px}#rpgRoot #rpgTouchPad button{width:43px;height:43px;padding:0;background:#101c2bcc;border-color:#d9c18b;touch-action:none;user-select:none}#rpgRoot #rpgStaminaHud{position:absolute;left:12px;top:88px;background:#07111dcc;border:1px solid #b59a65;border-radius:8px;padding:5px 9px;font-size:11px;color:#fff}
 #rpgRoot .rpg-dialog{position:absolute;left:5%;right:5%;bottom:12px;background:#101a2bee;border:1px solid #d4b875;border-radius:14px;padding:14px 18px;display:none}
 #rpgRoot .rpg-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 @media(max-width:600px){#rpgRoot .rpg-shell{padding:10px}#rpgRoot .rpg-panel{padding:15px}#rpgRoot #rpgViewport{height:58vh;min-height:300px}}
@@ -1972,10 +1972,10 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
   <section id="rpgSaveSelect" class="rpg-panel" style="display:none;margin-top:14px"><h2>セーブスロット</h2><div id="rpgSlots" class="rpg-slots"></div><div class="rpg-actions"><button class="secondary" id="rpgSaveBack">戻る</button></div></section>
   <section id="rpgWorld" style="display:none;margin-top:14px">
    <div id="rpgViewport"><div class="rpg-hud"><b id="rpgHudName">旅人</b><br><span id="rpgHudInfo">エルディア大陸 · はじまりの草原</span></div>
-    <div class="rpg-controls"><button id="rpgJump">跳ぶ</button><button id="rpgSprint">走る</button><button id="rpgTalk">調べる</button></div>
+    <div class="rpg-controls"><button id="rpgJump">跳ぶ</button><button id="rpgDodge">回避</button><button id="rpgSprint">走る</button><button id="rpgTalk">調べる</button></div><div id="rpgTouchPad" aria-label="移動操作"><button data-rpg-dir="forward">▲</button><div><button data-rpg-dir="left">◀</button><button data-rpg-dir="back">▼</button><button data-rpg-dir="right">▶</button></div></div><div id="rpgStaminaHud">STAMINA <span id="rpgStaminaValue">100</span>%</div>
     <div id="rpgDialogue" class="rpg-dialog"><b id="rpgSpeaker">？？？</b><p id="rpgLine" style="margin:7px 0 12px">ここから物語が始まる。</p><button id="rpgNextLine">次へ</button></div>
    </div>
-   <div class="rpg-panel" style="margin-top:12px"><div class="rpg-grid"><div><b>操作方法</b><p class="rpg-muted">WASD / 矢印キー：移動<br>Shift：ダッシュ<br>Space：ジャンプ<br>マウスドラッグ：カメラ回転</p></div><div><b>冒険の記録</b><p class="rpg-muted" id="rpgQuestText">メインクエスト：はじまりの草原を見渡す</p></div><div><b>セーブ</b><p class="rpg-muted">好きなタイミングで記録できます。</p><button id="rpgSaveNow">このスロットに保存</button></div></div><div class="rpg-actions"><button id="rpgBattleOpen">⚔ 戦闘テスト</button><button id="rpgGrowthOpen">育成・職業・装備</button><button id="rpgTownOpen">町・生活</button><button id="rpgStoryOpen">メインストーリー</button><button id="rpgLifeOpen">暮らし・冒険</button><button id="rpgOnlineOpen">オンライン広場</button><button class="secondary" id="rpgWorldMenu">RPGメニューへ</button><button class="secondary" id="rpgWorldExit">ゲームに戻る</button></div></div>
+   <div class="rpg-panel" style="margin-top:12px"><div class="rpg-grid"><div><b>操作方法</b><p class="rpg-muted">WASD / 矢印キー・左スティック：移動<br>Shift / Y：スタミナ消費ダッシュ<br>Space / A：ジャンプ　B：回避<br>右スティック・マウスドラッグ：カメラ回転<br>画面左の仮想パッド：タッチ移動</p></div><div><b>冒険の記録</b><p class="rpg-muted" id="rpgQuestText">メインクエスト：はじまりの草原を見渡す</p></div><div><b>セーブ</b><p class="rpg-muted">好きなタイミングで記録できます。</p><button id="rpgSaveNow">このスロットに保存</button></div></div><div class="rpg-actions"><button id="rpgBattleOpen">⚔ 戦闘テスト</button><button id="rpgGrowthOpen">育成・職業・装備</button><button id="rpgTownOpen">町・生活</button><button id="rpgStoryOpen">メインストーリー</button><button id="rpgLifeOpen">暮らし・冒険</button><button id="rpgOnlineOpen">オンライン広場</button><button class="secondary" id="rpgWorldMenu">RPGメニューへ</button><button class="secondary" id="rpgWorldExit">ゲームに戻る</button></div></div>
   </section>
  </div>
  <section id="rpgGrowth" style="display:none;position:fixed;inset:0;z-index:100000;background:#07101af5;color:#f4f0e6;overflow:auto;padding:16px;font-family:inherit">
@@ -1984,9 +1984,9 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
    <div class="rpg-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px">
     <div class="rpg-panel"><b id="rpgGrowthName">旅人</b><p>Lv.<strong id="rpgGrowthLevel">1</strong>　EXP <strong id="rpgGrowthXp">0</strong></p><label>職業<select id="rpgJobSelect" style="width:100%;padding:9px;background:#0b1727;color:white;border-radius:8px"><option>剣士</option><option>騎士</option><option>魔法使い</option><option>僧侶</option><option>弓使い</option><option>盗賊</option><option>召喚士</option></select></label><p class="rpg-muted" id="rpgJobDesc">バランスのよい近接職。</p></div>
     <div class="rpg-panel"><b>ステータス</b><div id="rpgStatList"></div><p>未使用ポイント：<strong id="rpgStatPoints">0</strong></p></div>
-    <div class="rpg-panel"><b>装備</b><div id="rpgEquipmentList"></div><p class="rpg-muted">装備は今後の町・宝箱・クラフトで入手できるように拡張。</p></div>
+    <div class="rpg-panel"><b>装備</b><div id="rpgEquipmentList"></div><p class="rpg-muted">レベルに応じて装備候補が増えます。選んだ装備は保存され、戦闘能力に反映されます。</p></div>
    </div>
-   <div class="rpg-panel" style="margin-top:12px"><b>職業スキル</b><div id="rpgSkillList" class="rpg-grid" style="margin-top:8px"></div></div>
+   <div class="rpg-panel" style="margin-top:12px"><b>職業スキルツリー</b><div id="rpgSkillList" class="rpg-grid" style="margin-top:8px"></div></div>
    <div class="rpg-actions"><button id="rpgGrowthSave">育成内容を保存</button></div>
   </div>
  </section>
@@ -2009,14 +2009,14 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
 (()=>{
  const root=document.getElementById('rpgRoot'); if(!root)return;
  const $=id=>document.getElementById(id); const panels=['rpgTitle','rpgCreate','rpgDifficulty','rpgSaveSelect','rpgWorld'];
- const key='puzzleStudioRpgSavesV1';let saves=JSON.parse(localStorage.getItem(key)||'[]');let currentSlot=0,hero=null,scene=null,camera=null,renderer=null,avatar=null,raf=0,keys={},yaw=0,pitch=.25,drag=null,velocityY=0,onGround=true,sprinting=false,dialogueStep=0;
+ const key='puzzleStudioRpgSavesV1';let saves=JSON.parse(localStorage.getItem(key)||'[]');let currentSlot=0,hero=null,scene=null,camera=null,renderer=null,avatar=null,raf=0,keys={},yaw=0,pitch=.25,drag=null,velocityY=0,onGround=true,sprinting=false,dialogueStep=0,stamina=100,dodgeUntil=0,lastPadMove={};
  function screen(id){panels.forEach(x=>$(x).style.display=x===id?'block':'none')}
  function open(){root.style.display='block';screen('rpgTitle');$('rpgContinue').disabled=!saves.some(Boolean)}
  function close(){root.style.display='none';stopWorld()}
  function saveList(){localStorage.setItem(key,JSON.stringify(saves));$('rpgContinue').disabled=!saves.some(Boolean)}
  function readHero(){return {name:$('rpgName').value.trim()||'旅人',gender:$('rpgGender').value,build:$('rpgBuild').value,hair:$('rpgHair').value,hairColor:$('rpgHairColor').value,eyeColor:$('rpgEyeColor').value,skin:$('rpgSkin').value,outfit:$('rpgOutfit').value,clothColor:$('rpgClothColor').value}}
  function begin(diff){hero=readHero();hero.difficulty=diff;hero.chapter='序章';hero.location='はじまりの草原';hero.xp=0;hero.level=1;hero.job='剣士';hero.statPoints=0;hero.stats={hp:120,mp:40,attack:15,defense:12,magic:10,speed:10,luck:5};hero.equipment=hero.equipment||{weapon:'旅人の剣',shield:'なし',head:'旅人のバンダナ',body:'旅人の服',arms:'革の手袋',legs:'旅人の靴',accessory1:'なし',accessory2:'なし'};hero.skills=['斬り払い'];currentSlot=Math.max(0,saves.findIndex(x=>!x));if(currentSlot<0)currentSlot=0;saves[currentSlot]={hero,updated:Date.now()};saveList();enterWorld()}
- function continueGame(){const i=saves.findIndex(Boolean);if(i<0)return;currentSlot=i;hero=saves[i].hero;enterWorld()}
+ function continueGame(){let i=-1;for(let n=0;n<saves.length;n++)if(saves[n]&&(!saves[i]||Number(saves[n].updated||0)>Number(saves[i].updated||0)))i=n;if(i<0)return;currentSlot=i;hero=saves[i].hero;enterWorld()}
  function drawSlots(){const box=$('rpgSlots');box.innerHTML='';for(let i=0;i<3;i++){const d=document.createElement('div');d.className='rpg-panel';const v=saves[i];d.innerHTML=`<b>スロット ${i+1}</b><p class="rpg-muted">${v?`${escapeHtml(v.hero.name)} · Lv.${v.hero.level} · ${escapeHtml(v.hero.difficulty)}<br>${new Date(v.updated).toLocaleString()}`:'データなし'}</p>`;const b=document.createElement('button');b.textContent=v?'このデータを開く':'空きスロット';b.disabled=!v;b.onclick=()=>{currentSlot=i;hero=saves[i].hero;enterWorld()};d.appendChild(b);box.appendChild(d)}}
  function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function saveCurrent(){if(!hero)return;saves[currentSlot]={hero:{...hero},updated:Date.now()};saveList();$('rpgSaveNow').textContent='保存しました';setTimeout(()=>$('rpgSaveNow').textContent='このスロットに保存',1300)}
@@ -2063,10 +2063,39 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
  const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.3),leather);pack.position.set(0,1.43,-.42);avatar.add(pack);
  avatar.position.set(0,0,8);scene.add(avatar);yaw=0;pitch=.25;
  const resize=()=>{if(!renderer)return;const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};window.addEventListener('resize',resize);renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(-.05,Math.min(.8,pitch+(e.clientY-drag.y)*.003));drag={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=null);
- let last=0;function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(avatar){let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp)dz-=1;if(keys.KeyS||keys.ArrowDown)dz+=1;if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const speed=(sprinting||keys.ShiftLeft?9:5)*dt;const sin=Math.sin(yaw),cos=Math.cos(yaw);avatar.position.x+=(dx*cos+dz*sin)*speed;avatar.position.z+=(-dx*sin+dz*cos)*speed;avatar.position.x=Math.max(-95,Math.min(95,avatar.position.x));avatar.position.z=Math.max(-95,Math.min(30,avatar.position.z));if(!onGround) {velocityY-=19*dt;avatar.position.y+=velocityY*dt;if(avatar.position.y<=0){avatar.position.y=0;velocityY=0;onGround=true}}const desired=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*-8,avatar.position.y+4+pitch*4,avatar.position.z+Math.cos(yaw)*8);camera.position.lerp(desired,.12);camera.lookAt(avatar.position.x,avatar.position.y+1.35,avatar.position.z)}renderer.render(scene,camera)}loop(0);
+ let last=0;function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(avatar){let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp)dz-=1;if(keys.KeyS||keys.ArrowDown)dz+=1;if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const wantsSprint=(sprinting||keys.ShiftLeft)&&stamina>0;stamina=Math.max(0,Math.min(100,stamina+(wantsSprint?-26:17)*dt));const speed=(wantsSprint?9:5)*(performance.now()<dodgeUntil?2.15:1)*dt;const staminaEl=$('rpgStaminaValue');if(staminaEl)staminaEl.textContent=Math.round(stamina);const sin=Math.sin(yaw),cos=Math.cos(yaw);avatar.position.x+=(dx*cos+dz*sin)*speed;avatar.position.z+=(-dx*sin+dz*cos)*speed;avatar.position.x=Math.max(-95,Math.min(95,avatar.position.x));avatar.position.z=Math.max(-95,Math.min(30,avatar.position.z));if(!onGround) {velocityY-=19*dt;avatar.position.y+=velocityY*dt;if(avatar.position.y<=0){avatar.position.y=0;velocityY=0;onGround=true}}const desired=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*-8,avatar.position.y+4+pitch*4,avatar.position.z+Math.cos(yaw)*8);camera.position.lerp(desired,.12);camera.lookAt(avatar.position.x,avatar.position.y+1.35,avatar.position.z)}renderer.render(scene,camera)}loop(0);
  }
   function stopWorld(){if(raf)cancelAnimationFrame(raf);raf=0;if(renderer){renderer.dispose();const c=renderer.domElement;if(c.parentNode)c.parentNode.removeChild(c);renderer=null}scene=null;camera=null;avatar=null}
  document.addEventListener('keydown',e=>{if(root.style.display==='block'){keys[e.code]=true;if(e.code==='Space'&&onGround&&panels[4]&&$('rpgWorld').style.display!=='none'){velocityY=7;onGround=false;e.preventDefault()}}});document.addEventListener('keyup',e=>keys[e.code]=false);
+ $('rpgDodge').onclick=()=>{if(stamina>=18){stamina-=18;dodgeUntil=performance.now()+260}};
+ const touchCodes={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'};
+ root.querySelectorAll('[data-rpg-dir]').forEach(btn=>{
+  const code=touchCodes[btn.dataset.rpgDir];if(!code)return;
+  const down=e=>{e.preventDefault();keys[code]=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}};
+  const up=e=>{e.preventDefault();keys[code]=false};
+  btn.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));
+ });
+ // Bluetooth / Switch Pro controller: left stick moves, right stick rotates camera, A jumps, B dodges, X interacts, Y sprints.
+ let padFrame=0;
+ function pollRpgPad(){
+  if(root.style.display==='block'&&$('rpgWorld').style.display!=='none'&&navigator.getGamepads){
+   let pads=[];try{pads=[...navigator.getGamepads()]}catch(_){}
+   const p=pads.find(x=>x&&x.connected);
+   if(p){
+    const ax=p.axes||[],bt=p.buttons||[],dead=.18;
+    const dirs={KeyA:(ax[0]||0)<-dead,KeyD:(ax[0]||0)>dead,KeyW:(ax[1]||0)<-dead,KeyS:(ax[1]||0)>dead};
+    Object.entries(dirs).forEach(([k,v])=>keys[k]=v);
+    if(Math.abs(ax[2]||0)>dead)yaw-=(ax[2]||0)*.045;
+    if(Math.abs(ax[3]||0)>dead)pitch=Math.max(-.05,Math.min(.8,pitch+(ax[3]||0)*.025));
+    if(bt[0]?.pressed&&!lastPadMove.jump){if(onGround){velocityY=7;onGround=false}}lastPadMove.jump=!!bt[0]?.pressed;
+    if(bt[1]?.pressed&&!lastPadMove.dodge&&stamina>=18){stamina-=18;dodgeUntil=performance.now()+260}lastPadMove.dodge=!!bt[1]?.pressed;
+    keys.ShiftLeft=!!bt[3]?.pressed;
+    if(bt[2]?.pressed&&!lastPadMove.talk){$('rpgTalk').click()}lastPadMove.talk=!!bt[2]?.pressed;
+   }else{['KeyA','KeyD','KeyW','KeyS','ShiftLeft'].forEach(k=>keys[k]=false);lastPadMove={}}
+  }
+  padFrame=requestAnimationFrame(pollRpgPad);
+ }
+ pollRpgPad();
 
  // ---- Stage 2: playable puzzle-RPG battle prototype ----
  const battle=$('rpgBattle'); let bType='puyo',bEnemy=180,bScore=0,bTime=30,bTimer=null,bBoard=[],bSelected=null,bParty=[
@@ -2086,10 +2115,12 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
   '召喚士':{desc:'召喚獣の力で戦う特殊職。',skills:[['小精霊召喚',1],['守護獣',5],['幻獣顕現',12]]}
  };
  const statNames={hp:'HP',mp:'MP',attack:'攻撃',defense:'防御',magic:'魔力',speed:'素早さ',luck:'運'};
- function ensureGrowth(){if(!hero)return;hero.stats=hero.stats||{hp:120,mp:40,attack:15,defense:12,magic:10,speed:10,luck:5};hero.job=hero.job||'剣士';hero.statPoints=hero.statPoints||0;hero.equipment=hero.equipment||{weapon:'旅人の剣',shield:'なし',head:'旅人のバンダナ',body:'旅人の服',arms:'革の手袋',legs:'旅人の靴',accessory1:'なし',accessory2:'なし'};hero.skills=hero.skills||[];}
- function growthOpen(){ensureGrowth();$('rpgGrowth').style.display='block';$('rpgGrowthName').textContent=hero.name;$('rpgGrowthLevel').textContent=hero.level;$('rpgGrowthXp').textContent=hero.xp;$('rpgJobSelect').value=hero.job;$('rpgJobDesc').textContent=jobInfo[hero.job].desc;$('rpgStatPoints').textContent=hero.statPoints;$('rpgStatList').innerHTML=Object.entries(statNames).map(([k,n])=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:5px 0"><span>${n}：<b>${hero.stats[k]}</b></span><button data-stat="${k}" ${hero.statPoints<=0?'disabled':''} style="padding:3px 10px">＋</button></div>`).join('');$('rpgEquipmentList').innerHTML=Object.entries({weapon:'武器',shield:'盾',head:'頭',body:'胴体',arms:'腕',legs:'脚',accessory1:'装飾品1',accessory2:'装飾品2'}).map(([k,n])=>`<p style="margin:5px 0">${n}：${escapeHtml(hero.equipment[k]||'なし')}</p>`).join('');renderSkills();$('rpgStatList').querySelectorAll('[data-stat]').forEach(b=>b.onclick=()=>{if(hero.statPoints<=0)return;hero.stats[b.dataset.stat]++;hero.statPoints--;growthOpen()});}
- function renderSkills(){const info=jobInfo[hero.job]||jobInfo['剣士'];$('rpgSkillList').innerHTML=info.skills.map(([name,lv])=>`<div class="rpg-panel"><b>${name}</b><p class="rpg-muted">解放Lv.${lv}</p><span>${hero.level>=lv?'解放済み':'未解放'}</span></div>`).join('');hero.skills=info.skills.filter(x=>hero.level>=x[1]).map(x=>x[0]);}
- function awardXp(amount){ensureGrowth();hero.xp=(hero.xp||0)+amount;let needed=hero.level*100;let gained=0;while(hero.xp>=needed){hero.xp-=needed;hero.level++;hero.statPoints+=5;hero.stats.hp+=12;hero.stats.mp+=5;hero.stats.attack+=2;hero.stats.defense+=2;gained++;needed=hero.level*100;}$('rpgHudName').textContent=hero.name+' · Lv.'+hero.level;if(gained)alert(`レベルアップ！ Lv.${hero.level}になったよ。ステータスポイントを${gained*5}獲得！`);}
+ const gearCatalog={weapon:[['旅人の剣',0,0],['鉄の長剣',3,3],['蒼晶の剣',7,8]],shield:[['なし',0,0],['木の盾',2,0],['守護騎士の盾',6,2]],head:[['旅人のバンダナ',0,0],['鉄兜',3,0],['星詠みの冠',2,5]],body:[['旅人の服',0,0],['チェインメイル',5,0],['白銀の鎧',9,2]],arms:[['革の手袋',0,1],['鉄の籠手',2,2],['魔導の腕輪',1,5]],legs:[['旅人の靴',0,1],['疾風のブーツ',1,4],['守護者の具足',4,2]],accessory1:[['なし',0,0],['力の指輪',3,0],['魔力の護符',0,4]],accessory2:[['なし',0,0],['生命の紋章',0,0],['幸運のお守り',1,1]]};
+ function ensureGrowth(){if(!hero)return;hero.stats=hero.stats||{hp:120,mp:40,attack:15,defense:12,magic:10,speed:10,luck:5};hero.job=hero.job||'剣士';hero.statPoints=hero.statPoints||0;hero.skillPoints=hero.skillPoints??Math.max(0,(hero.level||1)-1);hero.unlockedSkills=hero.unlockedSkills||[];hero.equipment=hero.equipment||{weapon:'旅人の剣',shield:'なし',head:'旅人のバンダナ',body:'旅人の服',arms:'革の手袋',legs:'旅人の靴',accessory1:'なし',accessory2:'なし'};hero.skills=hero.skills||[];}
+ function gearBonus(){ensureGrowth();let attack=0,defense=0,magic=0;Object.entries(gearCatalog).forEach(([slot,items])=>{const item=items.find(x=>x[0]===hero.equipment[slot]);if(item){attack+=item[1];defense+=item[2];if(slot==='head'||slot==='arms'||slot.startsWith('accessory'))magic+=item[2];}});return {attack,defense,magic};}
+ function growthOpen(){ensureGrowth();$('rpgGrowth').style.display='block';$('rpgGrowthName').textContent=hero.name;$('rpgGrowthLevel').textContent=hero.level;$('rpgGrowthXp').textContent=hero.xp;$('rpgJobSelect').value=hero.job;$('rpgJobDesc').textContent=jobInfo[hero.job].desc;$('rpgStatPoints').textContent=hero.statPoints;$('rpgStatList').innerHTML=Object.entries(statNames).map(([k,n])=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:5px 0"><span>${n}：<b>${hero.stats[k]}</b></span><button data-stat="${k}" ${hero.statPoints<=0?'disabled':''} style="padding:3px 10px">＋</button></div>`).join('');$('rpgEquipmentList').innerHTML=Object.entries({weapon:'武器',shield:'盾',head:'頭',body:'胴体',arms:'腕',legs:'脚',accessory1:'装飾品1',accessory2:'装飾品2'}).map(([k,n])=>{const options=gearCatalog[k].filter((g,i)=>hero.level>=1+i*3);return `<label style="display:block;margin:7px 0">${n}<select data-gear="${k}" style="width:100%;padding:8px;background:#0b1727;color:white;border:1px solid #63758d;border-radius:7px">${options.map(g=>`<option value="${g[0]}" ${hero.equipment[k]===g[0]?'selected':''}>${g[0]}（攻${g[1]} / 防${g[2]}）</option>`).join('')}</select></label>`}).join('')+`<p class="rpg-muted">装備ボーナス：攻撃 +${gearBonus().attack} / 防御 +${gearBonus().defense} / 魔力 +${gearBonus().magic}</p>`;renderSkills();$('rpgStatList').querySelectorAll('[data-stat]').forEach(b=>b.onclick=()=>{if(hero.statPoints<=0)return;hero.stats[b.dataset.stat]++;hero.statPoints--;growthOpen()});$('rpgEquipmentList').querySelectorAll('[data-gear]').forEach(sel=>sel.onchange=()=>{hero.equipment[sel.dataset.gear]=sel.value;growthOpen()});}
+ function renderSkills(){const info=jobInfo[hero.job]||jobInfo['剣士'];$('rpgSkillList').innerHTML=`<div class="rpg-panel" style="grid-column:1/-1"><b>スキルポイント：${hero.skillPoints}</b><p class="rpg-muted">レベルアップで1ポイント獲得。必要レベルに達したスキルを解放できます。</p></div>`+info.skills.map(([name,lv],i)=>{const unlocked=hero.unlockedSkills.includes(name);const can=hero.level>=lv&&!unlocked&&hero.skillPoints>0;return `<div class="rpg-panel"><b>${name}</b><p class="rpg-muted">解放Lv.${lv} ・ ${i===0?'基本技':i===1?'強化技':'奥義'}</p><span>${unlocked?'解放済み':hero.level<lv?'未解放':'ポイントで解放可能'}</span><button data-skill="${name}" ${can?'':'disabled'} style="width:100%;margin-top:7px">${unlocked?'習得済み':`習得（1pt）`}</button></div>`}).join('');$('rpgSkillList').querySelectorAll('[data-skill]').forEach(btn=>btn.onclick=()=>{const name=btn.dataset.skill;if(hero.skillPoints<=0||hero.unlockedSkills.includes(name))return;hero.skillPoints--;hero.unlockedSkills.push(name);hero.skills=hero.unlockedSkills.slice();growthOpen()});}
+ function awardXp(amount){ensureGrowth();hero.xp=(hero.xp||0)+amount;let needed=hero.level*100;let gained=0;while(hero.xp>=needed){hero.xp-=needed;hero.level++;hero.statPoints+=5;hero.skillPoints++;hero.stats.hp+=12;hero.stats.mp+=5;hero.stats.attack+=2;hero.stats.defense+=2;gained++;needed=hero.level*100;}$('rpgHudName').textContent=hero.name+' · Lv.'+hero.level;if(gained)alert(`レベルアップ！ Lv.${hero.level}になったよ。ステータスポイント${gained*5}、スキルポイント${gained}を獲得！`);}
  $('rpgJobSelect').addEventListener('change',e=>{ensureGrowth();hero.job=e.target.value;$('rpgJobDesc').textContent=jobInfo[hero.job].desc;renderSkills()});
  $('rpgGrowthOpen').onclick=growthOpen;$('rpgGrowthClose').onclick=()=>$('rpgGrowth').style.display='none';$('rpgGrowthSave').onclick=()=>{saveCurrent();$('rpgGrowth').style.display='none'};
  function battleOpen(){battle.style.display='block';$('rpgBattleSetup').style.display='block';$('rpgBattlePlay').style.display='none';$('rpgBattleResult').style.display='none';}
@@ -2247,14 +2278,45 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
  function addCompanion(st,name){if(!st.companions.includes(name))st.companions.push(name);}
  const lampNames=['森の灯火','水鏡の灯火','砂塵の灯火','風哭きの灯火','雷光の灯火','聖光の灯火'];
  const objectives=['リナとセインから異変の情報を集め、森へ向かう','黒霧の獣を退け、行方不明者の痕跡を探す','祠の封印を調べ、アリアの運命を決める','水鏡の街の水門を解き、神殿の灯火を探す','砂に埋もれた王国の記録と斥候カイルの目的を確かめる','風の民の信頼を得て、峠の灯火を守る','暴走する炉心を止め、工都の住民を救う','聖都の教団に隠された真実を明らかにする','黒曜迷宮で王の記憶と最後の灯火に向き合う','六つの灯火を集め、各地の協力者と最終作戦を立てる','灰冠城へ進み、王の意識と最後の選択に決着をつける'];
+ const exploration=[
+  {title:'鐘楼の屋根で朝焼けを見る',text:'鐘は鳴らない。それでも屋根から見える朝焼けは美しかった。リナは「また皆でこの景色を見よう」と小さく笑った。',gold:25},
+  {title:'森の薬草を採集する',text:'霧に侵されていない薬草を見つけた。セインは薬の調合に使えると喜び、旅の備えを整えた。',gold:30},
+  {title:'祠の壁画を写し取る',text:'壁画の隅に、六つの灯火を人々が囲む姿が描かれていた。王だけが力を持つのではない、という古い思想の痕跡だ。',gold:35},
+  {title:'水鏡の市場で聞き込みをする',text:'市場の人々は水門の異変だけでなく、神殿に続く古い排水路の存在も教えてくれた。',gold:40},
+  {title:'砂漠の旅人に水を分ける',text:'水筒の水を分けると、旅人は遺跡へ向かう安全な道を教えてくれた。小さな親切が道を開いた。',gold:45},
+  {title:'風の民の子どもたちと話す',text:'子どもたちは外の世界の話を聞きたがった。あなたの話に目を輝かせ、長老へ橋の修復を願い出ると約束した。',gold:45},
+  {title:'工都の壊れた街灯を直す',text:'予備部品で街灯を一つ復旧させた。帰宅する住民の足元に光が戻り、工都に希望の声が広がった。',gold:50},
+  {title:'聖都の広場で真実を語る',text:'人々はすぐには信じなかった。それでも記録を手に取る者が現れ、議論の輪が少しずつ広がっていった。',gold:50},
+  {title:'迷宮で仲間の記憶を守る',text:'幻に惑わされそうになった仲間の手を取り、互いの本当の思い出を語り合った。迷宮の霧がわずかに晴れた。',gold:55},
+  {title:'各地から届いた支援物資を整理する',text:'薬、食料、修理道具。各地の人々が少しずつ送ってくれた品は、あなたの旅が確かに誰かを救ってきた証だった。',gold:60},
+  {title:'灰冠城の記録室を調べる',text:'王の机には、誰かに宛てた未送信の手紙が残されていた。王もまた、最後まで誰かに理解してほしかったのかもしれない。',gold:65}
+ ];
  function renderJournal(st){
   const names=st.companions.length?st.companions.join('・'):'まだ加入していない';
   const lights=st.lights.length?st.lights.map(i=>lampNames[i]).join('・'):'まだ見つかっていない';
   const bondNames=Object.keys(st.bonds).filter(k=>st.bonds[k]>0);
   const bonds=bondNames.length?bondNames.map(k=>k+'（絆 '+st.bonds[k]+'）').join('・'):'仲間との絆イベントはこれから';
   const obj=st.completed?'メインストーリーをクリア。':(objectives[page]||'最終決戦へ向かう');
-  $('storyJournal').innerHTML='<b style="color:#e4cb8d">冒険日誌</b><p style="margin:5px 0"><b>現在の目的：</b>'+obj+'</p><p style="margin:5px 0"><b>仲間：</b>'+names+'</p><p style="margin:5px 0"><b>絆の記録：</b>'+bonds+'</p><p style="margin:5px 0"><b>集めた灯火：</b>'+lights+'（'+st.lights.length+'/6）</p>';
+  const episodeButtons=st.companions.map(n=>({name:n,done:!!(st.episodes&&st.episodes[n])})).filter(v=>!v.done).map(v=>'<button type="button" data-story-episode="'+v.name+'" style="margin:4px 5px 0 0">📖 '+v.name+'の個別エピソード</button>').join('');
+  const quests=[
+   {id:'luminous_missing',chapter:0,title:'消えた鐘守を探して',giver:'鐘楼の管理人ミレイ',desc:'鐘楼の裏手に残された灰色の足跡を追い、鐘守の手帳を見つける。',reward:45,detail:'手帳には「鐘の音が灰冠の紋様に吸い込まれた」と記されていた。ミレイは礼を述べ、古い旅費を渡した。'},
+   {id:'mizuka_water',chapter:3,title:'水鏡の街の清らかな水',giver:'井戸番のトウマ',desc:'水門の異常で濁った共同井戸。神殿の水路から浄化石を回収する。',reward:70,detail:'浄化石が井戸に沈められると、水は少しずつ澄み始めた。住民たちの安堵した声が広場に広がる。'},
+   {id:'sahar_memory',chapter:4,title:'砂に埋もれた旅人の記録',giver:'遺跡調査員ナディア',desc:'砂漠の遺跡に残る旅人の記録板を回収し、故郷を失った人々へ届ける。',reward:90,detail:'記録板には、災厄の前に避難した人々の行き先が刻まれていた。ナディアは希望を取り戻し、報酬を差し出した。'},
+   {id:'volt_core',chapter:6,title:'工都の予備炉心部品',giver:'整備士ガド',desc:'暴走事故で失われた予備炉心部品を工房跡から探し出す。',reward:110,detail:'部品を取り付けると、工都の灯りが一つずつ戻った。ガドはあなたの働きを称えた。'},
+   {id:'elcea_truth',chapter:7,title:'聖都に残された証言',giver:'元教団員エノ',desc:'教団の地下書庫から、灰冠の実験記録を探し出す。',reward:130,detail:'記録は民衆に公開され、灰冠を救済と信じていた人々も真実を知った。'},
+   {id:'bell_echo',chapter:8,title:'鐘楼に残る二つ目の音',giver:'鐘守見習いユノ',desc:'夜明け前だけ聞こえる二つ目の鐘。その音を追い、古い共鳴石を回収する。',reward:145,detail:'共鳴石に残っていたのは、鐘守たちが避難民を導いた最後の合図だった。ユノはその音を町の記録に残した。'},
+   {id:'lost_map',chapter:9,title:'灰冠城への隠し道',giver:'旅商人ベルド',desc:'城へ続く旧街道の地図を復元するため、三枚の地図片を集める。',reward:165,detail:'地図片を重ねると、城の地下水路へ続く道が浮かび上がった。ベルドは道をあなたに託した。'},
+   {id:'last_letter',chapter:10,title:'王へ届かなかった手紙',giver:'灰冠城の書記人形',desc:'玉座の間に残された手紙を読み、王が最後に守ろうとした約束を確かめる。',reward:200,detail:'手紙には、王が世界を支配する前に交わした小さな約束が記されていた。その言葉は最終決戦の記録に刻まれた。'}
+  ];
+  st.sideQuests=st.sideQuests||{};
+  const questHtml=quests.filter(q=>page>=q.chapter).map(q=>{const status=st.sideQuests[q.id]||'available';const label=status==='done'?'達成済み':status==='accepted'?'依頼を完了する':'依頼を受ける';return '<div style="padding:8px;margin:6px 0;background:#101d2d;border:1px solid #34465b;border-radius:9px"><b>'+q.title+'</b><small style="display:block;color:#aab8c9">依頼人：'+q.giver+' ・ 報酬 '+q.reward+'G</small><p style="margin:4px 0;font-size:13px">'+(status==='done'?q.detail:q.desc)+'</p><button type="button" data-story-quest="'+q.id+'" '+(status==='done'?'disabled':'')+'>'+label+'</button></div>';}).join('');
+  $('storyJournal').innerHTML='<b style="color:#e4cb8d">冒険日誌</b><p style="margin:5px 0"><b>現在の目的：</b>'+obj+'</p><p style="margin:5px 0"><b>仲間：</b>'+names+'</p><p style="margin:5px 0"><b>絆の記録：</b>'+bonds+'</p><p style="margin:5px 0"><b>集めた灯火：</b>'+lights+'（'+st.lights.length+'/6）</p><div style="margin-top:8px;border-top:1px solid #ffffff22;padding-top:8px"><b style="color:#e4cb8d">町の人々からの依頼</b><div>'+questHtml+'</div></div>'+(episodeButtons?'<div style="margin-top:8px;border-top:1px solid #ffffff22;padding-top:8px"><b style="color:#e4cb8d">仲間との物語</b><div>'+episodeButtons+'</div></div>':'');
  }
+ const companionEpisodes={
+  'アリア':{title:'アリア編「盾に刻まれた名前」',body:'夜の野営地。アリアは手入れをしていた盾を見つめている。盾の裏には、かすれた名前がいくつも刻まれていた。<br><br>「かつて私が率いた小隊の仲間たちです。灰冠の異変が起きた夜、私は撤退命令を伝えられなかった。守ると誓ったのに、彼らを置いてきてしまった」<br><br>彼女は初めて、騎士としての誇りの裏にある後悔を打ち明けた。',choices:[['過去を責めず、これから守る人々を一緒に考える','protect'],['失われた仲間の名前を記録し、必ず真実を探すと誓う','truth']]},
+  'セラ':{title:'セラ編「閉じた研究ノート」',body:'セラのテントから、深夜まで灯りが漏れていた。机には古い研究ノートと、破られたページが並んでいる。<br><br>「私は昔、灰冠の力を平和のために使えると信じていました。私の理論を信じた人が装置を動かし、その町の人々から感情が少しずつ失われたのです」<br><br>セラは震える手でノートを閉じる。「知識を捨てるのではなく、誰かを傷つけない使い方を見つけたい」',choices:[['研究を続けよう。ただし必ず仲間と検証しよう','clever'],['被害を受けた人々に会い、まず謝罪と記録を残そう','mercy']]},
+  'カイル':{title:'カイル編「帰れなかった故郷」',body:'砂漠の夜、カイルは星の位置を確かめながら、古びた小さな木札を握っていた。<br><br>「故郷の村が灰色の嵐に呑まれた日、俺は遺跡に潜っていて助かった。戻った時には誰もいなかった。だから原因を追ってきた。でも本当は、答えを知るのが怖かったんだ」<br><br>彼は木札をしまい、少しだけ笑った。「今は帰る場所がある。そう思ってもいいか？」',choices:[['ここが帰る場所だ。旅が終わっても仲間でいよう','bond'],['故郷の真相を一緒に調べ、記録を残そう','truth']]}
+ };
  function endingFor(st){
   const f=st.flags, choices=st.choices.map(v=>v.choice);
   const allCompanions=['アリア','セラ','カイル'].every(n=>st.companions.includes(n));
@@ -2275,8 +2337,15 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
   let st=storyOf(x);if(st.completed){renderEnding(st,x);return;}
   page=Math.max(0,Math.min(chapters.length-2,st.chapter||0));const c=chapters[page];
   $('storyChapter').textContent=c.title;$('storyProgress').textContent=c.tag;$('storyBar').style.width=((page+1)/(chapters.length-1)*100)+'%';$('storyScene').innerHTML=c.scene;renderJournal(st);
-  const battle=storyBattle(st,page);
-  $('storyScene').insertAdjacentHTML('beforeend',battlePanel(battle,page));
+  st.explored=st.explored||{};const ex=exploration[page];$('storyScene').insertAdjacentHTML('beforeend','<div class="rpg-panel" style="margin-top:10px;border-color:#8b7548"><b style="color:#e4cb8d">自由探索：'+ex.title+'</b><p>'+ex.text+'</p><button type="button" data-story-explore="'+page+'" '+(st.explored[page]?'disabled':'')+'>'+(st.explored[page]?'探索済み':'周辺を探索する（報酬 '+ex.gold+'G）')+'</button></div>');
+  const campLines={
+   'アリア':['鐘が鳴らない朝でも、人々を守る騎士の務めは変わりません。','あなたの背中を見ていると、もう一度誰かを信じてみたくなります。','封印を守ることだけが使命だと思っていました。でも今は、守る人々の笑顔を見たい。','水の流れは変えられても、誰かを思う気持ちは変わらないのですね。','過去の王国の過ちを知っても、今を生きる人々まで疑いたくはありません。','この峠を越えた先でも、私はあなたの盾になります。','守るべきものが多いほど、剣を振るう理由を忘れてはいけない。','正義を掲げる声が大きいほど、その陰で苦しむ人を見なければ。','恐怖の幻に負けそうでした。でも仲間の声が私を現実へ戻してくれた。','皆が集まってくれた。この絆を、最後の戦いで無駄にはしません。','ここまで来られたのは、あなたが一人ひとりの思いを聞いたからです。'],
+   'セラ':['鐘の異変は単なる魔力障害ではありません。誰かの意思が関わっているはずです。','結晶の反応を記録しました。焦らず調べれば、必ず原因に近づけます。','古代文字の解読が進みました。知識は独り占めせず、皆と共有したいです。','水門の仕組みは興味深いですね。街の暮らしを守る技術こそ研究する価値があります。','王国の記録には、発明者たちの迷いも残っています。歴史を単純な善悪で分けたくありません。','風の民の歌には、古い封印の手順が隠されているようです。','炉心を止める方法を見つけました。力だけでなく、使い方を考えるべきです。','救済という言葉で自由を奪うなら、それは本当の救いではありません。','記憶は痛みも含めてその人を形作ります。消すのではなく、受け止める方法を探したい。','各地の支援記録を整理しました。あなたの選択が人々をつないでいます。','灰冠の制御理論に一つだけ抜け道があります。誰か一人に全権を渡さないことです。'],
+   'カイル':['森の足跡を追えば、行方不明者の居場所が分かるかもしれません。','獣の動きには規則性がありました。次は奇襲を受けないよう警戒します。','この祠の古い罠は見抜けます。遺跡歩きなら任せてください。','市場の噂は侮れません。地図にない道ほど役に立つことがあります。','故郷を失った理由に近づいています。真実を知るのは怖いですが、逃げません。','橋の修理を手伝う子どもたちを見て、故郷の景色を思い出しました。','予備動力の場所を見つけました。危険な道でも、帰る場所があるなら進めます。','教団の裏口を調べました。民衆を巻き込まずに証拠を運び出せそうです。','幻の中で故郷の声が聞こえました。それでも、今ここにいる仲間を選びます。','各地の支援物資に、見覚えのある故郷の紋章がありました。','王の手紙を読んで、憎むだけでは分からないこともあると思いました。']
+  };
+  if(st.companions.length){st.campTalks=st.campTalks||{};const campHtml=st.companions.map(name=>{const done=!!st.campTalks[page+'_'+name];return '<button type="button" data-story-camp="'+name+'" '+(done?'disabled':'')+' style="margin:4px 5px 0 0">'+(done?'会話済み：':'話す：')+name+'</button>'}).join('');$('storyScene').insertAdjacentHTML('beforeend','<div class="rpg-panel" style="margin-top:10px;border-color:#6687a8"><b style="color:#b9d7f3">仲間との野営会話</b><p>戦いの前に仲間と言葉を交わそう。会話を重ねると絆が深まる。</p>'+campHtml+'<div id="storyCampLog" aria-live="polite"></div></div>');}
+  const battle=storyBattle(st,page,x.rec.hero.difficulty);
+  $('storyScene').insertAdjacentHTML('beforeend',battlePanel(battle,page,st));
   $('storyChoices').innerHTML=c.choices.map((v,i)=>`<button data-story-choice="${i}" ${battle.won?'':'disabled'} style="text-align:left;padding:12px">${v[0]}</button>`).join('');
   $('storyFlag').textContent=battle.won?'探索・戦闘を突破。物語の選択ができるよ。':'遺跡を進み、立ちはだかる敵を突破しよう。';
   $('storyContinue').disabled=true;$('storyContinue').textContent=page===chapters.length-2?'最終決戦へ':'次へ進む';selected=null;
@@ -2284,12 +2353,16 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
 
  const battleNames=['灰霧の追跡獣','祠の封印守り','水底の守護像','砂塵の双頭獣','峠の風喰らい','暴走した雷装兵','聖都の審問騎士','黒曜の記憶喰らい','灯火を狙う影','灰冠城の門番','灰冠の王'];
  const battleLore=['霧の中から獣が飛び出した。','古い祠の守護者が目を覚ました。','水底の神殿で石像が動き出す。','砂に埋もれた王国の番人が立ちはだかる。','峠を吹き抜ける風が獣の形を取った。','炉心の魔力で機械兵が暴走している。','聖堂の騎士が道を塞ぐ。','迷宮が記憶を喰らう怪物を生み出した。','六つの灯火に引き寄せられた影が現れた。','灰冠城の門を守る最後の番人。','王の意識が玉座の間で姿を現した。'];
- function storyBattle(st,n){
+ function storyBattle(st,n,difficulty='NORMAL'){
   st.battles=st.battles||{};
-  if(!st.battles[n])st.battles[n]={hp:110,mp:30,enemy: n===10?190:(n===8||n===9?145:85+n*5),maxEnemy:n===10?190:(n===8||n===9?145:85+n*5),potions:3,won:false,log:battleLore[n]};
-  return st.battles[n];
+  if(!st.battles[n]){const scale=({EASY:.78,NORMAL:1,HARD:1.28,HELL:1.62}[difficulty]||1);const enemyBase=n===10?190:(n===8||n===9?145:85+n*5);const hpBase=110;st.battles[n]={hp:Math.round(hpBase/scale),mp:30,enemy:Math.round(enemyBase*scale),maxEnemy:Math.round(enemyBase*scale),potions:3,won:false,assistUsed:false,log:battleLore[n]};}
+  const b=st.battles[n];if(typeof b.assistUsed!=='boolean')b.assistUsed=false;if(typeof b.bondArtUsed!=='boolean')b.bondArtUsed=false;
+  b.partyHp=b.partyHp||{};b.partyActions=b.partyActions||{};
+  st.companions.forEach(name=>{const role=companionRoles[name]||{hp:100};if(typeof b.partyHp[name]!=='number')b.partyHp[name]=role.hp;if(!b.partyActions[name])b.partyActions[name]='attack';});
+  return b;
  }
- function battlePanel(b,n){
+ const companionRoles={アリア:{job:'騎士',skill:'守護の盾',power:15,hp:125},セラ:{job:'魔導士',skill:'星屑の魔法',power:25,hp:85},カイル:{job:'斥候',skill:'急所射ち',power:22,hp:95}};
+ function battlePanel(b,n,st){
   const pct=Math.max(0,b.enemy/b.maxEnemy*100),hp=Math.max(0,b.hp/110*100);
   return `<div class="rpg-panel" style="margin-top:14px;border:1px solid #9b8152;background:linear-gradient(145deg,#17283b,#0a1421)">
    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#e8cb8a">探索戦闘：${battleNames[n]}</b><small>エリア ${n+1}/11</small></div>
@@ -2299,19 +2372,96 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
     <div><small>${battleNames[n]} HP ${b.enemy}/${b.maxEnemy}</small><div style="height:9px;background:#382b32;border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:#c76c65"></i></div><small>${b.won?'撃破済み':'敵の行動に注意'}</small></div>
    </div>
    <p style="margin:9px 0;color:#e5d5ae">${b.log}</p>
+   <div style="padding:8px 10px;border-radius:10px;background:#101d2d;margin:8px 0;color:#c9d7e8"><b>同行仲間：</b>${(st.companions.length?st.companions.join('・'):'まだ仲間はいない')}<small style="display:block;color:#9eafc2;margin-top:3px">各仲間の行動を選び、次のパズル攻撃に反映できます。</small>
+   ${st.companions.map(name=>{const role=companionRoles[name]||{job:'冒険者',skill:'固有攻撃',power:18,hp:100};const chp=Math.max(0,b.partyHp[name]??role.hp);return `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.8fr);gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #34465b"><div><b>${name}</b> <small>Lv.同行 / ${role.job}</small><div style="font-size:12px;color:#9fb0c4">HP ${chp}/${role.hp} ・ ${chp<=0?'戦闘不能':role.skill}</div></div><select data-story-party="${name}" ${chp<=0?'disabled':''} style="padding:7px;background:#0b1727;color:white;border:1px solid #63758d;border-radius:7px"><option value="attack" ${b.partyActions[name]==='attack'?'selected':''}>通常攻撃</option><option value="skill" ${b.partyActions[name]==='skill'?'selected':''}>固有スキル</option><option value="guard" ${b.partyActions[name]==='guard'?'selected':''}>防御</option><option value="heal" ${b.partyActions[name]==='heal'?'selected':''}>仲間を回復</option></select></div>`}).join('')}
+   </div>
    ${b.won?'<b style="color:#91d5a8">突破成功！物語の選択肢が解放されたよ。</b>':`<div class="rpg-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px">
     <button data-story-battle="attack">通常攻撃</button><button data-story-battle="skill" ${b.mp<10?'disabled':''}>強攻撃（MP10）</button>
     <button data-story-battle="guard">防御</button><button data-story-battle="potion" ${b.potions<1||b.hp>=110?'disabled':''}>薬を使う</button>
-   </div>`}
+    <button data-story-battle="assist" style="grid-column:1/-1" ${!st.companions.length||b.assistUsed||b.mp<5?'disabled':''}>仲間との連携攻撃（MP5・各戦闘1回）</button>
+    <button data-story-battle="bondArt" style="grid-column:1/-1;border-color:#d7b66d;background:linear-gradient(90deg,#59452b,#263b50)" ${st.companions.filter(name=>(st.bonds[name]||0)>=2).length<1||b.bondArtUsed||b.mp<8?'disabled':''}>絆の奥義（絆2以上・MP8・各戦闘1回）</button>
+   </div>
+   <div style="margin-top:12px;padding:10px;border-radius:12px;background:#0c1928;border:1px solid #52677e"><b style="color:#e8cb8a">パズル連携戦闘</b><p style="margin:4px 0 8px;color:#b8c7d8;font-size:12px">30秒間パズルに挑戦！スコアが高いほど4人パーティーの攻撃力が上がるよ。</p><div class="rpg-actions" style="display:flex;gap:6px;flex-wrap:wrap"><button data-story-puzzle="puyo">ぷよぷよ</button><button data-story-puzzle="tetris">テトリス</button><button data-story-puzzle="panel">パネルでポン</button></div><div id="storyPuzzleArea" style="margin-top:8px"></div></div>`}
   </div>`;
  }
+ let storyPuzzleTimer=null,storyPuzzleState=null;
+ function stopStoryPuzzle(){if(storyPuzzleTimer){clearInterval(storyPuzzleTimer);storyPuzzleTimer=null;}storyPuzzleState=null;}
+ function startStoryPuzzle(type){
+  stopStoryPuzzle();const area=$('storyPuzzleArea');if(!area)return;
+  const colors=['#e56b6f','#63a8df','#e7c45c','#75c98b'];
+  const stt={type,board:Array.from({length:36},()=>type==='tetris'?-1:Math.floor(Math.random()*4)),score:0,time:30,first:null,locked:false};storyPuzzleState=stt;
+  const label=type==='puyo'?'同じ色の隣接3個以上をタップ':type==='tetris'?'列をタップしてブロックを積み、横一列を消そう':'隣り合う2枚を選んで入れ替え、3個以上揃えよう';
+  area.innerHTML=`<div style="display:flex;justify-content:space-between;color:#e8cb8a;font-weight:bold"><span>${label}</span><span>残り <b id="storyPuzzleTime">30</b>秒</span><span>スコア <b id="storyPuzzleScore">0</b></span></div><div id="storyPuzzleGrid" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:390px;margin:8px auto"></div><button id="storyPuzzleFinish" style="width:100%;margin-top:6px">パズル終了・攻撃！</button>`;
+  const grid=$('storyPuzzleGrid');stt.render=()=>{grid.innerHTML='';stt.board.forEach((v,i)=>{const btn=document.createElement('button');btn.type='button';btn.dataset.puzzleCell=i;btn.style.cssText=`aspect-ratio:1;border:1px solid #ffffff55;border-radius:6px;background:${colors[v]};min-width:0;padding:0;${stt.first===i?'outline:3px solid white;':''}`;btn.textContent=type==='tetris'?'':(type==='puyo'?'●':'◆');grid.append(btn);});$('storyPuzzleScore').textContent=stt.score;};
+  stt.render();grid.onclick=ev=>{const cell=ev.target.closest('[data-puzzle-cell]');if(!cell||stt.locked)return;const i=+cell.dataset.puzzleCell;
+   if(type==='tetris'){const col=i%6;let row=5;while(row>=0&&stt.board[row*6+col]!==-1)row--;if(row<0)return;stt.board[row*6+col]=Math.floor(Math.random()*4);let cleared=0;for(let r=0;r<6;r++)if(stt.board.slice(r*6,r*6+6).every(v=>v>=0)){cleared++;stt.board.splice(r*6,6);stt.board.unshift(...Array(6).fill(-1));}stt.score+=cleared?cleared*100:2;
+   }else if(type==='puyo'){const target=stt.board[i];let stack=[i],group=[],seen=new Set();while(stack.length){const q=stack.pop();if(seen.has(q)||stt.board[q]!==target)continue;seen.add(q);group.push(q);const r=Math.floor(q/6),c=q%6;if(r)stack.push(q-6);if(r<5)stack.push(q+6);if(c)stack.push(q-1);if(c<5)stack.push(q+1);}if(group.length>=3){stt.score+=group.length*12;group.forEach(q=>stt.board[q]=Math.floor(Math.random()*4));}}
+   else {if(stt.first===null){stt.first=i;}else{const a=stt.first;stt.first=null;if(Math.abs(Math.floor(a/6)-Math.floor(i/6))+Math.abs(a%6-i%6)===1){[stt.board[a],stt.board[i]]=[stt.board[i],stt.board[a]];let matched=new Set();for(let r=0;r<6;r++)for(let c=0;c<6;c++){const v=stt.board[r*6+c];if(c<4&&v===stt.board[r*6+c+1]&&v===stt.board[r*6+c+2]){matched.add(r*6+c);matched.add(r*6+c+1);matched.add(r*6+c+2);}if(r<4&&v===stt.board[(r+1)*6+c]&&v===stt.board[(r+2)*6+c]){matched.add(r*6+c);matched.add((r+1)*6+c);matched.add((r+2)*6+c);}}if(matched.size){stt.score+=matched.size*10;matched.forEach(q=>stt.board[q]=Math.floor(Math.random()*4));}else{[stt.board[a],stt.board[i]]=[stt.board[i],stt.board[a]];}}}}
+   stt.render();};
+const finish=()=>{if(stt.locked)return;stt.locked=true;stopStoryPuzzle();const x=active();if(!x)return;const save=storyOf(x),b=storyBattle(save,page);let partyPower=0,guards=0,heals=[];save.companions.forEach(name=>{const role=companionRoles[name]||{power:18,hp:100};if((b.partyHp[name]??role.hp)<=0)return;const act=b.partyActions[name]||'attack';const bondBonus=Math.min(12,(save.bonds?.[name]||0)*2);if(act==='attack')partyPower+=role.power*.65+bondBonus;else if(act==='skill')partyPower+=role.power+12+bondBonus;else if(act==='guard'){guards++;partyPower+=4+Math.floor(bondBonus/2);}else if(act==='heal')heals.push(name);});
+   heals.forEach(name=>{const role=companionRoles[name]||{hp:100};const target=save.companions.find(n=>(b.partyHp[n]??(companionRoles[n]?.hp||100))<(companionRoles[n]?.hp||100));if(target){const max=(companionRoles[target]?.hp||100);b.partyHp[target]=Math.min(max,(b.partyHp[target]??max)+24);}});
+   const gear=(()=>{const h=x.rec.hero||{};const eq=h.equipment||{};const catalog={weapon:{'鉄の長剣':3,'蒼晶の剣':7},shield:{'木の盾':0,'守護騎士の盾':0},body:{'チェインメイル':0,'白銀の鎧':0}};return Object.values(eq).reduce((n,v)=>n+Object.values(catalog).reduce((m,o)=>m+(o[v]||0),0),0)})();const learned=(x.rec.hero?.unlockedSkills||[]).length;const damage=Math.max(10,Math.round(20+stt.score*.72+partyPower+gear+learned*3));b.enemy=Math.max(0,b.enemy-damage);b.log=`${type==='puyo'?'ぷよぷよ':type==='tetris'?'テトリス':'パネルでポン'}スコア ${stt.score}！仲間の行動を合わせて ${damage} ダメージ！`;
+   if(b.enemy<=0){b.won=true;b.log+=' '+battleNames[page]+'を撃破！';}else{const hit=Math.max(5,Math.floor(10+Math.random()*10));const heroHit=Math.max(2,hit-guards*2);b.hp=Math.max(0,b.hp-heroHit);const living=save.companions.filter(name=>(b.partyHp[name]??(companionRoles[name]?.hp||100))>0);if(living.length){const target=living[Math.floor(Math.random()*living.length)],role=companionRoles[target]||{hp:100};const ch= Math.max(2,Math.floor(hit*.55)-guards*2);b.partyHp[target]=Math.max(0,(b.partyHp[target]??role.hp)-ch);b.log+=` 敵の反撃！主人公に${heroHit}、${target}に${ch}ダメージ。`;if(b.partyHp[target]===0)b.log+=` ${target}は戦闘不能になった。`;}else b.log+=` 敵の反撃で主人公に${heroHit}ダメージ。`;}
+   saveStory(save,x);render();};
+  $('storyPuzzleFinish').onclick=finish;storyPuzzleTimer=setInterval(()=>{if(!storyPuzzleState)return;stt.time--;const t=$('storyPuzzleTime');if(t)t.textContent=stt.time;if(stt.time<=0)finish();},1000);
+ }
  root.addEventListener('click',e=>{
-  const action=e.target.closest('button[data-story-battle]');if(!action)return;
+  const btn=e.target.closest('button[data-story-explore]');if(!btn)return;
+  const x=active();if(!x)return;const st=storyOf(x),n=Number(btn.dataset.storyExplore),ex=exploration[n];if(!ex||n!==page)return;st.explored=st.explored||{};if(st.explored[n])return;
+  st.explored[n]=true;const h=x.rec.hero||(x.rec.hero={});h.gold=(Number(h.gold)||0)+ex.gold;st.flags.exploration=(st.flags.exploration||0)+1;saveStory(st,x);btn.disabled=true;btn.textContent='探索済み';$('storyFlag').textContent='探索完了！ '+ex.gold+'Gを獲得。';
+ });
+ root.addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-story-camp]');if(!btn)return;
+  const name=btn.dataset.storyCamp,x=active();if(!x)return;const st=storyOf(x);if(!st.companions.includes(name))return;
+  st.campTalks=st.campTalks||{};const id=page+'_'+name;if(st.campTalks[id])return;
+  const lines={
+   'アリア':['鐘が鳴らない朝でも、人々を守る騎士の務めは変わりません。','あなたの背中を見ていると、もう一度誰かを信じてみたくなります。','封印を守ることだけが使命だと思っていました。でも今は、守る人々の笑顔を見たい。','水の流れは変えられても、誰かを思う気持ちは変わらないのですね。','過去の王国の過ちを知っても、今を生きる人々まで疑いたくはありません。','この峠を越えた先でも、私はあなたの盾になります。','守るべきものが多いほど、剣を振るう理由を忘れてはいけない。','正義を掲げる声が大きいほど、その陰で苦しむ人を見なければ。','恐怖の幻に負けそうでした。でも仲間の声が私を現実へ戻してくれた。','皆が集まってくれた。この絆を、最後の戦いで無駄にはしません。','ここまで来られたのは、あなたが一人ひとりの思いを聞いたからです。'],
+   'セラ':['鐘の異変は単なる魔力障害ではありません。誰かの意思が関わっているはずです。','結晶の反応を記録しました。焦らず調べれば、必ず原因に近づけます。','古代文字の解読が進みました。知識は独り占めせず、皆と共有したいです。','水門の仕組みは興味深いですね。街の暮らしを守る技術こそ研究する価値があります。','王国の記録には、発明者たちの迷いも残っています。歴史を単純な善悪で分けたくありません。','風の民の歌には、古い封印の手順が隠されているようです。','炉心を止める方法を見つけました。力だけでなく、使い方を考えるべきです。','救済という言葉で自由を奪うなら、それは本当の救いではありません。','記憶は痛みも含めてその人を形作ります。消すのではなく、受け止める方法を探したい。','各地の支援記録を整理しました。あなたの選択が人々をつないでいます。','灰冠の制御理論に一つだけ抜け道があります。誰か一人に全権を渡さないことです。'],
+   'カイル':['森の足跡を追えば、行方不明者の居場所が分かるかもしれません。','獣の動きには規則性がありました。次は奇襲を受けないよう警戒します。','この祠の古い罠は見抜けます。遺跡歩きなら任せてください。','市場の噂は侮れません。地図にない道ほど役に立つことがあります。','故郷を失った理由に近づいています。真実を知るのは怖いですが、逃げません。','橋の修理を手伝う子どもたちを見て、故郷の景色を思い出しました。','予備動力の場所を見つけました。危険な道でも、帰る場所があるなら進めます。','教団の裏口を調べました。民衆を巻き込まずに証拠を運び出せそうです。','幻の中で故郷の声が聞こえました。それでも、今ここにいる仲間を選びます。','各地の支援物資に、見覚えのある故郷の紋章がありました。','王の手紙を読んで、憎むだけでは分からないこともあると思いました。']
+  };
+  const line=(lines[name]||[])[page]||'あなたと旅を続けられてよかった。最後まで一緒に進みましょう。';
+  st.campTalks[id]=true;st.bonds[name]=(st.bonds[name]||0)+1;saveStory(st,x);btn.disabled=true;btn.textContent='会話済み：'+name;
+  const log=$('storyCampLog');if(log){const p=document.createElement('p');p.style.cssText='margin:8px 0;padding:8px;background:#101d2d;border-radius:8px;line-height:1.8';p.innerHTML='<b style="color:#e4cb8d">'+name+'</b>「'+line+'」<small style="display:block;color:#9fc9a9">'+name+'との絆が深まった！（絆 +1）</small>';log.append(p);}
+  renderJournal(st);
+ });
+ root.addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-story-quest]');if(!btn)return;
+  const id=btn.dataset.storyQuest,x=active();if(!x)return;const st=storyOf(x);st.sideQuests=st.sideQuests||{};
+  const defs={luminous_missing:{title:'消えた鐘守を探して',reward:45,detail:'鐘守の手帳を見つけた。鐘の音が灰冠に吸い込まれた記録が残っている。'},mizuka_water:{title:'水鏡の街の清らかな水',reward:70,detail:'浄化石を届け、共同井戸の水を澄ませた。'},sahar_memory:{title:'砂に埋もれた旅人の記録',reward:90,detail:'旅人の記録板を回収し、遺跡調査員へ届けた。'},volt_core:{title:'工都の予備炉心部品',reward:110,detail:'予備炉心部品を見つけ、工都の復旧に貢献した。'},elcea_truth:{title:'聖都に残された証言',reward:130,detail:'地下書庫の実験記録を公開し、教団の嘘を明らかにした。'},bell_echo:{title:'鐘楼に残る二つ目の音',reward:145,detail:'共鳴石に残る避難誘導の合図を町の記録に残した。'},lost_map:{title:'灰冠城への隠し道',reward:165,detail:'地下水路へ続く隠し道を発見した。'},last_letter:{title:'王へ届かなかった手紙',reward:200,detail:'王が最後に守ろうとした約束を確かめた。'}};
+  const q=defs[id];if(!q||st.sideQuests[id]==='done')return;
+  if(st.sideQuests[id]!=='accepted'){st.sideQuests[id]='accepted';$('storyFlag').textContent='依頼を受注：'+q.title+'。依頼をもう一度選ぶと完了報告できます。';}
+  else{st.sideQuests[id]='done';const h=x.rec.hero||(x.rec.hero={});h.gold=(Number(h.gold)||0)+q.reward;st.flags.side_quest=(st.flags.side_quest||0)+1;$('storyScene').insertAdjacentHTML('beforeend','<div class="rpg-panel"><b style="color:#a8e6b0">サブクエスト達成：'+q.title+'</b><p>'+q.detail+'</p><p>報酬：'+q.reward+'G</p></div>');$('storyFlag').textContent='依頼達成！ '+q.reward+'Gを獲得。';}
+  saveStory(st,x);renderJournal(st);
+ });
+ root.addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-story-episode]');if(!btn)return;
+  const name=btn.dataset.storyEpisode,ep=companionEpisodes[name],x=active();if(!ep||!x)return;
+  const st=storyOf(x);st.episodes=st.episodes||{};if(st.episodes[name])return;
+  stopStoryPuzzle();selected=null;
+  $('storyScene').innerHTML='<small style="color:#d7c18a">COMPANION STORY</small><h3 style="color:#e4cb8d">'+ep.title+'</h3><p style="line-height:2">'+ep.body+'</p><p>あなたはどんな言葉をかける？</p>';
+  $('storyChoices').innerHTML=ep.choices.map((v,i)=>'<button data-story-episode-choice="'+name+'|'+i+'">'+v[0]+'</button>').join('');
+  $('storyContinue').disabled=true;$('storyContinue').textContent='本編に戻る';$('storyFlag').textContent=name+'との個別エピソード';
+ });
+ root.addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-story-episode-choice]');if(!btn)return;
+  const [name,index]=btn.dataset.storyEpisodeChoice.split('|'),ep=companionEpisodes[name],x=active();if(!ep||!x)return;
+  const st=storyOf(x);st.episodes=st.episodes||{};if(st.episodes[name])return;
+  const choice=ep.choices[Number(index)];if(!choice)return;
+  st.episodes[name]=true;st.bonds[name]=(st.bonds[name]||0)+2;st.flags[choice[1]]=(st.flags[choice[1]]||0)+1;
+  saveStory(st,x);$('storyScene').insertAdjacentHTML('beforeend','<p style="color:#a8e6b0;font-weight:bold">'+name+'との絆が深まった！ 絆 +2</p>');
+  $('storyChoices').innerHTML='';$('storyContinue').disabled=false;$('storyContinue').textContent='本編に戻る';$('storyFlag').textContent=name+'の個別エピソードを記録しました。';renderJournal(st);
+ });
+ root.addEventListener('change',e=>{const sel=e.target.closest('select[data-story-party]');if(!sel)return;const x=active();if(!x)return;const st=storyOf(x),b=storyBattle(st,page);b.partyActions[sel.dataset.storyParty]=sel.value;saveStory(st,x);});
+ root.addEventListener('click',e=>{const p=e.target.closest('button[data-story-puzzle]');if(p){startStoryPuzzle(p.dataset.storyPuzzle);return;}});
+ root.addEventListener('click',e=>{
+  const action=e.target.closest('button[data-story-battle]');if(!action)return;stopStoryPuzzle();
   const x=active();if(!x)return;const st=storyOf(x),b=storyBattle(st,page);if(b.won)return;
   const act=action.dataset.storyBattle;let dmg=0,guard=false;
   if(act==='attack'){dmg=18+Math.floor(Math.random()*9);b.log='あなたは間合いを詰めて攻撃！ '+dmg+' ダメージ。';}
   if(act==='skill'&&b.mp>=10){b.mp-=10;dmg=32+Math.floor(Math.random()*13);b.log='力を込めた一撃！ '+dmg+' ダメージ。';}
   if(act==='guard'){guard=true;b.log='守りを固めた。敵の反撃を軽減する。';}
+  if(act==='assist'&&st.companions.length&&!b.assistUsed&&b.mp>=5){b.mp-=5;b.assistUsed=true;dmg=22+st.companions.length*13+Math.floor(Math.random()*10);b.log=st.companions.join('・')+'と連携！息の合った連続攻撃で'+dmg+'ダメージ！';}
+  if(act==='bondArt'&&!b.bondArtUsed&&b.mp>=8){const bonded=st.companions.filter(name=>(st.bonds[name]||0)>=2);if(bonded.length){b.mp-=8;b.bondArtUsed=true;const bondTotal=bonded.reduce((sum,name)=>sum+(st.bonds[name]||0),0);dmg=38+bonded.length*12+Math.min(30,bondTotal*3)+Math.floor(Math.random()*9);b.log='【絆の奥義】'+bonded.join('・')+'の想いが重なった！光の連携技で'+dmg+'ダメージ！';}}
   if(act==='potion'&&b.potions>0&&b.hp<110){b.potions--;const heal=Math.min(35,110-b.hp);b.hp+=heal;b.log='薬を使い HPを'+heal+'回復した。';}
   b.enemy=Math.max(0,b.enemy-dmg);
   if(b.enemy<=0){b.won=true;b.log=battleNames[page]+'を撃破！道が開けた。';}
@@ -2331,7 +2481,7 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
   saveStory(st,x);selected=c[1];root.querySelectorAll('[data-story-choice]').forEach(y=>y.disabled=true);b.style.borderColor='#e2c477';$('storyContinue').disabled=false;$('storyFlag').textContent='選択を記録：'+c[0]+' ／ 仲間 '+st.companions.length+' 人';
  });
  $('storyContinue').addEventListener('click',()=>{
-  if(selected===null)return;let x=active();if(!x)return;let st=storyOf(x);
+  if(selected===null){render();$('storyContinue').textContent='次へ進む';return;}let x=active();if(!x)return;let st=storyOf(x);
   if(page<chapters.length-2){
    if(page>=2&&page<=7){const lamp=page-2;if(!st.lights.includes(lamp))st.lights.push(lamp);}
    st.chapter=page+1;saveStory(st,x);page++;render()
@@ -2339,7 +2489,7 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
   else renderEnding(st,x);
  });
  $('rpgStoryOpen')?.addEventListener('click',()=>{root.style.display='block';let x=active();page=Math.min(chapters.length-2,x?.rec.hero.story?.chapter||0);render()});
- $('rpgStoryClose')?.addEventListener('click',()=>root.style.display='none');
+ $('rpgStoryClose')?.addEventListener('click',()=>{stopStoryPuzzle();root.style.display='none';});
 })();
 </script>
 

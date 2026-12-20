@@ -2937,4 +2937,19 @@ if(!firstSetupDone){
 }
 $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>download({kind:"PuzzleStudioFreeBoard",board:free},"puzzle-studio-board.json");
 })();
+
+// Temporary input diagnostics: records click delivery, active screen, and runtime errors.
+(()=>{
+ const panel=document.createElement('div');panel.id='psInputDiag';
+ panel.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#111827;color:#fff;border:2px solid #facc15;border-radius:10px;padding:9px 11px;font:12px/1.45 monospace;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none;max-height:24vh;overflow:hidden;box-shadow:0 3px 16px #0009';
+ panel.textContent='入力診断：待機中';
+ const state={last:'まだボタン操作なし',error:'なし',screen:'不明'};
+ function paint(){const active=document.querySelector('.screen.active');state.screen=active?.id||'画面なし';panel.textContent='入力診断（確認用）\n最後の操作：'+state.last+'\n現在の画面：'+state.screen+'\nJavaScriptエラー：'+state.error;}
+ function mount(){if(document.body&&!panel.isConnected)document.body.appendChild(panel);paint();}
+ document.addEventListener('click',e=>{const b=e.target?.closest?.('button,[role="button"],[tabindex="0"]');if(!b)return;state.last=(b.id||b.textContent||b.tagName).trim().replace(/\s+/g,' ').slice(0,90)+' に click 到達';mount();setTimeout(paint,250);setTimeout(paint,900);},true);
+ document.addEventListener('pointerup',e=>{const b=e.target?.closest?.('button,[role="button"],[tabindex="0"]');if(b&&!state.last.includes('click 到達')){state.last=(b.id||b.textContent||b.tagName).trim().replace(/\s+/g,' ').slice(0,90)+' に pointerup 到達（click未確認）';mount();}},true);
+ window.addEventListener('error',e=>{state.error=(e.message||'不明なエラー')+' @ '+(e.filename||'')+':'+(e.lineno||'');mount();});
+ window.addEventListener('unhandledrejection',e=>{const r=e.reason;state.error='Promise: '+(r?.stack||r?.message||String(r)).slice(0,220);mount();});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
 </script>

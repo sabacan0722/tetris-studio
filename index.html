@@ -196,7 +196,20 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 .xpProgressCard{margin:10px 0 14px;padding:14px}.xpProgressHeading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.xpProgressHeading strong{font-variant-numeric:tabular-nums}.xpProgressTrack{height:14px;border-radius:999px;background:rgba(120,130,150,.22);overflow:hidden;border:1px solid rgba(120,130,150,.28)}.xpProgressFill{height:100%;width:0;background:linear-gradient(90deg,#65b7ff,#8bdb9a);border-radius:999px;transition:width .25s ease}.xpProgressCard .note{margin:8px 0 0}
 
 .mirror-flip-x{transform:scaleX(-1)!important}.mirror-flip-180{transform:rotate(180deg)!important}
-</style></head><body>
+</style>
+<style>
+@media(max-width:520px){
+ #rpgRoot .rpg-actions{gap:7px}
+ #rpgRoot .rpg-actions button{flex:1 1 145px;min-width:0}
+ #rpgRoot #rpgViewport{min-height:280px;height:54vh}
+ #rpgTown,#rpgStory,#rpgLife,#rpgOnline,#rpgDataPanel,#rpgGrowth,#rpgBattle{padding:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #rpgRoot *,#rpgTown *,#rpgStory *,#rpgLife *,#rpgOnline *,#rpgDataPanel *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+
+</head><body>
 <div id="onlineIntroOverlay" class="onlineIntroOverlay" aria-live="assertive"><div class="onlineIntroTitle" id="onlineIntroTitle">対戦画面へ移動中…</div><div class="onlineIntroCount" id="onlineIntroCount">準備</div><div class="onlineIntroSub" id="onlineIntroSub">PLEASE WAIT</div></div>
 <header><div><h1>パズルスタジオ</h1><small>パズルゲーム プレイ＆譜面エディター</small><div id="currentModeBadge">通常プレイ</div></div><button class="alt" id="homeBtn" style="display:none">メニュー</button></header>
 <main>
@@ -1933,8 +1946,8 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
   <section id="rpgTitle" class="rpg-panel">
    <div class="rpg-kicker">PUZZLE STUDIO · FANTASY CHRONICLES</div><h1 style="font-size:clamp(30px,6vw,54px);margin:10px 0">失われた黎明の大陸</h1>
    <p class="rpg-muted">古い伝承が眠る大陸エルディア。世界を覆い始めた黒い霧の謎を追う、あなた自身の物語。</p>
-   <div class="rpg-actions"><button id="rpgNew">NEW GAME</button><button id="rpgContinue" class="secondary">CONTINUE</button><button id="rpgLoad" class="secondary">セーブスロット</button><button id="rpgExit" class="secondary">ゲームに戻る</button></div>
-   <p class="rpg-muted" style="font-size:12px">第1段階プレビュー：主人公作成・難易度選択・3Dフィールド・移動・複数セーブ。物語や戦闘などは今後の開発段階で追加します。</p>
+   <div class="rpg-actions"><button id="rpgNew">NEW GAME</button><button id="rpgContinue" class="secondary">CONTINUE</button><button id="rpgLoad" class="secondary">セーブスロット</button><button id="rpgDataOpen" class="secondary">データ管理・診断</button><button id="rpgExit" class="secondary">ゲームに戻る</button></div>
+   <p class="rpg-muted" style="font-size:12px">統合プレビュー：3Dフィールド、パズル戦闘、育成、町、ストーリー、暮らし、オンライン画面を収録。オンライン通信など一部機能は今後の開発対象です。</p>
   </section>
   <section id="rpgCreate" class="rpg-panel" style="display:none;margin-top:14px">
    <div class="rpg-kicker">CHARACTER CREATION</div><h2>主人公を作成</h2><p class="rpg-muted">あなた自身がこの物語の主人公です。設定は後から確認できます。</p>
@@ -1962,9 +1975,34 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
     <div class="rpg-controls"><button id="rpgJump">跳ぶ</button><button id="rpgSprint">走る</button><button id="rpgTalk">調べる</button></div>
     <div id="rpgDialogue" class="rpg-dialog"><b id="rpgSpeaker">？？？</b><p id="rpgLine" style="margin:7px 0 12px">ここから物語が始まる。</p><button id="rpgNextLine">次へ</button></div>
    </div>
-   <div class="rpg-panel" style="margin-top:12px"><div class="rpg-grid"><div><b>操作方法</b><p class="rpg-muted">WASD / 矢印キー：移動<br>Shift：ダッシュ<br>Space：ジャンプ<br>マウスドラッグ：カメラ回転</p></div><div><b>冒険の記録</b><p class="rpg-muted" id="rpgQuestText">メインクエスト：はじまりの草原を見渡す</p></div><div><b>セーブ</b><p class="rpg-muted">好きなタイミングで記録できます。</p><button id="rpgSaveNow">このスロットに保存</button></div></div><div class="rpg-actions"><button class="secondary" id="rpgWorldMenu">RPGメニューへ</button><button class="secondary" id="rpgWorldExit">ゲームに戻る</button></div></div>
+   <div class="rpg-panel" style="margin-top:12px"><div class="rpg-grid"><div><b>操作方法</b><p class="rpg-muted">WASD / 矢印キー：移動<br>Shift：ダッシュ<br>Space：ジャンプ<br>マウスドラッグ：カメラ回転</p></div><div><b>冒険の記録</b><p class="rpg-muted" id="rpgQuestText">メインクエスト：はじまりの草原を見渡す</p></div><div><b>セーブ</b><p class="rpg-muted">好きなタイミングで記録できます。</p><button id="rpgSaveNow">このスロットに保存</button></div></div><div class="rpg-actions"><button id="rpgBattleOpen">⚔ 戦闘テスト</button><button id="rpgGrowthOpen">育成・職業・装備</button><button id="rpgTownOpen">町・生活</button><button id="rpgStoryOpen">メインストーリー</button><button id="rpgLifeOpen">暮らし・冒険</button><button id="rpgOnlineOpen">オンライン広場</button><button class="secondary" id="rpgWorldMenu">RPGメニューへ</button><button class="secondary" id="rpgWorldExit">ゲームに戻る</button></div></div>
   </section>
  </div>
+ <section id="rpgGrowth" style="display:none;position:fixed;inset:0;z-index:100000;background:#07101af5;color:#f4f0e6;overflow:auto;padding:16px;font-family:inherit">
+  <div style="max-width:900px;margin:0 auto;background:linear-gradient(145deg,#172943,#0b1424);border:1px solid #c6a96c;border-radius:18px;padding:18px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small style="letter-spacing:.2em;color:#d7c18a">CHARACTER DEVELOPMENT</small><h2 style="margin:5px 0">育成・職業・装備</h2></div><button class="secondary" id="rpgGrowthClose">閉じる</button></div>
+   <div class="rpg-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px">
+    <div class="rpg-panel"><b id="rpgGrowthName">旅人</b><p>Lv.<strong id="rpgGrowthLevel">1</strong>　EXP <strong id="rpgGrowthXp">0</strong></p><label>職業<select id="rpgJobSelect" style="width:100%;padding:9px;background:#0b1727;color:white;border-radius:8px"><option>剣士</option><option>騎士</option><option>魔法使い</option><option>僧侶</option><option>弓使い</option><option>盗賊</option><option>召喚士</option></select></label><p class="rpg-muted" id="rpgJobDesc">バランスのよい近接職。</p></div>
+    <div class="rpg-panel"><b>ステータス</b><div id="rpgStatList"></div><p>未使用ポイント：<strong id="rpgStatPoints">0</strong></p></div>
+    <div class="rpg-panel"><b>装備</b><div id="rpgEquipmentList"></div><p class="rpg-muted">装備は今後の町・宝箱・クラフトで入手できるように拡張。</p></div>
+   </div>
+   <div class="rpg-panel" style="margin-top:12px"><b>職業スキル</b><div id="rpgSkillList" class="rpg-grid" style="margin-top:8px"></div></div>
+   <div class="rpg-actions"><button id="rpgGrowthSave">育成内容を保存</button></div>
+  </div>
+ </section>
+ <section id="rpgBattle" style="display:none;position:fixed;inset:0;z-index:99999;background:#07101af2;color:#f4f0e6;overflow:auto;padding:16px;font-family:inherit">
+  <div style="max-width:980px;margin:0 auto;background:linear-gradient(145deg,#172943,#0b1424);border:1px solid #c6a96c;border-radius:18px;padding:18px;box-shadow:0 20px 80px #000b">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><small style="letter-spacing:.2em;color:#d7c18a">BATTLE SYSTEM · PROTOTYPE</small><h2 style="margin:5px 0">草原の魔物</h2></div><button class="secondary" id="rpgBattleClose">戦闘をやめる</button></div>
+   <div id="rpgBattleSetup"><p>戦闘開始前にパズル形式を選択してね。選択後の切り替えはできないよ。</p><div class="rpg-grid"><button data-rpg-puzzle="puyo">① ぷよぷよ型<br><small>同じ色を3個以上つなげて消す</small></button><button data-rpg-puzzle="tetris">② テトリス型<br><small>ブロックを落として横1列を完成</small></button><button data-rpg-puzzle="panel">③ パネルでポン型<br><small>隣り合うパネルを入れ替えて3個揃える</small></button></div></div>
+   <div id="rpgBattlePlay" style="display:none">
+    <div class="rpg-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:12px 0"><div class="rpg-panel"><b id="rpgEnemyName">草原の魔物</b><p>敵HP <strong id="rpgEnemyHp">180</strong> / 180</p><div style="height:10px;background:#402b35;border-radius:8px;overflow:hidden"><div id="rpgEnemyBar" style="height:100%;width:100%;background:#dc5964"></div></div></div><div class="rpg-panel"><b>パーティー HP</b><div id="rpgPartyStatus"></div></div><div class="rpg-panel"><b>パズル時間</b><div style="font-size:30px;font-weight:800" id="rpgBattleTimer">30</div><b>スコア：<span id="rpgPuzzleScore">0</span></b></div></div>
+    <div class="rpg-panel"><b>仲間の行動を選択</b><div id="rpgPartyActions" class="rpg-grid"></div><p class="rpg-muted" style="font-size:12px">4人全員の行動を決めてから、主人公のパズル操作を行うよ。</p></div>
+    <div class="rpg-panel" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b id="rpgPuzzleTitle">パズル</b><span class="rpg-muted">30秒以内にできるだけ消そう！</span></div><p id="rpgPuzzleHelp" class="rpg-muted"></p><div id="rpgPuzzleBoard" style="display:grid;gap:3px;max-width:520px;margin:12px auto;touch-action:manipulation"></div><div class="rpg-actions"><button id="rpgBattleFinish">パズルを終了して攻撃</button></div></div>
+   </div>
+   <div id="rpgBattleResult" style="display:none" class="rpg-panel"><h2 id="rpgBattleResultTitle">戦闘結果</h2><p id="rpgBattleResultText"></p><button id="rpgBattleAgain">もう一度戦う</button><button class="secondary" id="rpgBattleReturn">フィールドへ戻る</button></div>
+   <p class="rpg-muted" style="font-size:11px;margin-bottom:0">※第3段階：職業・レベル・ステータス成長・スキル解放・装備枠の基礎。装備入手や本格的なスキル戦闘は今後拡張します。</p>
+  </div>
+ </section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1977,13 +2015,13 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
  function close(){root.style.display='none';stopWorld()}
  function saveList(){localStorage.setItem(key,JSON.stringify(saves));$('rpgContinue').disabled=!saves.some(Boolean)}
  function readHero(){return {name:$('rpgName').value.trim()||'旅人',gender:$('rpgGender').value,build:$('rpgBuild').value,hair:$('rpgHair').value,hairColor:$('rpgHairColor').value,eyeColor:$('rpgEyeColor').value,skin:$('rpgSkin').value,outfit:$('rpgOutfit').value,clothColor:$('rpgClothColor').value}}
- function begin(diff){hero=readHero();hero.difficulty=diff;hero.chapter='序章';hero.location='はじまりの草原';hero.xp=0;hero.level=1;currentSlot=Math.max(0,saves.findIndex(x=>!x));if(currentSlot<0)currentSlot=0;saves[currentSlot]={hero,updated:Date.now()};saveList();enterWorld()}
+ function begin(diff){hero=readHero();hero.difficulty=diff;hero.chapter='序章';hero.location='はじまりの草原';hero.xp=0;hero.level=1;hero.job='剣士';hero.statPoints=0;hero.stats={hp:120,mp:40,attack:15,defense:12,magic:10,speed:10,luck:5};hero.equipment=hero.equipment||{weapon:'旅人の剣',shield:'なし',head:'旅人のバンダナ',body:'旅人の服',arms:'革の手袋',legs:'旅人の靴',accessory1:'なし',accessory2:'なし'};hero.skills=['斬り払い'];currentSlot=Math.max(0,saves.findIndex(x=>!x));if(currentSlot<0)currentSlot=0;saves[currentSlot]={hero,updated:Date.now()};saveList();enterWorld()}
  function continueGame(){const i=saves.findIndex(Boolean);if(i<0)return;currentSlot=i;hero=saves[i].hero;enterWorld()}
  function drawSlots(){const box=$('rpgSlots');box.innerHTML='';for(let i=0;i<3;i++){const d=document.createElement('div');d.className='rpg-panel';const v=saves[i];d.innerHTML=`<b>スロット ${i+1}</b><p class="rpg-muted">${v?`${escapeHtml(v.hero.name)} · Lv.${v.hero.level} · ${escapeHtml(v.hero.difficulty)}<br>${new Date(v.updated).toLocaleString()}`:'データなし'}</p>`;const b=document.createElement('button');b.textContent=v?'このデータを開く':'空きスロット';b.disabled=!v;b.onclick=()=>{currentSlot=i;hero=saves[i].hero;enterWorld()};d.appendChild(b);box.appendChild(d)}}
  function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function saveCurrent(){if(!hero)return;saves[currentSlot]={hero:{...hero},updated:Date.now()};saveList();$('rpgSaveNow').textContent='保存しました';setTimeout(()=>$('rpgSaveNow').textContent='このスロットに保存',1300)}
  function mat(color){return new THREE.MeshStandardMaterial({color})}
- function enterWorld(){screen('rpgWorld');$('rpgHudName').textContent=hero.name+' · Lv.'+hero.level;$('rpgHudInfo').textContent='エルディア大陸 · はじまりの草原 · '+hero.difficulty;startWorld();showDialogue(0)}
+ function enterWorld(){ensureGrowth();screen('rpgWorld');$('rpgHudName').textContent=hero.name+' · Lv.'+hero.level;$('rpgHudInfo').textContent='エルディア大陸 · はじまりの草原 · '+hero.difficulty;startWorld();showDialogue(0)}
  function showDialogue(n){dialogueStep=n;const lines=[['？？？','……聞こえるか。長い眠りから目覚めた者よ。'],['？？？','この草原の向こうに、小さな村がある。まずは村へ向かうといい。'],['ナレーション','風が草を揺らす。遠くには古い塔と、薄く黒ずんだ空が見える。']];if(n>=lines.length){$('rpgDialogue').style.display='none';return}$('rpgSpeaker').textContent=lines[n][0];$('rpgLine').textContent=lines[n][1];$('rpgDialogue').style.display='block'}
  function startWorld(){stopWorld();if(!window.THREE){$('rpgLine').textContent='3Dエンジンを読み込めませんでした。インターネット接続を確認してください。';$('rpgDialogue').style.display='block';return}
  const view=$('rpgViewport');scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8d8);scene.fog=new THREE.Fog(0x9bc8d8,35,115);camera=new THREE.PerspectiveCamera(60,view.clientWidth/view.clientHeight,.1,250);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(view.clientWidth,view.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;view.insertBefore(renderer.domElement,view.firstChild);
@@ -2010,7 +2048,304 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
  }
  function stopWorld(){if(raf)cancelAnimationFrame(raf);raf=0;if(renderer){renderer.dispose();const c=renderer.domElement;if(c.parentNode)c.parentNode.removeChild(c);renderer=null}scene=null;camera=null;avatar=null}
  document.addEventListener('keydown',e=>{if(root.style.display==='block'){keys[e.code]=true;if(e.code==='Space'&&onGround&&panels[4]&&$('rpgWorld').style.display!=='none'){velocityY=7;onGround=false;e.preventDefault()}}});document.addEventListener('keyup',e=>keys[e.code]=false);
+
+ // ---- Stage 2: playable puzzle-RPG battle prototype ----
+ const battle=$('rpgBattle'); let bType='puyo',bEnemy=180,bScore=0,bTime=30,bTimer=null,bBoard=[],bSelected=null,bParty=[
+  {name:'主人公',hp:120,max:120,job:'剣士'},
+  {name:'護衛騎士',hp:110,max:110,job:'騎士'},
+  {name:'見習い魔導士',hp:85,max:85,job:'魔法使い'},
+  {name:'旅の僧侶',hp:95,max:95,job:'僧侶'}
+ ];
+ const colors=['#e75d65','#5c9ee8','#65bd83','#e5c45b'];
+ const jobInfo={
+  '剣士':{desc:'攻撃力に優れた近接職。',skills:[['斬り払い',1],['連続斬り',5],['剣気解放',12]]},
+  '騎士':{desc:'高い防御力で仲間を守る。',skills:[['シールドバッシュ',1],['かばう',5],['鉄壁の陣',12]]},
+  '魔法使い':{desc:'魔力を高め属性攻撃を得意とする。',skills:[['火球',1],['氷槍',5],['雷撃',12]]},
+  '僧侶':{desc:'回復と支援を得意とする。',skills:[['小回復',1],['浄化',5],['大回復',12]]},
+  '弓使い':{desc:'素早く遠距離から攻撃する。',skills:[['狙い撃ち',1],['二連射',5],['雨矢',12]]},
+  '盗賊':{desc:'素早さと運に優れる技巧職。',skills:[['急所突き',1],['煙玉',5],['影縫い',12]]},
+  '召喚士':{desc:'召喚獣の力で戦う特殊職。',skills:[['小精霊召喚',1],['守護獣',5],['幻獣顕現',12]]}
+ };
+ const statNames={hp:'HP',mp:'MP',attack:'攻撃',defense:'防御',magic:'魔力',speed:'素早さ',luck:'運'};
+ function ensureGrowth(){if(!hero)return;hero.stats=hero.stats||{hp:120,mp:40,attack:15,defense:12,magic:10,speed:10,luck:5};hero.job=hero.job||'剣士';hero.statPoints=hero.statPoints||0;hero.equipment=hero.equipment||{weapon:'旅人の剣',shield:'なし',head:'旅人のバンダナ',body:'旅人の服',arms:'革の手袋',legs:'旅人の靴',accessory1:'なし',accessory2:'なし'};hero.skills=hero.skills||[];}
+ function growthOpen(){ensureGrowth();$('rpgGrowth').style.display='block';$('rpgGrowthName').textContent=hero.name;$('rpgGrowthLevel').textContent=hero.level;$('rpgGrowthXp').textContent=hero.xp;$('rpgJobSelect').value=hero.job;$('rpgJobDesc').textContent=jobInfo[hero.job].desc;$('rpgStatPoints').textContent=hero.statPoints;$('rpgStatList').innerHTML=Object.entries(statNames).map(([k,n])=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:5px 0"><span>${n}：<b>${hero.stats[k]}</b></span><button data-stat="${k}" ${hero.statPoints<=0?'disabled':''} style="padding:3px 10px">＋</button></div>`).join('');$('rpgEquipmentList').innerHTML=Object.entries({weapon:'武器',shield:'盾',head:'頭',body:'胴体',arms:'腕',legs:'脚',accessory1:'装飾品1',accessory2:'装飾品2'}).map(([k,n])=>`<p style="margin:5px 0">${n}：${escapeHtml(hero.equipment[k]||'なし')}</p>`).join('');renderSkills();$('rpgStatList').querySelectorAll('[data-stat]').forEach(b=>b.onclick=()=>{if(hero.statPoints<=0)return;hero.stats[b.dataset.stat]++;hero.statPoints--;growthOpen()});}
+ function renderSkills(){const info=jobInfo[hero.job]||jobInfo['剣士'];$('rpgSkillList').innerHTML=info.skills.map(([name,lv])=>`<div class="rpg-panel"><b>${name}</b><p class="rpg-muted">解放Lv.${lv}</p><span>${hero.level>=lv?'解放済み':'未解放'}</span></div>`).join('');hero.skills=info.skills.filter(x=>hero.level>=x[1]).map(x=>x[0]);}
+ function awardXp(amount){ensureGrowth();hero.xp=(hero.xp||0)+amount;let needed=hero.level*100;let gained=0;while(hero.xp>=needed){hero.xp-=needed;hero.level++;hero.statPoints+=5;hero.stats.hp+=12;hero.stats.mp+=5;hero.stats.attack+=2;hero.stats.defense+=2;gained++;needed=hero.level*100;}$('rpgHudName').textContent=hero.name+' · Lv.'+hero.level;if(gained)alert(`レベルアップ！ Lv.${hero.level}になったよ。ステータスポイントを${gained*5}獲得！`);}
+ $('rpgJobSelect').addEventListener('change',e=>{ensureGrowth();hero.job=e.target.value;$('rpgJobDesc').textContent=jobInfo[hero.job].desc;renderSkills()});
+ $('rpgGrowthOpen').onclick=growthOpen;$('rpgGrowthClose').onclick=()=>$('rpgGrowth').style.display='none';$('rpgGrowthSave').onclick=()=>{saveCurrent();$('rpgGrowth').style.display='none'};
+ function battleOpen(){battle.style.display='block';$('rpgBattleSetup').style.display='block';$('rpgBattlePlay').style.display='none';$('rpgBattleResult').style.display='none';}
+ function renderParty(){ $('rpgPartyStatus').innerHTML=bParty.map(p=>`<div style="font-size:12px;margin:5px 0">${p.name} HP ${p.hp}/${p.max}<div style="height:6px;background:#344050;border-radius:6px"><div style="height:6px;width:${Math.max(0,p.hp/p.max*100)}%;background:#65bd83;border-radius:6px"></div></div></div>`).join(''); }
+ function renderActions(){ $('rpgPartyActions').innerHTML=bParty.map((p,i)=>`<label style="margin:0">${p.name}（${p.job}）<select data-baction="${i}" style="width:100%;padding:8px;background:#0b1727;color:white;border:1px solid #63758d;border-radius:8px"><option value="attack">通常攻撃</option><option value="skill">スキル</option><option value="guard">防御</option><option value="item">回復アイテム</option></select></label>`).join(''); }
+ function setupBoard(){bScore=0;bSelected=null;const board=$('rpgPuzzleBoard');board.innerHTML='';let rows=bType==='tetris'?8:6,cols=bType==='tetris'?10:6;bBoard=Array.from({length:rows},()=>Array(cols).fill(null));
+  if(bType==='puyo'){for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)bBoard[y][x]=Math.floor(Math.random()*4)}
+  if(bType==='panel'){for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)bBoard[y][x]=Math.floor(Math.random()*4);}
+  if(bType==='tetris'){for(let y=rows-3;y<rows;y++){const gap=Math.floor(Math.random()*cols);for(let x=0;x<cols;x++)if(x!==gap)bBoard[y][x]=1;}}
+  board.style.gridTemplateColumns=`repeat(${cols},minmax(24px,1fr))`;
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const c=document.createElement('button');c.dataset.x=x;c.dataset.y=y;c.style.cssText='aspect-ratio:1;padding:0;min-width:0;border:1px solid #ffffff40;border-radius:5px;background:#26364a';c.onclick=()=>puzzleClick(x,y);board.appendChild(c)}drawBoard();
+ }
+ function drawBoard(){const board=$('rpgPuzzleBoard');[...board.children].forEach((c,i)=>{const y=Math.floor(i/(bBoard[0]?.length||1)),x=i%(bBoard[0]?.length||1),v=bBoard[y][x];c.style.background=v===null?'#26364a':bType==='tetris'?'#8b9aa9':colors[v];c.textContent=bType==='tetris'?(v===null?'':'■'):'';c.style.outline=bSelected&&bSelected.x===x&&bSelected.y===y?'3px solid #fff':'none'})}
+ function addScore(n){bScore+=n;$('rpgPuzzleScore').textContent=bScore}
+ function clearCells(cells){for(const [x,y] of cells)bBoard[y][x]=null;addScore(cells.length*10);}
+ function flood(x,y,color,seen,out){const key=y+','+x;if(x<0||y<0||y>=bBoard.length||x>=bBoard[0].length||seen.has(key)||bBoard[y][x]!==color)return;seen.add(key);out.push([x,y]);flood(x+1,y,color,seen,out);flood(x-1,y,color,seen,out);flood(x,y+1,color,seen,out);flood(x,y-1,color,seen,out)}
+ function puzzleClick(x,y){if(bTime<=0)return;
+  if(bType==='tetris'){let yy=bBoard.length-1;while(yy>=0&&bBoard[yy][x]!==null)yy--;if(yy<0)return;bBoard[yy][x]=1;let cleared=0;for(let r=bBoard.length-1;r>=0;r--){if(bBoard[r].every(v=>v!==null)){bBoard.splice(r,1);bBoard.unshift(Array(bBoard[0].length).fill(null));cleared++;r++}}if(cleared)addScore(cleared*100);drawBoard();return;}
+  if(bType==='puyo'){const color=bBoard[y][x];if(color===null)return;let group=[];flood(x,y,color,new Set(),group);if(group.length>=3){clearCells(group);for(let xx=0;xx<bBoard[0].length;xx++){let vals=[];for(let yy=bBoard.length-1;yy>=0;yy--)if(bBoard[yy][xx]!==null)vals.push(bBoard[yy][xx]);for(let yy=bBoard.length-1;yy>=0;yy--)bBoard[yy][xx]=vals[bBoard.length-1-yy]??null;}drawBoard()}return;}
+  if(!bSelected){bSelected={x,y};drawBoard();return;}const a=bSelected;bSelected=null;if(Math.abs(a.x-x)+Math.abs(a.y-y)!==1){drawBoard();return;}[bBoard[a.y][a.x],bBoard[y][x]]=[bBoard[y][x],bBoard[a.y][a.x]];let matches=[];for(let yy=0;yy<bBoard.length;yy++)for(let xx=0;xx<bBoard[0].length;xx++){const v=bBoard[yy][xx];if(v===null)continue;let hor=[[xx,yy]],ver=[[xx,yy]];for(let k=xx-1;k>=0&&bBoard[yy][k]===v;k--)hor.push([k,yy]);for(let k=xx+1;k<bBoard[0].length&&bBoard[yy][k]===v;k++)hor.push([k,yy]);for(let k=yy-1;k>=0&&bBoard[k][xx]===v;k--)ver.push([xx,k]);for(let k=yy+1;k<bBoard.length&&bBoard[k][xx]===v;k++)ver.push([xx,k]);if(hor.length>=3)matches.push(...hor);if(ver.length>=3)matches.push(...ver)}matches=[...new Map(matches.map(q=>[q.join(','),q])).values()];if(matches.length){clearCells(matches);for(let yy=0;yy<bBoard.length;yy++)for(let xx=0;xx<bBoard[0].length;xx++)if(bBoard[yy][xx]===null)bBoard[yy][xx]=Math.floor(Math.random()*4);}else{[bBoard[a.y][a.x],bBoard[y][x]]=[bBoard[y][x],bBoard[a.y][a.x]]}drawBoard();
+ }
+ function battleStart(type){bType=type;bEnemy=180;bParty.forEach((p,i)=>p.hp=[120,110,85,95][i]);$('rpgBattleSetup').style.display='none';$('rpgBattleResult').style.display='none';$('rpgBattlePlay').style.display='block';$('rpgEnemyHp').textContent=bEnemy;$('rpgEnemyBar').style.width='100%';$('rpgPuzzleScore').textContent='0';$('rpgPuzzleTitle').textContent=type==='puyo'?'ぷよぷよ型パズル':type==='tetris'?'テトリス型パズル':'パネルでポン型パズル';$('rpgPuzzleHelp').textContent=type==='puyo'?'同じ色の隣接グループを3個以上タップして消そう。':type==='tetris'?'列をタップしてブロックを落とし、横一列を完成させよう。':'隣り合うパネルを順番にタップして入れ替え、縦横3個以上揃えよう。';renderParty();renderActions();setupBoard();bTime=30;$('rpgBattleTimer').textContent=bTime;clearInterval(bTimer);bTimer=setInterval(()=>{bTime--;$('rpgBattleTimer').textContent=bTime;if(bTime<=0)finishPuzzle()},1000);}
+ function finishPuzzle(){if(!$('rpgBattlePlay')||$('rpgBattlePlay').style.display==='none')return;clearInterval(bTimer);bTimer=null;const actions=[...$('rpgPartyActions').querySelectorAll('select')].map(x=>x.value);let partyPower=0;actions.forEach((a,i)=>{if(bParty[i].hp<=0)return;if(a==='attack')partyPower+=18;if(a==='skill')partyPower+=i===2?35:28;if(a==='guard')partyPower+=5;if(a==='item'){const target=bParty.find(p=>p.hp>0&&p.hp<p.max);if(target)target.hp=Math.min(target.max,target.hp+35)}});const damage=Math.max(8,Math.round(partyPower+bScore*.22));bEnemy=Math.max(0,bEnemy-damage);$('rpgEnemyHp').textContent=bEnemy;$('rpgEnemyBar').style.width=(bEnemy/180*100)+'%';if(bEnemy<=0){battleResult(true,`パズルスコア ${bScore}。合計 ${damage} ダメージを与え、魔物を倒した！`);return;}const enemyDamage= bType==='tetris'?17: bType==='puyo'?20:19;bParty.forEach((p,i)=>{if(p.hp>0&&actions[i]!=='guard')p.hp=Math.max(0,p.hp-enemyDamage);else if(p.hp>0)p.hp=Math.max(0,p.hp-Math.ceil(enemyDamage*.35))});renderParty();if(bParty.every(p=>p.hp<=0)){battleResult(false,'パーティー全員が戦闘不能になった……');return;}battleResult(false,` ${damage} ダメージ！ 魔物の反撃でパーティーも消耗した。次のターンへ進むには、もう一度戦闘を開始してね。`,'続ける');}
+ function battleResult(win,msg,buttonLabel){if(win){awardXp(45+Math.floor(bScore/5));saveCurrent()}$('rpgBattlePlay').style.display='none';$('rpgBattleResult').style.display='block';$('rpgBattleResultTitle').textContent=win?'勝利！':'ターン終了';$('rpgBattleResultText').textContent=msg;$('rpgBattleAgain').style.display=win?'none':'inline-block';$('rpgBattleAgain').textContent=buttonLabel||'もう一度戦う';$('rpgBattleReturn').style.display=win?'inline-block':'none';$('rpgBattleAgain').onclick=()=>{if(buttonLabel){$('rpgBattleResult').style.display='none';$('rpgBattlePlay').style.display='block';bTime=30;$('rpgBattleTimer').textContent=bTime;setupBoard();clearInterval(bTimer);bTimer=setInterval(()=>{bTime--;$('rpgBattleTimer').textContent=bTime;if(bTime<=0)finishPuzzle()},1000)}else battleStart(bType)}}
+ $('rpgBattleOpen').onclick=battleOpen;$('rpgBattleClose').onclick=()=>{clearInterval(bTimer);battle.style.display='none'};$('rpgBattleReturn').onclick=()=>{clearInterval(bTimer);battle.style.display='none'};root.querySelectorAll('[data-rpg-puzzle]').forEach(btn=>btn.onclick=()=>battleStart(btn.dataset.rpgPuzzle));$('rpgBattleFinish').onclick=finishPuzzle;
+
  $('rpgStoryOpenBtn')?.addEventListener('click',open);$('rpgExit').onclick=close;$('rpgWorldExit').onclick=close;$('rpgNew').onclick=()=>screen('rpgCreate');$('rpgBackTitle').onclick=()=>screen('rpgTitle');$('rpgCreateNext').onclick=()=>{if(!$('rpgName').value.trim())$('rpgName').value='旅人';screen('rpgDifficulty')};$('rpgBackCreate').onclick=()=>screen('rpgCreate');root.querySelectorAll('[data-rpg-diff]').forEach(b=>b.onclick=()=>begin(b.dataset.rpgDiff));$('rpgContinue').onclick=continueGame;$('rpgLoad').onclick=()=>{drawSlots();screen('rpgSaveSelect')};$('rpgSaveBack').onclick=()=>screen('rpgTitle');$('rpgSaveNow').onclick=saveCurrent;$('rpgWorldMenu').onclick=()=>{stopWorld();screen('rpgTitle')};$('rpgNextLine').onclick=()=>showDialogue(dialogueStep+1);$('rpgJump').onclick=()=>{if(onGround){velocityY=7;onGround=false}};$('rpgSprint').onclick=()=>{sprinting=!sprinting;$('rpgSprint').textContent=sprinting?'走る：ON':'走る'};$('rpgTalk').onclick=()=>showDialogue(0);
+})();
+</script>
+
+
+<section id="rpgTown" style="display:none;position:fixed;inset:0;z-index:100001;background:#07101af5;color:#f4f0e6;overflow:auto;padding:14px;font-family:inherit">
+ <div style="max-width:1000px;margin:0 auto;background:linear-gradient(145deg,#172943,#0b1424);border:1px solid #c6a96c;border-radius:18px;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><small style="letter-spacing:.2em;color:#d7c18a">ELDIA · TOWN & LIVING</small><h2 style="margin:5px 0">始まりの町・ルミナス</h2><p style="margin:0;color:#aab8c9">冒険の拠点。施設を利用して旅の準備を整えよう。</p></div>
+   <button id="rpgTownClose" class="secondary">閉じる</button>
+  </div>
+  <div id="rpgTownStatus" class="rpg-panel" style="margin-top:12px"></div>
+  <div class="rpg-grid" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin-top:12px">
+   <button data-town-tab="shops">商店街</button><button data-town-tab="guild">ギルド</button><button data-town-tab="gather">採集エリア</button><button data-town-tab="craft">鍛冶・錬金</button><button data-town-tab="cook">料理店</button><button data-town-tab="fish">釣り場</button><button data-town-tab="dungeon">近郊ダンジョン</button><button data-town-tab="people">町の人々</button>
+  </div>
+  <div id="rpgTownContent" class="rpg-panel" style="margin-top:12px;min-height:220px"></div>
+  <p style="color:#aab8c9;font-size:12px;margin:12px 2px 0">町の進行・所持素材・料理・クエストは現在のセーブスロットに保存されます。</p>
+ </div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), key='puzzleStudioRpgSavesV1';
+ const panel=$('rpgTown'); if(!panel)return;
+ let tab='shops';
+ const getSaves=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}};
+ const getSlot=()=>{let a=getSaves();let i=0;try{const m=document.querySelector('#rpgRoot');}catch(e){} return {a,i}};
+ // Current slot is mirrored by the RPG save flow; select the active/most recently updated record.
+ function active(){let a=getSaves();let i=-1;for(let n=0;n<a.length;n++)if(a[n]&&(!a[i]||a[n].updated>a[i].updated))i=n;if(i<0)return null;return {a,i,rec:a[i]};}
+ function data(){let x=active();if(!x)return null;let h=x.rec.hero;h.townData=h.townData||{gold:250,materials:{木材:0,鉄鉱石:0,薬草:0,果実:0,魚:0},items:{薬草薬:0,焼き魚:0,鉄の剣:0,旅人の防具:0},quests:{掲示板の魔物退治:false,薬草の納品:false},discovered:[],townRank:1};return x;}
+ function persist(x){x.a[x.i].hero=x.rec.hero;x.a[x.i].updated=Date.now();localStorage.setItem(key,JSON.stringify(x.a));render();}
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function status(){let x=data();if(!x){$('rpgTownStatus').innerHTML='セーブデータがありません。先にNEW GAMEを開始してね。';return;}let t=x.rec.hero.townData,m=t.materials; $('rpgTownStatus').innerHTML=`<b>${esc(x.rec.hero.name)} · Lv.${x.rec.hero.level}</b><p style="margin:6px 0">所持金：<strong>${t.gold} G</strong>　町の発展度：${t.townRank}</p><small style="color:#aab8c9">木材 ${m.木材} / 鉄鉱石 ${m.鉄鉱石} / 薬草 ${m.薬草} / 果実 ${m.果実} / 魚 ${m.魚}</small>`;}
+ function btn(label,action,disabled=false){return `<button data-town-action="${action}" ${disabled?'disabled':''} style="margin:4px">${label}</button>`}
+ function render(){
+  status();let x=data();if(!x){$('rpgTownContent').innerHTML='セーブデータを作成してから利用できます。';return;}
+  let t=x.rec.hero.townData,m=t.materials,it=t.items,c='';
+  if(tab==='shops'){
+   c=`<h3>商店街</h3><p>旅に必要な道具や装備を購入できる。</p>
+   <div class="rpg-grid"><div><b>道具屋</b><p>薬草薬：HPを回復する消耗品</p>${btn('薬草薬を購入（40 G）','buy-potion',t.gold<40)}</div>
+   <div><b>武器屋</b><p>鉄の剣：攻撃力を高める武器</p>${btn('鉄の剣を購入（180 G）','buy-sword',t.gold<180||m.鉄鉱石<1)}</div>
+   <div><b>防具屋</b><p>旅人の防具：守りを固める</p>${btn('旅人の防具を購入（130 G）','buy-armor',t.gold<130)}</div></div><small style="color:#aab8c9">鉄の剣は鉄鉱石1個も必要。武器・防具の装備反映は装備画面の拡張段階で対応予定。</small>`;
+  }else if(tab==='guild'){
+   c=`<h3>冒険者ギルド</h3><p>掲示板の依頼を受けて報酬を獲得しよう。</p>
+   <div class="rpg-panel"><b>依頼：草原の魔物退治</b><p>近郊の魔物を追い払う依頼。達成報酬 120 G・経験値40。</p>${btn(t.quests.掲示板の魔物退治?'達成済み':'依頼を達成する','quest-monster',t.quests.掲示板の魔物退治)}</div>
+   <div class="rpg-panel"><b>依頼：薬草の納品</b><p>薬草を3個集めて納品する。報酬 80 G。</p>${btn(t.quests.薬草の納品?'達成済み':'薬草を納品する','quest-herb',t.quests.薬草の納品||m.薬草<3)}</div>`;
+  }else if(tab==='gather'){
+   c=`<h3>採集エリア</h3><p>道具の耐久度はなく、何度でも採集できる。場所によって入手素材が異なる。</p>
+   <div class="rpg-grid"><div><b>木立</b><p>斧で木材を集める。</p>${btn('木材を採集','gather-wood')}</div><div><b>鉱脈</b><p>ツルハシで鉄鉱石を採掘。</p>${btn('鉄鉱石を採掘','gather-ore')}</div><div><b>薬草園</b><p>薬草を手で採取。</p>${btn('薬草を採取','gather-herb')}</div><div><b>果樹園</b><p>季節の果実を収穫。</p>${btn('果実を収穫','gather-fruit')}</div></div>`;
+  }else if(tab==='craft'){
+   c=`<h3>鍛冶屋・錬金術店</h3><p>集めた素材から装備や薬を作成する。</p>
+   <div class="rpg-grid"><div><b>錬金：薬草薬</b><p>薬草2個＋果実1個</p>${btn('薬草薬を調合','craft-potion',m.薬草<2||m.果実<1)}</div><div><b>鍛冶：鉄の剣</b><p>鉄鉱石2個＋木材2個</p>${btn('鉄の剣を鍛造','craft-sword',m.鉄鉱石<2||m.木材<2)}</div><div><b>防具：旅人の防具</b><p>木材3個＋鉄鉱石1個</p>${btn('旅人の防具を作成','craft-armor',m.木材<3||m.鉄鉱石<1)}</div></div>`;
+  }else if(tab==='cook'){
+   c=`<h3>料理店</h3><p>食材を使って料理を作ろう。料理は冒険中の回復に使える。</p>
+   <div class="rpg-panel"><b>焼き魚</b><p>魚1匹＋果実1個。HP回復料理。</p>${btn('焼き魚を調理','cook-fish',m.魚<1||m.果実<1)}</div><p>所持料理：焼き魚 ${it.焼き魚||0} 個</p>`;
+  }else if(tab==='fish'){
+   c=`<h3>釣り場</h3><p>水辺で釣りに挑戦。魚がかかったら「引き上げる」を押そう。</p><div class="rpg-panel"><div id="fishMsg">水面に波紋が広がっている……</div>${btn('釣り糸を垂らす','fish-cast')}</div><small style="color:#aab8c9">釣果は季節・地域による種類の追加を今後拡張予定。</small>`;
+  }else if(tab==='dungeon'){
+   c=`<h3>ルミナス近郊・古い採掘坑</h3><p>自由探索型ダンジョンの試作エリア。魔物や宝箱を調べよう。</p>
+   <div class="rpg-panel"><b>探索：採掘坑の入口</b><p>危険度：低　推奨レベル：1</p>${btn('採掘坑を探索する','dungeon-explore')}</div>
+   <div class="rpg-panel"><b>発見記録</b><p>${t.discovered.includes('採掘坑の宝箱')?'宝箱：発見済み':'宝箱：未発見'}</p></div>`;
+  }else{
+   c=`<h3>町の人々</h3><div class="rpg-grid"><div class="rpg-panel"><b>ミレイユ／道具屋店主</b><p>「旅の準備はできている？薬草薬は常備しておくと安心よ。」</p></div><div class="rpg-panel"><b>ガルド／鍛冶職人</b><p>「鉄鉱石と木材があれば、使いやすい武器を打ってやる。」</p></div><div class="rpg-panel"><b>セイン／ギルド受付</b><p>「町の外には古い採掘坑がある。無理は禁物だよ。」</p></div><div class="rpg-panel"><b>リナ／料理人</b><p>「採れたての魚と果実で、おいしい料理を作ってあげる！」</p></div></div>`;
+  }
+  $('rpgTownContent').innerHTML=c;
+ }
+ function action(a){
+  let x=data();if(!x)return;let h=x.rec.hero,t=h.townData,m=t.materials,it=t.items;
+  const add=(k,n)=>m[k]=(m[k]||0)+n;
+  if(a==='buy-potion'&&t.gold>=40){t.gold-=40;it.薬草薬++}
+  else if(a==='buy-sword'&&t.gold>=180&&m.鉄鉱石>=1){t.gold-=180;m.鉄鉱石--;it.鉄の剣++}
+  else if(a==='buy-armor'&&t.gold>=130){t.gold-=130;it.旅人の防具++}
+  else if(a==='gather-wood')add('木材',2+Math.floor(Math.random()*2));
+  else if(a==='gather-ore')add('鉄鉱石',1+Math.floor(Math.random()*2));
+  else if(a==='gather-herb')add('薬草',1+Math.floor(Math.random()*3));
+  else if(a==='gather-fruit')add('果実',1+Math.floor(Math.random()*2));
+  else if(a==='craft-potion'&&m.薬草>=2&&m.果実>=1){m.薬草-=2;m.果実--;it.薬草薬++}
+  else if(a==='craft-sword'&&m.鉄鉱石>=2&&m.木材>=2){m.鉄鉱石-=2;m.木材-=2;it.鉄の剣++}
+  else if(a==='craft-armor'&&m.木材>=3&&m.鉄鉱石>=1){m.木材-=3;m.鉄鉱石--;it.旅人の防具++}
+  else if(a==='cook-fish'&&m.魚>=1&&m.果実>=1){m.魚--;m.果実--;it.焼き魚++}
+  else if(a==='quest-monster'&&!t.quests.掲示板の魔物退治){t.quests.掲示板の魔物退治=true;t.gold+=120;h.xp=(h.xp||0)+40}
+  else if(a==='quest-herb'&&!t.quests.薬草の納品&&m.薬草>=3){m.薬草-=3;t.quests.薬草の納品=true;t.gold+=80}
+  else if(a==='fish-cast'){let success=Math.random()<.72;if(success){add('魚',1);$('rpgTownContent').querySelector('#fishMsg').textContent='魚がかかった！魚を1匹釣り上げた！';}else $('rpgTownContent').querySelector('#fishMsg').textContent='魚は逃げてしまった……もう一度挑戦しよう。';}
+  else if(a==='dungeon-explore'){if(!t.discovered.includes('採掘坑の宝箱')){t.discovered.push('採掘坑の宝箱');t.gold+=90;add('鉄鉱石',2);add('薬草',1)}else{t.gold+=15;add('鉄鉱石',1)}}
+  else return;
+  persist(x);
+ }
+ panel.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.townTab){tab=b.dataset.townTab;render()}if(b.dataset.townAction)action(b.dataset.townAction)});
+ $('rpgTownOpen')?.addEventListener('click',()=>{panel.style.display='block';tab='shops';render()});
+ $('rpgTownClose')?.addEventListener('click',()=>panel.style.display='none');
+})();
+</script>
+
+
+<section id="rpgStory" style="display:none;position:fixed;inset:0;z-index:100002;background:#070d18f7;color:#f5f0e6;overflow:auto;padding:14px;font-family:inherit">
+ <div style="max-width:900px;margin:0 auto;background:linear-gradient(145deg,#1a2d48,#0b1424);border:1px solid #c6a96c;border-radius:18px;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><small style="letter-spacing:.2em;color:#d7c18a">MAIN STORY · CHAPTER I</small><h2 style="margin:5px 0">灰冠の夜明け</h2><p style="margin:0;color:#aab8c9">ルミナスに迫る、最初の異変。</p></div>
+   <button id="rpgStoryClose" class="secondary">閉じる</button>
+  </div>
+  <div class="rpg-panel" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b id="storyChapter">第1章：鐘の鳴らない朝</b><small id="storyProgress">序章</small></div><div style="height:6px;background:#25364d;border-radius:10px;margin-top:10px"><div id="storyBar" style="height:6px;width:0;background:#d9bd76;border-radius:10px"></div></div></div>
+  <div id="storyScene" class="rpg-panel" style="margin-top:12px;min-height:190px;line-height:1.9"></div>
+  <div id="storyChoices" class="rpg-grid" style="grid-template-columns:1fr;gap:8px;margin-top:12px"></div>
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px"><small id="storyFlag" style="color:#aab8c9">選択は物語の記録に残ります。</small><button id="storyContinue" disabled>次へ進む</button></div>
+ </div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), key='puzzleStudioRpgSavesV1';
+ const root=$('rpgStory');if(!root)return;
+ let page=0, selected=null;
+ const chapters=[
+ {title:'第1章：鐘の鳴らない朝',tag:'序章',scene:'<p>ルミナスの朝。いつもなら夜明けを告げる鐘が、今日は鳴らなかった。</p><p>広場の空には、灰色の光を放つ見慣れない紋様が浮かんでいる。人々は不安げに空を見上げ、冒険者ギルドの扉は固く閉ざされていた。</p><p>そのとき、旅装の少女があなたの前に駆け寄ってくる。</p><p><b>リナ：</b>「お願い、少しだけ話を聞いて。森の入口で、黒い霧を見た人がいるの」</p>',choices:[['少女の話を最後まで聞く','kind'],['まずギルドの様子を確かめる','cautious'],['町の人々を安心させる','kind']]},
+ {title:'第1章：森の境界',tag:'異変の調査',scene:'<p>町の門を抜けると、森から冷たい風が吹き抜けた。木々の根元には、灰色の結晶がいくつも突き刺さっている。</p><p>結晶に触れようとした瞬間、茂みの奥から低いうなり声が響いた。</p><p>黒い霧をまとった魔物が姿を現す。リナは一歩下がり、あなたの顔を見つめた。</p><p><b>リナ：</b>「戦う？ それとも、様子を見て別の道を探す？」</p>',choices:[['魔物を退けて先へ進む','brave'],['周囲を調べて弱点を探す','wise'],['リナを守りながら慎重に退く','kind']]},
+ {title:'第1章：結晶の記憶',tag:'最初の真実',scene:'<p>魔物の気配が消えると、森の奥に小さな祠が現れた。祠の中央には、淡い光を宿した灰色の結晶が浮かんでいる。</p><p>触れた瞬間、頭の中に知らない声が響いた。</p><p><b>謎の声：</b>「六つの灯が消えるとき、境界は開かれる。選ぶ者よ、誰を信じる？」</p><p>リナは不安そうに結晶を見つめる。祠の壁には、古い王冠の紋章が刻まれていた。</p>',choices:[['結晶を持ち帰り、皆で調べる','trust'],['祠に残して、封印を優先する','cautious'],['声の正体を問いかける','brave']]},
+ {title:'第1章：帰還',tag:'章クリア',scene:'<p>ルミナスへ戻ると、ギルドの扉が開いていた。受付のセインは結晶を見るなり、表情を曇らせる。</p><p><b>セイン：</b>「これは灰冠の紋章……古い伝承にある災厄の前触れだ」</p><p>町の鐘が、ようやく一度だけ鳴った。しかし、その音はどこか遠く、悲しげに響いた。</p><p>あなたの旅は始まったばかりだ。仲間と共に、世界に起きている異変の真相を追うことになる。</p>',choices:[['仲間と共に真相を追う','resolve'],['まず町の安全を整える','protect'],['伝承を調べるため図書館へ向かう','research']]}
+ ];
+ function active(){let a=[];try{a=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}let i=-1;for(let n=0;n<a.length;n++)if(a[n]&&(!a[i]||a[n].updated>a[i].updated))i=n;if(i<0)return null;return {a,i,rec:a[i]};}
+ function saveChoice(code){let x=active();if(!x)return;let h=x.rec.hero;h.story=h.story||{chapter:0,choices:[],flags:{}};h.story.choices.push({chapter:page,choice:code});h.story.flags[code]=(h.story.flags[code]||0)+1;h.story.chapter=Math.max(h.story.chapter,page+1);x.a[x.i].updated=Date.now();localStorage.setItem(key,JSON.stringify(x.a));}
+ function render(){let x=active();if(!x){$('storyScene').innerHTML='セーブデータがありません。先にNEW GAMEを開始してね。';$('storyChoices').innerHTML='';return;}
+  let h=x.rec.hero;h.story=h.story||{chapter:0,choices:[],flags:{}};let c=chapters[page];$('storyChapter').textContent=c.title;$('storyProgress').textContent=c.tag;$('storyBar').style.width=((page+1)/chapters.length*100)+'%';$('storyScene').innerHTML=c.scene;
+  $('storyChoices').innerHTML=c.choices.map((v,i)=>`<button data-story-choice="${i}" style="text-align:left;padding:12px">${v[0]}</button>`).join('');
+  $('storyFlag').textContent='これまでの選択：'+h.story.choices.length+'件';$('storyContinue').disabled=true;$('storyContinue').textContent=page===chapters.length-1?'章を完了':'次へ進む';selected=null;
+ }
+ root.addEventListener('click',e=>{let b=e.target.closest('button[data-story-choice]');if(!b)return;let c=chapters[page].choices[+b.dataset.storyChoice];saveChoice(c[1]);selected=c[1];root.querySelectorAll('[data-story-choice]').forEach(x=>x.disabled=true);b.style.borderColor='#e2c477';$('storyContinue').disabled=false;$('storyFlag').textContent='選択を記録したよ：'+c[0];});
+ $('storyContinue').addEventListener('click',()=>{if(selected===null)return;if(page<chapters.length-1){page++;render()}else{let x=active();if(x){x.rec.hero.story.chapter=1;x.rec.hero.story.chapterOneCleared=true;x.a[x.i].updated=Date.now();localStorage.setItem(key,JSON.stringify(x.a));}$('storyScene').innerHTML='<h3>第1章クリア</h3><p>ルミナスの異変を追う旅が始まった。あなたの選択は今後の物語に引き継がれるよ。</p><p>次の章では、新たな仲間との出会いと最初の大きな分岐が待っている。</p>';$('storyChoices').innerHTML='';$('storyContinue').disabled=true;$('storyContinue').textContent='章クリア済み';$('storyFlag').textContent='クリア記録をセーブしました。';}});
+ $('rpgStoryOpen')?.addEventListener('click',()=>{root.style.display='block';let x=active();page=Math.min(3,x?.rec.hero.story?.chapter||0);render()});
+ $('rpgStoryClose')?.addEventListener('click',()=>root.style.display='none');
+})();
+</script>
+
+
+<section id="rpgLife" style="display:none;position:fixed;inset:0;z-index:100003;background:#07111df5;color:#f4f0e8;overflow:auto;padding:14px;font-family:inherit">
+ <div style="max-width:940px;margin:0 auto;background:linear-gradient(145deg,#1c3550,#0b1728);border:1px solid #c6a96c;border-radius:18px;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><small style="letter-spacing:.2em;color:#d7c18a">LIFE & EXPLORATION</small><h2 style="margin:5px 0">暮らしと冒険の拠点</h2><p style="margin:0;color:#adbdce">自宅・ペット・乗り物・季節の記録</p></div>
+   <button id="rpgLifeClose" class="secondary">閉じる</button>
+  </div>
+  <div class="rpg-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px">
+   <div class="rpg-panel"><b>自宅</b><p id="lifeHomeDesc">小さな家を拠点にしよう。</p><button id="lifeHomeUpgrade">家を整える（100G）</button><small id="lifeHomeLevel"></small></div>
+   <div class="rpg-panel"><b>ペット</b><p id="lifePetDesc">旅を見守る相棒を迎えよう。</p><button id="lifePetGet">森の小動物を仲間にする（80G）</button><small id="lifePetStatus"></small></div>
+   <div class="rpg-panel"><b>乗り物</b><p id="lifeMountDesc">広い世界を移動するための乗り物。</p><button id="lifeMountGet">旅馬を用意する（150G）</button><small id="lifeMountStatus"></small></div>
+   <div class="rpg-panel"><b>季節の便り</b><p id="lifeSeasonDesc">季節ごとに町の景色や催しが変わる。</p><button id="lifeSeasonNext">季節を確認する</button><small id="lifeSeasonStatus"></small></div>
+  </div>
+  <div class="rpg-panel" style="margin-top:12px"><b>拠点の記録</b><p id="lifeSummary" style="line-height:1.8;margin-bottom:0">ここで暮らしの進み具合を確認できるよ。</p></div>
+  <p style="color:#9eafc2;font-size:12px;margin:12px 2px 0">※この段階は生活要素の基礎プロトタイプ。3Dの建築編集、ペットの追従AI、乗り物の実際のフィールド走行、現実時間と連動した季節イベントは今後の拡張項目です。</p>
+ </div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), key='puzzleStudioRpgSavesV1';
+ const root=$('rpgLife');if(!root)return;
+ const seasons=['春','夏','秋','冬'];
+ function active(){let a=[];try{a=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}let i=-1;for(let n=0;n<a.length;n++)if(a[n]&&(!a[i]||a[n].updated>a[i].updated))i=n;if(i<0)return null;return {a,i,rec:a[i]};}
+ function state(){let x=active();if(!x)return null;let h=x.rec.hero;h.lifeData=h.lifeData||{homeLevel:1,pet:false,mount:false,seasonIndex:0,seasonSeen:0};return {x,h,d:h.lifeData};}
+ function persist(s){s.x.a[s.x.i].updated=Date.now();localStorage.setItem(key,JSON.stringify(s.x.a));}
+ function gold(s){let t=s.h.townData||s.x.rec.townData||{};return Number(t.gold??t.coins??0)}
+ function spend(s,n){let t=s.h.townData||s.x.rec.townData;if(!t)return false;let k=('gold'in t)?'gold':(('coins'in t)?'coins':null);if(!k||Number(t[k])<n)return false;t[k]=Number(t[k])-n;return true}
+ function refresh(){
+  let s=state();if(!s){$('lifeSummary').textContent='セーブデータがありません。先にゲームを開始してね。';return}
+  $('lifeHomeDesc').textContent=s.d.homeLevel===1?'森の近くにある小さな家。':'手入れが進み、居心地のよい家になった。';
+  $('lifeHomeLevel').textContent='自宅レベル：'+s.d.homeLevel;
+  $('lifePetDesc').textContent=s.d.pet?'小さな森の相棒があなたの帰りを待っている。':'旅に寄り添うペットを迎えられるよ。';
+  $('lifePetStatus').textContent=s.d.pet?'ペット：お迎え済み':'ペット：未加入';
+  $('lifeMountDesc').textContent=s.d.mount?'旅馬を所有中。遠い土地への旅に備えよう。':'旅馬を迎えると、移動の旅支度が整う。';
+  $('lifeMountStatus').textContent=s.d.mount?'乗り物：旅馬':'乗り物：なし';
+  $('lifeSeasonDesc').textContent='現在の季節：'+seasons[s.d.seasonIndex]+'。季節の記録を確認しよう。';
+  $('lifeSeasonStatus').textContent='確認した季節：'+s.d.seasonSeen+'回';
+  $('lifeHomeUpgrade').disabled=s.d.homeLevel>=3;
+  $('lifePetGet').disabled=s.d.pet;$('lifeMountGet').disabled=s.d.mount;
+  $('lifeSummary').textContent='自宅 Lv.'+s.d.homeLevel+' ／ ペット '+(s.d.pet?'あり':'なし')+' ／ 乗り物 '+(s.d.mount?'旅馬':'なし')+' ／ 季節の確認 '+s.d.seasonSeen+'回';
+ }
+ function act(cost,fn){let s=state();if(!s){refresh();return}if(!spend(s,cost)){alert('所持金が足りないか、町の所持金データが見つかりません。');return}fn(s);persist(s);refresh()}
+ $('lifeHomeUpgrade').addEventListener('click',()=>act(100,s=>{s.d.homeLevel=Math.min(3,s.d.homeLevel+1)}));
+ $('lifePetGet').addEventListener('click',()=>act(80,s=>{s.d.pet=true}));
+ $('lifeMountGet').addEventListener('click',()=>act(150,s=>{s.d.mount=true}));
+ $('lifeSeasonNext').addEventListener('click',()=>{let s=state();if(!s){refresh();return}s.d.seasonSeen++;s.d.seasonIndex=(s.d.seasonIndex+1)%seasons.length;persist(s);refresh()});
+ $('rpgLifeOpen')?.addEventListener('click',()=>{root.style.display='block';refresh()});
+ $('rpgLifeClose')?.addEventListener('click',()=>root.style.display='none');
+})();
+</script>
+
+
+<section id="rpgOnline" style="display:none;position:fixed;inset:0;z-index:100004;background:#06101df7;color:#f4f0e8;overflow:auto;padding:14px;font-family:inherit">
+ <div style="max-width:960px;margin:0 auto;background:linear-gradient(145deg,#1b3451,#0b1728);border:1px solid #c6a96c;border-radius:18px;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><small style="letter-spacing:.2em;color:#d7c18a">ONLINE LOBBY · SOCIAL</small><h2 style="margin:5px 0">オンライン広場</h2><p style="margin:0;color:#aebed0">プロフィール・フレンド・ルーム・チャット</p></div>
+   <button id="rpgOnlineClose" class="secondary">閉じる</button>
+  </div>
+  <div class="rpg-panel" style="margin-top:12px;border-color:#b38d54"><b>開発段階について</b><p style="margin:6px 0 0;line-height:1.7">これはオンライン機能の画面・操作の試作版だよ。現在はこのブラウザ内に記録するローカル動作で、別の端末との通信、実際のマッチング、サーバーチャットや交換はまだ接続されていないよ。</p></div>
+  <div class="rpg-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px">
+   <div class="rpg-panel"><b>プレイヤープロフィール</b><label style="display:block;margin-top:8px">表示名<input id="onlineName" maxlength="16" style="display:block;width:100%;padding:9px;margin-top:5px;border-radius:8px"></label><label style="display:block;margin-top:8px">ひとこと<input id="onlineBio" maxlength="50" style="display:block;width:100%;padding:9px;margin-top:5px;border-radius:8px"></label><button id="onlineProfileSave" style="margin-top:9px">プロフィールを保存</button><small id="onlineProfileStatus" style="display:block;margin-top:6px;color:#aebed0"></small></div>
+   <div class="rpg-panel"><b>フレンド管理</b><p class="rpg-muted">テスト用フレンド名を登録できるよ。</p><input id="onlineFriendName" maxlength="16" placeholder="フレンド名" style="width:100%;padding:9px;border-radius:8px"><button id="onlineFriendAdd" style="margin-top:8px">フレンドを追加</button><div id="onlineFriends" style="margin-top:9px;line-height:1.8"></div></div>
+   <div class="rpg-panel"><b>協力ルーム</b><p class="rpg-muted">協力ダンジョン・ボス戦の部屋を作る画面。</p><label>ルーム種別<select id="onlineRoomType" style="display:block;width:100%;padding:9px;margin-top:5px;border-radius:8px"><option>協力ダンジョン</option><option>協力ボス討伐</option><option>交流広場</option></select></label><button id="onlineRoomCreate" style="margin-top:9px">ルームを作成</button><div id="onlineRoomInfo" style="margin-top:8px;color:#d8c58f">ルームはまだありません。</div></div>
+   <div class="rpg-panel"><b>チャット試作</b><div id="onlineChatLog" style="height:130px;overflow:auto;background:#091321;border-radius:8px;padding:8px;margin:8px 0;font-size:13px">ここにローカルのテストメッセージが表示されるよ。</div><input id="onlineChatInput" maxlength="80" placeholder="メッセージ（80文字まで）" style="width:100%;padding:9px;border-radius:8px"><button id="onlineChatSend" style="margin-top:8px">送信</button><small style="display:block;color:#aebed0;margin-top:6px">送信内容はこの端末内だけに保存されるよ。</small></div>
+  </div>
+  <div class="rpg-panel" style="margin-top:10px"><b>安全機能</b><p class="rpg-muted">知らない相手との個人情報交換は避けてね。テスト用ブロックリストを管理できるよ。</p><input id="onlineBlockName" maxlength="16" placeholder="ブロックする名前" style="padding:9px;border-radius:8px"><button id="onlineBlockAdd">ブロック</button><div id="onlineBlocks" style="margin-top:8px"></div></div>
+  <p style="font-size:12px;color:#9eafc2;margin:12px 2px 0">未実装：実サーバー認証、リアルタイム通信、4人同期、ランキング、対人戦、アイテム交換、訪問機能。公開運用にはサーバー側の認証・権限・通報対応が必要。</p>
+ </div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), key='puzzleStudioRpgOnlineV1';
+ const root=$('rpgOnline');if(!root)return;
+ const blank=()=>({name:'旅人',bio:'冒険中',friends:[],blocks:[],chat:[],room:null});
+ function data(){let d;try{d=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}return d&&typeof d==='object'?Object.assign(blank(),d):blank()}
+ function save(d){localStorage.setItem(key,JSON.stringify(d))}
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function render(){let d=data();$('onlineName').value=d.name;$('onlineBio').value=d.bio;$('onlineFriends').innerHTML=d.friends.length?d.friends.map(n=>'<div>◆ '+esc(n)+'</div>').join(''):'登録フレンドはいません。';$('onlineBlocks').textContent=d.blocks.length?'ブロック中：'+d.blocks.join('、'):'ブロックリストは空です。';$('onlineChatLog').innerHTML=d.chat.length?d.chat.map(m=>'<div><b>'+esc(m.name)+'</b>：'+esc(m.text)+'</div>').join(''):'ここにローカルのテストメッセージが表示されるよ。';$('onlineRoomInfo').textContent=d.room?'作成済み：'+d.room.type+' ／ 合言葉 '+d.room.code+'（ローカル試作）':'ルームはまだありません。'}
+ $('onlineProfileSave').addEventListener('click',()=>{let d=data();d.name=$('onlineName').value.trim().slice(0,16)||'旅人';d.bio=$('onlineBio').value.trim().slice(0,50);save(d);$('onlineProfileStatus').textContent='プロフィールを保存したよ。';render()});
+ $('onlineFriendAdd').addEventListener('click',()=>{let d=data(),n=$('onlineFriendName').value.trim().slice(0,16);if(!n)return;if(n===d.name||d.friends.includes(n)){alert('その名前は登録できないよ。');return}d.friends.push(n);save(d);$('onlineFriendName').value='';render()});
+ $('onlineRoomCreate').addEventListener('click',()=>{let d=data();d.room={type:$('onlineRoomType').value,code:'LOCAL-'+Math.random().toString(36).slice(2,7).toUpperCase()};save(d);render()});
+ $('onlineChatSend').addEventListener('click',()=>{let d=data(),v=$('onlineChatInput').value.trim().slice(0,80);if(!v)return;d.chat.push({name:d.name,text:v});d.chat=d.chat.slice(-30);save(d);$('onlineChatInput').value='';render()});
+ $('onlineBlockAdd').addEventListener('click',()=>{let d=data(),n=$('onlineBlockName').value.trim().slice(0,16);if(!n||d.blocks.includes(n))return;d.blocks.push(n);save(d);$('onlineBlockName').value='';render()});
+ $('rpgOnlineOpen')?.addEventListener('click',()=>{root.style.display='block';render()});
+ $('rpgOnlineClose')?.addEventListener('click',()=>root.style.display='none');
+})();
+</script>
+
+
+<section id="rpgDataPanel" style="display:none;position:fixed;inset:0;z-index:100010;background:#06101df7;color:#f4f0e8;overflow:auto;padding:14px;font-family:inherit">
+ <div style="max-width:850px;margin:0 auto;background:linear-gradient(145deg,#1b3451,#0b1728);border:1px solid #c6a96c;border-radius:18px;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><small style="letter-spacing:.2em;color:#d7c18a">SYSTEM · SAVE DATA</small><h2 style="margin:5px 0">データ管理・動作診断</h2><p style="margin:0;color:#aebed0">セーブデータのバックアップと基本環境の確認</p></div>
+   <button id="rpgDataClose" class="secondary">閉じる</button>
+  </div>
+  <div class="rpg-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px">
+   <div class="rpg-panel"><b>セーブデータのバックアップ</b><p class="rpg-muted">ゲームのセーブとオンライン画面のローカル設定をJSONファイルに保存するよ。</p><button id="rpgDataExport">バックアップを書き出す</button></div>
+   <div class="rpg-panel"><b>バックアップから復元</b><p class="rpg-muted">以前に書き出したJSONファイルを読み込むよ。現在のセーブは上書きされるので注意してね。</p><input id="rpgDataImportFile" type="file" accept=".json,application/json" style="display:block;width:100%;margin:8px 0"><button id="rpgDataImport">バックアップを復元</button></div>
+  </div>
+  <div class="rpg-panel" style="margin-top:10px"><b>動作環境チェック</b><div id="rpgDiagnostics" style="line-height:1.9;margin-top:8px">診断を実行してね。</div><button id="rpgRunDiagnostics" style="margin-top:8px">もう一度チェック</button></div>
+  <div class="rpg-panel" style="margin-top:10px"><b>統合版の収録内容</b><p class="rpg-muted" style="margin-bottom:0">3Dフィールド／パズル戦闘／育成・職業／町・採集・クラフト／ストーリー選択肢／自宅・ペット・乗り物／オンライン画面試作。</p></div>
+  <p style="font-size:12px;color:#9eafc2;margin:12px 2px 0">バックアップは端末内に保存してね。復元前に現在のデータも書き出すのがおすすめ。実際のオンライン通信・サーバー保存・4人同期は含まれていません。</p>
+ </div>
+</section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), saveKey='puzzleStudioRpgSavesV1', onlineKey='puzzleStudioRpgOnlineV1', panel=$('rpgDataPanel');
+ if(!panel)return;
+ const version='1.0.0-integrated-preview';
+ function getSaves(){try{const v=JSON.parse(localStorage.getItem(saveKey)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+ function validBackup(v){return !!v&&v.format==='PUZZLE_STUDIO_RPG_BACKUP'&&v.version===1&&Array.isArray(v.saves)&&v.saves.length<=3&&v.saves.every(x=>x===null||(x&&typeof x==='object'&&x.hero&&typeof x.hero==='object'&&typeof x.hero.name==='string'))}
+ function downloadBackup(){let saves=getSaves(),online=null;try{online=JSON.parse(localStorage.getItem(onlineKey)||'null')}catch(e){}const payload={format:'PUZZLE_STUDIO_RPG_BACKUP',version:1,createdAt:new Date().toISOString(),appVersion:version,saves,online};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='puzzle-studio-rpg-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$('rpgDiagnostics').dataset.last='バックアップを書き出しました。'}
+ async function restoreBackup(){const f=$('rpgDataImportFile').files?.[0];if(!f){alert('バックアップJSONファイルを選択してね。');return}try{const data=JSON.parse(await f.text());if(!validBackup(data)){alert('このファイルは対応しているバックアップ形式ではありません。');return}if(!confirm('現在のセーブデータをバックアップ内容で上書きするよ。復元していい？'))return;localStorage.setItem(saveKey,JSON.stringify(data.saves));if(data.online)localStorage.setItem(onlineKey,JSON.stringify(data.online));else localStorage.removeItem(onlineKey);alert('復元したよ。画面を再読み込みします。');location.reload()}catch(e){alert('ファイルを読み込めませんでした。JSON形式を確認してね。')}}
+ function diagnostics(){const checks=[];let storage=false;try{const k='__rpg_test__';localStorage.setItem(k,'1');storage=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch(e){}checks.push(['ブラウザ内保存',storage,'ローカルセーブに必要']);checks.push(['WebGL',!!(window.WebGLRenderingContext&&document.createElement('canvas').getContext('webgl')),'3Dフィールド表示に必要']);checks.push(['3Dライブラリ',!!window.THREE,'Three.jsの読み込み状態']);checks.push(['ファイルAPI',!!(window.Blob&&window.URL&&URL.createObjectURL),'バックアップ出力に必要']);const saves=getSaves();checks.push(['セーブデータ',saves.some(Boolean),`保存スロット ${saves.filter(Boolean).length}/3`]);$('rpgDiagnostics').innerHTML=checks.map(([n,ok,detail])=>`<div><b style="color:${ok?'#8ed6a7':'#e7b078'}">${ok?'● OK':'● 要確認'}</b>　${n}<small style="display:block;color:#aebed0;margin-left:20px">${detail}</small></div>`).join('')+'<small style="color:#aebed0">※診断はこのブラウザで確認できる基本項目のみ。実機の全機能テストやサーバー接続テストではありません。</small>'}
+ $('rpgDataOpen')?.addEventListener('click',()=>{panel.style.display='block';diagnostics()});
+ $('rpgDataClose')?.addEventListener('click',()=>panel.style.display='none');
+ $('rpgDataExport')?.addEventListener('click',downloadBackup);
+ $('rpgDataImport')?.addEventListener('click',restoreBackup);
+ $('rpgRunDiagnostics')?.addEventListener('click',diagnostics);
 })();
 </script>
 

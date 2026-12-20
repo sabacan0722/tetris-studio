@@ -2769,6 +2769,19 @@ const chestPanel=document.createElement("div");chestPanel.className="economyCard
 let lastQuestDate=dateKey();setInterval(()=>{if(dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}});
 
 setLayout();
+// Android WebViewなどでメニューカードのpointerup後にclickが発生しない場合の補助。
+// メニューカードだけpointerup時に標準clickを明示的に発火し、既存のonclick処理を利用する。
+(function installMenuPointerClickBridge(){
+ let lastPointerId=null;
+ document.addEventListener("pointerup",e=>{
+  const button=e.target?.closest?.("button.menuCard[id]");
+  if(!button||button.disabled||lastPointerId===e.pointerId)return;
+  lastPointerId=e.pointerId;
+  e.preventDefault();
+  button.click();
+  queueMicrotask(()=>{if(lastPointerId===e.pointerId)lastPointerId=null;});
+ },{capture:true,passive:false});
+})();
 // タッチ・マウス操作は標準のclickイベントに一本化する。
 // pointerupで先に画面遷移させてclickを抑止する旧処理は、端末によって
 // 次のタップまで巻き込んで無効化することがあるため使用しない。

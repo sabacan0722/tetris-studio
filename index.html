@@ -2826,30 +2826,22 @@ const chestPanel=document.createElement("div");chestPanel.className="economyCard
 let lastQuestDate=dateKey();setInterval(()=>{if(dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}});
 
 setLayout();
-// Android WebView向け：画面内の通常ボタン全体にpointerup→click補助を適用。
-// 押し続ける入力ボタンは除外し、既存のpointerdown連続入力を壊さない。
-(function installButtonPointerClickBridge(){
- let pressedButton=null, pressedPointerId=null;
- const excluded=' .controls button, .duoControls button, .storyDpad button, [data-hold-input]';
- document.addEventListener("pointerdown",e=>{
-  const button=e.target?.closest?.("button");
-  if(!button||button.disabled||button.closest(excluded)){pressedButton=null;pressedPointerId=null;return;}
-  pressedButton=button; pressedPointerId=e.pointerId;
- },{capture:true,passive:true});
+// Android WebViewなどでメニューカードのpointerup後にclickが発生しない場合の補助。
+// メニューカードだけpointerup時に標準clickを明示的に発火し、既存のonclick処理を利用する。
+(function installMenuPointerClickBridge(){
+ let lastPointerId=null;
  document.addEventListener("pointerup",e=>{
-  const button=e.target?.closest?.("button");
-  const same=button&&button===pressedButton&&pressedPointerId===e.pointerId;
-  pressedButton=null; pressedPointerId=null;
-  if(!same||button.disabled||button.closest(excluded))return;
-  // Prevent the WebView's sometimes-missing native click and invoke the existing handler once.
+  const button=e.target?.closest?.("button.menuCard[id]");
+  if(!button||button.disabled||lastPointerId===e.pointerId)return;
+  lastPointerId=e.pointerId;
   e.preventDefault();
   button.click();
+  queueMicrotask(()=>{if(lastPointerId===e.pointerId)lastPointerId=null;});
  },{capture:true,passive:false});
- const clear=()=>{pressedButton=null;pressedPointerId=null;};
- document.addEventListener("pointercancel",clear,true);
- window.addEventListener("blur",clear);
 })();
-// Keyboard/gamepad activation continues to use the existing click handlers.
+// タッチ・マウス操作は標準のclickイベントに一本化する。
+// pointerupで先に画面遷移させてclickを抑止する旧処理は、端末によって
+// 次のタップまで巻き込んで無効化することがあるため使用しない。
 
 // Navigation safety net: if a menu/back button handler fails to change screens,
 // retry its known navigation action once after the normal click handlers finish.
@@ -2943,4 +2935,66 @@ if(!firstSetupDone){
 }
 $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>download({kind:"PuzzleStudioFreeBoard",board:free},"puzzle-studio-board.json");
 })();
-</script></body></html>
+</script>
+<script>
+// 入力不具合の切り分け用診断。通常のゲーム処理・操作割り当ては変更しない。
+(function installPuzzleStudioInputDiagnostics(){
+  if(window.__psInputDiagnosticsInstalled)return;
+  window.__psInputDiagnosticsInstalled=true;
+  let clickSerial=0,lastAction=null,lastErrorAt=0,hideTimer=null;
+  const panel=document.createElement('div');
+  panel.id='psInputDiagnostic';
+  panel.setAttribute('role','status');
+  panel.style.cssText='position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;padding:12px 14px;border:2px solid #ffbf47;border-radius:12px;background:#171d2b;color:#fff;font:600 13px/1.55 system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 5px 24px #0009;display:none;pointer-events:none;';
+  document.body.appendChild(panel);
+  function activeScreen(){return document.querySelector('.screen.active')?.id||'(active screen not found)';}
+  function report(message){
+    panel.textContent='操作診断：'+message;
+    panel.style.display='block';
+    if(hideTimer)clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>{panel.style.display='none';},15000);
+  }
+  function menuButton(target){return target?.closest?.('button.menuCard[id]')||null;}
+  document.addEventListener('click',e=>{
+    const b=menuButton(e.target);
+    if(!b)return;
+    clickSerial++;
+    const record={id:b.id,before:activeScreen(),serial:clickSerial};
+    lastAction=record;
+    setTimeout(()=>{
+      if(lastAction!==record||clickSerial!==record.serial||lastErrorAt>Date.now()-900)return;
+      const after=activeScreen();
+      if(after===record.before){
+        report('クリックイベントは届きましたが、画面が切り替わりませんでした。\n対象：'+record.id+'\n画面：'+record.before);
+      }
+    },850);
+  },true);
+  let pointerDownButton=null,pointerDownId=null;
+  document.addEventListener('pointerdown',e=>{
+    pointerDownButton=menuButton(e.target);
+    pointerDownId=e.pointerId;
+  },true);
+  document.addEventListener('pointerup',e=>{
+    const b=pointerDownButton&&pointerDownId===e.pointerId?pointerDownButton:null;
+    pointerDownButton=null;pointerDownId=null;
+    if(!b)return;
+    const before=clickSerial;
+    setTimeout(()=>{
+      if(clickSerial===before){
+        report('タップ位置は認識されましたが、クリックイベントが発生していません。\n対象：'+b.id+'\nこの情報でタッチ入力経路を絞れます。');
+      }
+    },250);
+  },true);
+  window.addEventListener('error',e=>{
+    lastErrorAt=Date.now();
+    const msg=String(e.message||e.error?.message||'不明なJavaScriptエラー').slice(0,240);
+    report('ボタン処理中にJavaScriptエラーが発生しました。\n'+msg+'\n対象：'+(lastAction?.id||'特定できません')+'\n画面：'+activeScreen());
+  });
+  window.addEventListener('unhandledrejection',e=>{
+    lastErrorAt=Date.now();
+    const reason=e.reason?.message||e.reason||'不明な非同期エラー';
+    report('非同期処理でエラーが発生しました。\n'+String(reason).slice(0,240)+'\n対象：'+(lastAction?.id||'特定できません'));
+  });
+})();
+</script>
+</body></html>

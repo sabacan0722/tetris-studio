@@ -1934,7 +1934,7 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
 #rpgRoot input,#rpgRoot select{width:100%;padding:10px;border-radius:9px;border:1px solid #63758d;background:#0b1727;color:white;margin-top:5px}
 #rpgRoot label{display:block;color:#cbd7e6;font-size:13px;margin:10px 0}#rpgRoot .rpg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 #rpgRoot .rpg-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}#rpgRoot .rpg-muted{color:#aab8c9;line-height:1.7}
-#rpgRoot #rpgViewport{height:min(62vh,560px);min-height:330px;border:1px solid #9d875c;border-radius:16px;overflow:hidden;position:relative;background:#9bc5d2}
+#rpgRoot #rpgViewport{height:min(62vh,560px);min-height:330px;border:1px solid #9d875c;border-radius:16px;overflow:hidden;position:relative;background:#9bbdce;}
 #rpgRoot #rpgViewport canvas{display:block;width:100%;height:100%}#rpgRoot .rpg-hud{position:absolute;left:12px;top:12px;background:#07111dcc;padding:10px 14px;border:1px solid #b59a65;border-radius:10px;pointer-events:none}
 #rpgRoot .rpg-controls{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}#rpgRoot .rpg-controls button{background:#101c2bcc;min-width:54px;padding:12px}
 #rpgRoot .rpg-dialog{position:absolute;left:5%;right:5%;bottom:12px;background:#101a2bee;border:1px solid #d4b875;border-radius:14px;padding:14px 18px;display:none}
@@ -2020,33 +2020,52 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
  function drawSlots(){const box=$('rpgSlots');box.innerHTML='';for(let i=0;i<3;i++){const d=document.createElement('div');d.className='rpg-panel';const v=saves[i];d.innerHTML=`<b>スロット ${i+1}</b><p class="rpg-muted">${v?`${escapeHtml(v.hero.name)} · Lv.${v.hero.level} · ${escapeHtml(v.hero.difficulty)}<br>${new Date(v.updated).toLocaleString()}`:'データなし'}</p>`;const b=document.createElement('button');b.textContent=v?'このデータを開く':'空きスロット';b.disabled=!v;b.onclick=()=>{currentSlot=i;hero=saves[i].hero;enterWorld()};d.appendChild(b);box.appendChild(d)}}
  function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function saveCurrent(){if(!hero)return;saves[currentSlot]={hero:{...hero},updated:Date.now()};saveList();$('rpgSaveNow').textContent='保存しました';setTimeout(()=>$('rpgSaveNow').textContent='このスロットに保存',1300)}
- function mat(color){return new THREE.MeshStandardMaterial({color})}
+ function mat(color,extra={}){return new THREE.MeshStandardMaterial({color,...extra})}
+ function makeGroundTexture(base,seed=1){
+  const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);
+  let n=seed;const rnd=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};
+  for(let i=0;i<15000;i++){const v=Math.floor(65+rnd()*100);x.fillStyle=`rgba(${v},${v+Math.floor(rnd()*20)},${v},${.08+rnd()*.15})`;const r=.5+rnd()*2;x.beginPath();x.arc(rnd()*512,rnd()*512,r,0,Math.PI*2);x.fill()}
+  for(let i=0;i<750;i++){x.strokeStyle=`rgba(28,65,31,${.12+rnd()*.25})`;x.lineWidth=.7+rnd()*1.4;const px=rnd()*512,py=rnd()*512;x.beginPath();x.moveTo(px,py);x.lineTo(px+(rnd()-.5)*5,py-2-rnd()*7);x.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(22,22);t.colorSpace=THREE.SRGBColorSpace;return t;
+ }
  function enterWorld(){ensureGrowth();screen('rpgWorld');$('rpgHudName').textContent=hero.name+' · Lv.'+hero.level;$('rpgHudInfo').textContent='エルディア大陸 · はじまりの草原 · '+hero.difficulty;startWorld();showDialogue(0)}
  function showDialogue(n){dialogueStep=n;const lines=[['？？？','……聞こえるか。長い眠りから目覚めた者よ。'],['？？？','この草原の向こうに、小さな村がある。まずは村へ向かうといい。'],['ナレーション','風が草を揺らす。遠くには古い塔と、薄く黒ずんだ空が見える。']];if(n>=lines.length){$('rpgDialogue').style.display='none';return}$('rpgSpeaker').textContent=lines[n][0];$('rpgLine').textContent=lines[n][1];$('rpgDialogue').style.display='block'}
  function startWorld(){stopWorld();if(!window.THREE){$('rpgLine').textContent='3Dエンジンを読み込めませんでした。インターネット接続を確認してください。';$('rpgDialogue').style.display='block';return}
- const view=$('rpgViewport');scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8d8);scene.fog=new THREE.Fog(0x9bc8d8,35,115);camera=new THREE.PerspectiveCamera(60,view.clientWidth/view.clientHeight,.1,250);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(view.clientWidth,view.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;view.insertBefore(renderer.domElement,view.firstChild);
- scene.add(new THREE.HemisphereLight(0xdff4ff,0x536344,1.35));const sun=new THREE.DirectionalLight(0xffedc7,1.5);sun.position.set(-25,35,20);sun.castShadow=true;scene.add(sun);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x668c55));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
- // rolling meadow patches
- for(let i=0;i<36;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;const hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),mat(i%2?0x71985c:0x7da363));hill.scale.set(4+Math.random()*8,.7+Math.random()*1.8,4+Math.random()*8);hill.position.set(x,-.4,z);scene.add(hill)}
- // distant mountains
- for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(5+Math.random()*8,12+Math.random()*16,6),mat(0x718b91));m.position.set((i-9)*13,5,-75-Math.random()*18);scene.add(m)}
- // path to a small village
- const path=new THREE.Mesh(new THREE.PlaneGeometry(9,95),mat(0xb6a078));path.rotation.x=-Math.PI/2;path.position.set(0,.015,-38);scene.add(path);
- for(let i=0;i<12;i++){const side=i%2?1:-1,z=-12-Math.floor(i/2)*8,x=side*(8+Math.random()*5);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.6,7),mat(0x62452d));trunk.position.set(x,1.3,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1,5,8),mat(i%3?0x285e45:0x3c7650));crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
- for(let i=0;i<5;i++){const x=-12+i*6,z=-62-(i%2)*5;const house=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(5,3.3,4),mat(0xd4bd91));body.position.y=1.65;house.add(body);const roof=new THREE.Mesh(new THREE.ConeGeometry(4.2,2.7,4),mat(0x704535));roof.position.y=4.5;roof.rotation.y=Math.PI/4;house.add(roof);house.position.set(x,0,z);scene.add(house)}
- // character model
- avatar=new THREE.Group();const skin=mat(hero.skin||0xe8b995),cloth=mat(hero.clothColor||0x42658c),hair=mat(hero.hairColor||0x5b4638),dark=mat(0x252b35);
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,1.25,10),cloth);body.position.y=1.25;body.castShadow=true;avatar.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),skin);head.position.y=2.18;head.castShadow=true;avatar.add(head);
- const haircap=new THREE.Mesh(new THREE.SphereGeometry(.405,16,10,0,Math.PI*2,0,Math.PI*.56),hair);haircap.position.y=2.28;avatar.add(haircap);
- const eyes=mat(hero.eyeColor||0x65a6d8);for(const x of [-.14,.14]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),eyes);eye.position.set(x,2.2,.34);avatar.add(eye)}
- for(const x of [-.55,.55]){const limb=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.95,8),cloth);limb.position.set(x,1.3,0);limb.rotation.z=x*.45;avatar.add(limb);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.8,8),dark);leg.position.set(x*.62,.42,0);avatar.add(leg)}
+ const view=$('rpgViewport');scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbdce);scene.fog=new THREE.FogExp2(0xb6c9c7,.0075);camera=new THREE.PerspectiveCamera(58,view.clientWidth/view.clientHeight,.1,320);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(view.clientWidth,view.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;if('outputColorSpace'in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;if('toneMapping'in renderer){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12}view.insertBefore(renderer.domElement,view.firstChild);
+ scene.add(new THREE.HemisphereLight(0xe5f4ff,0x46563b,1.25));const sun=new THREE.DirectionalLight(0xffedcf,2.0);sun.position.set(-35,55,24);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;sun.shadow.bias=-.00025;scene.add(sun);
+ const grassTex=makeGroundTexture('#527b43',7),groundMat=new THREE.MeshStandardMaterial({map:grassTex,roughness:1});const ground=new THREE.Mesh(new THREE.PlaneGeometry(280,280,1,1),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+ // Natural rolling terrain mounds with varied colors and softened silhouettes.
+ for(let i=0;i<46;i++){const x=(Math.random()-.5)*185,z=(Math.random()-.5)*185;if(Math.abs(x)<13&&z>0&&z<22)continue;const hill=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat(i%3===0?0x658b50:(i%3===1?0x71945a:0x557d49),{roughness:1}));hill.scale.set(5+Math.random()*10,.45+Math.random()*1.35,5+Math.random()*10);hill.position.set(x,-.55+Math.random()*.15,z);hill.receiveShadow=true;hill.castShadow=true;scene.add(hill)}
+ // Distant mountain ridge, layered with atmospheric haze.
+ for(let i=0;i<24;i++){const h=13+Math.random()*22,w=7+Math.random()*9;const m=new THREE.Mesh(new THREE.ConeGeometry(w,h,7),mat(i%2?0x718b8c:0x829b9a,{roughness:1}));m.position.set((i-12)*10, h*.43,-105-Math.random()*18);m.rotation.y=Math.random()*.4;scene.add(m)}
+ // Winding dirt path with a darker border.
+ const pathMat=new THREE.MeshStandardMaterial({map:makeGroundTexture('#927b58',13),roughness:1});const path=new THREE.Mesh(new THREE.PlaneGeometry(7,125),pathMat);path.rotation.x=-Math.PI/2;path.position.set(0,.005,-42);scene.add(path);
+ for(let side of [-1,1]){const edge=new THREE.Mesh(new THREE.PlaneGeometry(.55,125),mat(0x5b7548));edge.rotation.x=-Math.PI/2;edge.position.set(side*3.8,.012,-42);scene.add(edge)}
+ // Trees: trunks, layered crowns, and occasional broadleaf trees.
+ for(let i=0;i<34;i++){const side=i%2?1:-1,z=-10-Math.floor(i/2)*5.5,x=side*(7+Math.random()*13);const g=new THREE.Group();const trunkH=2.5+Math.random()*1.3;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.38,trunkH,9),mat(0x5a3d29,{roughness:1}));trunk.position.y=trunkH/2;trunk.castShadow=true;g.add(trunk);if(i%5===0){for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.SphereGeometry(1.8-j*.15,12,10),mat([0x386b43,0x477b4b,0x5a8750][j],{roughness:1}));crown.scale.set(1.25,1.1,1.15);crown.position.set((j-1)*.85,trunkH+.7+(j%2)*.4,0);crown.castShadow=true;g.add(crown)}}else{for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.6-j*.22,3.2-j*.35,9),mat(j===1?0x356b45:0x477b4c,{roughness:1}));crown.position.y=trunkH+1+j*1.25;crown.castShadow=true;g.add(crown)}}g.position.set(x,0,z);scene.add(g)}
+ // Small stones, grass tufts and wildflowers near the path (kept sparse for mobile performance).
+ for(let i=0;i<100;i++){const x=(Math.random()-.5)*65,z=-10-Math.random()*100;if(Math.abs(x)<4)continue;const tuft=new THREE.Group();for(let j=0;j<3;j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.055,.55+Math.random()*.35,5),mat(j%2?0x799b4e:0x91a95b));blade.position.set((Math.random()-.5)*.25,.25,0);blade.rotation.z=(Math.random()-.5)*.45;tuft.add(blade)}tuft.position.set(x,0,z);scene.add(tuft)}
+ for(let i=0;i<38;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.65,0),mat(i%2?0x777b72:0x8c8d80,{roughness:1}));rock.scale.y=.55;rock.position.set((Math.random()-.5)*58,.1,-Math.random()*100);rock.castShadow=true;scene.add(rock)}
+ for(let i=0;i<5;i++){const x=-12+i*6,z=-78-(i%2)*5;const house=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(5,3.3,4),mat(0xbcae8d,{roughness:1}));body.position.y=1.65;body.castShadow=true;body.receiveShadow=true;house.add(body);const roof=new THREE.Mesh(new THREE.ConeGeometry(4.2,2.7,4),mat(0x624336,{roughness:1}));roof.position.y=4.5;roof.rotation.y=Math.PI/4;roof.castShadow=true;house.add(roof);const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.8,.12),mat(0x493326));door.position.set(0,.9,2.06);house.add(door);for(let sx of [-1.35,1.35]){const win=new THREE.Mesh(new THREE.BoxGeometry(.65,.7,.08),new THREE.MeshStandardMaterial({color:0xb9d7d8,emissive:0x344f55,roughness:.4}));win.position.set(sx,2,2.07);house.add(win)}house.position.set(x,0,z);scene.add(house)}
+ // Soft cloud layers to give the horizon scale.
+ for(let i=0;i<12;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(2.4+Math.random()*1.5,12,8),new THREE.MeshStandardMaterial({color:0xf2f5f0,transparent:true,opacity:.72,roughness:1}));puff.scale.y=.42;puff.position.set((j-1.5)*2.3,Math.random()*.8,0);cloud.add(puff)}cloud.position.set((Math.random()-.5)*180,27+Math.random()*13,-45-Math.random()*100);scene.add(cloud)}
+ // More natural adventurer silhouette: layered tunic, belt, shoulders, boots, gloves, cape and pack.
+ avatar=new THREE.Group();const skin=mat(hero.skin||0xe8b995,{roughness:.82}),cloth=mat(hero.clothColor||0x42658c,{roughness:.95}),hair=mat(hero.hairColor||0x5b4638,{roughness:.9}),dark=mat(0x252b35,{roughness:1}),leather=mat(0x493629,{roughness:1}),metal=new THREE.MeshStandardMaterial({color:0x9aa7ad,metalness:.55,roughness:.42});
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.62,5,10),cloth);body.position.y=1.35;body.castShadow=true;avatar.add(body);
+ const hem=new THREE.Mesh(new THREE.CylinderGeometry(.52,.62,.28,12),mat(hero.clothColor||0x42658c));hem.position.y=.88;avatar.add(hem);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.37,20,16),skin);head.position.y=2.22;head.castShadow=true;avatar.add(head);
+ const haircap=new THREE.Mesh(new THREE.SphereGeometry(.405,20,14,0,Math.PI*2,0,Math.PI*.58),hair);haircap.position.y=2.31;avatar.add(haircap);
+ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.31,14,10,0,Math.PI,0,Math.PI*.48),hair);fringe.scale.set(1,.6,.48);fringe.position.set(0,2.31,.22);avatar.add(fringe);
+ const eyes=mat(hero.eyeColor||0x65a6d8);for(const x of [-.14,.14]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyes);eye.position.set(x,2.23,.337);avatar.add(eye)}
+ const belt=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.11,12),leather);belt.position.y=1.05;avatar.add(belt);const buckle=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.05),metal);buckle.position.set(0,1.05,.45);avatar.add(buckle);
+ for(const x of [-.49,.49]){const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),cloth);shoulder.position.set(x,1.78,0);shoulder.castShadow=true;avatar.add(shoulder);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.56,4,8),cloth);arm.position.set(x*1.12,1.28,.02);arm.rotation.z=x*.18;arm.castShadow=true;avatar.add(arm);const glove=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),leather);glove.position.set(x*1.15,.91,.03);avatar.add(glove);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.48,4,8),dark);leg.position.set(x*.55,.39,0);leg.castShadow=true;avatar.add(leg);const boot=new THREE.Mesh(new THREE.BoxGeometry(.28,.2,.42),leather);boot.position.set(x*.55,.12,.09);avatar.add(boot)}
+ const cape=new THREE.Mesh(new THREE.BoxGeometry(.72,.92,.09),mat(0x70434a,{side:THREE.DoubleSide,roughness:1}));cape.position.set(0,1.35,-.34);cape.rotation.x=-.12;avatar.add(cape);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.3),leather);pack.position.set(0,1.43,-.42);avatar.add(pack);
  avatar.position.set(0,0,8);scene.add(avatar);yaw=0;pitch=.25;
  const resize=()=>{if(!renderer)return;const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};window.addEventListener('resize',resize);renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.006;pitch=Math.max(-.05,Math.min(.8,pitch+(e.clientY-drag.y)*.003));drag={x:e.clientX,y:e.clientY}});renderer.domElement.addEventListener('pointerup',()=>drag=null);
  let last=0;function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(avatar){let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp)dz-=1;if(keys.KeyS||keys.ArrowDown)dz+=1;if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;const len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;const speed=(sprinting||keys.ShiftLeft?9:5)*dt;const sin=Math.sin(yaw),cos=Math.cos(yaw);avatar.position.x+=(dx*cos+dz*sin)*speed;avatar.position.z+=(-dx*sin+dz*cos)*speed;avatar.position.x=Math.max(-95,Math.min(95,avatar.position.x));avatar.position.z=Math.max(-95,Math.min(30,avatar.position.z));if(!onGround) {velocityY-=19*dt;avatar.position.y+=velocityY*dt;if(avatar.position.y<=0){avatar.position.y=0;velocityY=0;onGround=true}}const desired=new THREE.Vector3(avatar.position.x+Math.sin(yaw)*-8,avatar.position.y+4+pitch*4,avatar.position.z+Math.cos(yaw)*8);camera.position.lerp(desired,.12);camera.lookAt(avatar.position.x,avatar.position.y+1.35,avatar.position.z)}renderer.render(scene,camera)}loop(0);
  }
- function stopWorld(){if(raf)cancelAnimationFrame(raf);raf=0;if(renderer){renderer.dispose();const c=renderer.domElement;if(c.parentNode)c.parentNode.removeChild(c);renderer=null}scene=null;camera=null;avatar=null}
+  function stopWorld(){if(raf)cancelAnimationFrame(raf);raf=0;if(renderer){renderer.dispose();const c=renderer.domElement;if(c.parentNode)c.parentNode.removeChild(c);renderer=null}scene=null;camera=null;avatar=null}
  document.addEventListener('keydown',e=>{if(root.style.display==='block'){keys[e.code]=true;if(e.code==='Space'&&onGround&&panels[4]&&$('rpgWorld').style.display!=='none'){velocityY=7;onGround=false;e.preventDefault()}}});document.addEventListener('keyup',e=>keys[e.code]=false);
 
  // ---- Stage 2: playable puzzle-RPG battle prototype ----
@@ -2198,6 +2217,7 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
   </div>
   <div class="rpg-panel" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b id="storyChapter">第1章：鐘の鳴らない朝</b><small id="storyProgress">序章</small></div><div style="height:6px;background:#25364d;border-radius:10px;margin-top:10px"><div id="storyBar" style="height:6px;width:0;background:#d9bd76;border-radius:10px"></div></div></div>
   <div id="storyScene" class="rpg-panel" style="margin-top:12px;min-height:190px;line-height:1.9"></div>
+  <div id="storyJournal" class="rpg-panel" style="margin-top:10px;line-height:1.7"></div>
   <div id="storyChoices" class="rpg-grid" style="grid-template-columns:1fr;gap:8px;margin-top:12px"></div>
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px"><small id="storyFlag" style="color:#aab8c9">選択は物語の記録に残ります。</small><button id="storyContinue" disabled>次へ進む</button></div>
  </div>
@@ -2208,21 +2228,117 @@ $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>d
  const root=$('rpgStory');if(!root)return;
  let page=0, selected=null;
  const chapters=[
- {title:'第1章：鐘の鳴らない朝',tag:'序章',scene:'<p>ルミナスの朝。いつもなら夜明けを告げる鐘が、今日は鳴らなかった。</p><p>広場の空には、灰色の光を放つ見慣れない紋様が浮かんでいる。人々は不安げに空を見上げ、冒険者ギルドの扉は固く閉ざされていた。</p><p>そのとき、旅装の少女があなたの前に駆け寄ってくる。</p><p><b>リナ：</b>「お願い、少しだけ話を聞いて。森の入口で、黒い霧を見た人がいるの」</p>',choices:[['少女の話を最後まで聞く','kind'],['まずギルドの様子を確かめる','cautious'],['町の人々を安心させる','kind']]},
- {title:'第1章：森の境界',tag:'異変の調査',scene:'<p>町の門を抜けると、森から冷たい風が吹き抜けた。木々の根元には、灰色の結晶がいくつも突き刺さっている。</p><p>結晶に触れようとした瞬間、茂みの奥から低いうなり声が響いた。</p><p>黒い霧をまとった魔物が姿を現す。リナは一歩下がり、あなたの顔を見つめた。</p><p><b>リナ：</b>「戦う？ それとも、様子を見て別の道を探す？」</p>',choices:[['魔物を退けて先へ進む','brave'],['周囲を調べて弱点を探す','wise'],['リナを守りながら慎重に退く','kind']]},
- {title:'第1章：結晶の記憶',tag:'最初の真実',scene:'<p>魔物の気配が消えると、森の奥に小さな祠が現れた。祠の中央には、淡い光を宿した灰色の結晶が浮かんでいる。</p><p>触れた瞬間、頭の中に知らない声が響いた。</p><p><b>謎の声：</b>「六つの灯が消えるとき、境界は開かれる。選ぶ者よ、誰を信じる？」</p><p>リナは不安そうに結晶を見つめる。祠の壁には、古い王冠の紋章が刻まれていた。</p>',choices:[['結晶を持ち帰り、皆で調べる','trust'],['祠に残して、封印を優先する','cautious'],['声の正体を問いかける','brave']]},
- {title:'第1章：帰還',tag:'章クリア',scene:'<p>ルミナスへ戻ると、ギルドの扉が開いていた。受付のセインは結晶を見るなり、表情を曇らせる。</p><p><b>セイン：</b>「これは灰冠の紋章……古い伝承にある災厄の前触れだ」</p><p>町の鐘が、ようやく一度だけ鳴った。しかし、その音はどこか遠く、悲しげに響いた。</p><p>あなたの旅は始まったばかりだ。仲間と共に、世界に起きている異変の真相を追うことになる。</p>',choices:[['仲間と共に真相を追う','resolve'],['まず町の安全を整える','protect'],['伝承を調べるため図書館へ向かう','research']]}
+ {title:'序章：鐘の鳴らない朝',tag:'旅立ち',scene:'<p>ルミナスの朝。夜明けを告げる鐘が鳴らず、空には灰色の王冠に似た紋様が浮かんでいた。広場の人々は不安げに空を見上げている。</p><p>旅装の少女リナが駆け寄る。「森の入口に黒い霧が出たの。父さんたちが戻ってこない……お願い、力を貸して」</p><p>ギルドのセインは古い地図を広げ、森の奥にある忘れられた祠を指した。そこには、百年前に封じられた『灰冠』の伝承が残されているという。</p>',choices:[['リナの願いを受け、すぐ森へ向かう','kind'],['ギルドで情報と道具を整えてから向かう','wise'],['町の人々を避難させてから出発する','protect']]},
+ {title:'第1章：森の境界',tag:'最初の試練',scene:'<p>森の木々は霧に覆われ、鳥の声さえ聞こえない。道には灰色の結晶が突き刺さり、触れた草は一瞬で色を失った。</p><p>黒い霧をまとった獣が現れる。リナは震えながらも弓を構えた。「怖い。でも、ここで逃げたら誰も助けられない」</p><p>戦いのあと、獣の胸から小さな結晶が落ちる。そこには王冠と六つの灯火の紋章が刻まれていた。</p>',choices:[['リナと連携して魔物を倒す','bond'],['結晶の性質を慎重に調べる','research'],['魔物を追わず、行方不明者の捜索を優先する','mercy']]},
+ {title:'第2章：祠に眠る記憶',tag:'灰冠の伝承',scene:'<p>森の祠には古代文字が刻まれていた。セインの記録によれば、灰冠はかつて世界の魔力を一つに束ね、争いを終わらせるために作られた装置だった。</p><p>しかし王は人々の意思まで一つに統一しようとし、六つの守護灯によって封印された。灯火が消えれば、灰冠は再び目覚める。</p><p>祠の奥で、白銀の鎧をまとった騎士アリアが倒れていた。彼女は封印を守る任務中に仲間とはぐれたという。</p>',choices:[['アリアを助け、仲間として迎える','recruit_aria'],['先に祠の封印を修復する','seal'],['アリアの話を聞き、王都の記録を探す','listen_aria']]},
+ {title:'第3章：水鏡の街',tag:'第二の灯火',scene:'<p>水路が街中を巡る水鏡の街ミズハへ。第二の守護灯は水底の神殿にあるらしい。街の人々は水位が下がり、井戸が濁り始めたと訴える。</p><p>神殿の入口では、古代文字を読み解く学者セラが調査をしていた。彼女は灰冠の研究者だが、力を利用するのではなく封じる方法を探している。</p><p>水底の扉を開くには、街の水門を操作しなければならない。水をどこへ流すかで、街の一部が大きく変わる。</p>',choices:[['住民の水を優先し、遠回りして水門を開く','mercy'],['神殿への道を優先して水を流す','pragmatic'],['セラと協力して古代装置を解析する','recruit_sera']]},
+ {title:'第4章：砂に埋もれた王国',tag:'第三の灯火',scene:'<p>砂漠の大陸サハル。砂嵐の向こうに、かつて灰冠を作った王国の遺跡が眠っている。道中、斥候カイルが盗賊団から旅人を守っていた。</p><p>カイルは王国の遺物を追っているが、目的は金ではない。遺跡に残る記録から、故郷を襲った災厄の原因を知りたいのだという。</p><p>地下図書庫で見つけた記録には、灰冠の王が孤独と恐怖から人々の心を支配しようとした経緯が記されていた。</p>',choices:[['カイルを仲間に誘い、共に遺跡を進む','recruit_kyle'],['遺跡の記録を持ち帰り、各地に公開する','truth'],['王家の墓を先に調べ、封印の鍵を探す','key']]},
+ {title:'第5章：風哭きの峠',tag:'仲間との誓い',scene:'<p>山岳地帯の風哭きの峠では、第三の灯火を守る風の民が外界との交流を拒んでいた。彼らは過去に王国軍に裏切られた記憶を持ち、旅人を信用しない。</p><p>夜、野営地で仲間たちはそれぞれの過去を語る。アリアは守れなかった部隊のことを、セラは研究が誰かを傷つける恐れを、カイルは故郷を失った日のことを打ち明ける。</p><p>翌朝、峠を越えるための橋が崩れた。風の民の長は、危険を承知で協力するかどうか、あなたの判断を待っている。</p>',choices:[['仲間と力を合わせ、危険な吊り橋を渡る','bond'],['風の民の信頼を得るため、復旧を手伝う','alliance'],['別ルートを探し、仲間の安全を優先する','protect']]},
+ {title:'第6章：雷鳴の工都',tag:'第四の灯火',scene:'<p>雷の動力で動く工都ヴォルト。街の炉心が暴走し、機械兵が住民に襲いかかっていた。第四の灯火は炉心の奥にある。</p><p>セラは装置を停止するには三つの制御盤を同時に操作する必要があると見抜く。しかし、停止すれば街の電力も失われ、病院の設備まで止まる。</p><p>アリアは住民の避難を指揮し、カイルは危険な通路の先にある予備動力を発見する。仲間の役割をどう組み合わせるかが鍵になる。</p>',choices:[['予備動力を探し、街の機能を守って停止する','clever'],['住民を避難させてから炉心を止める','protect'],['危険を承知で制御盤を一気に操作する','bold']]},
+ {title:'第7章：光の聖都',tag:'第五の灯火',scene:'<p>光の聖都エルセアでは、教団が灰冠の復活を『救済』と呼び、民衆を集めていた。大司祭は争いも悲しみもない世界を約束する。</p><p>セラは古文書から、灰冠が人々の記憶と感情を奪う仕組みを解読する。アリアは教団の中に、かつて共に戦った騎士たちを見つける。</p><p>大司祭はあなたに取引を持ちかける。灰冠の力を使えば、失った人々を幻として蘇らせることもできるという。</p>',choices:[['幻に頼らず、真実を民衆へ伝える','truth'],['教団内部の協力者を探して穏便に止める','alliance'],['大司祭の提案を拒み、祭壇を封印する','resist']]},
+ {title:'第8章：闇の底の記憶',tag:'第六の灯火',scene:'<p>最後の灯火は、世界の底と呼ばれる黒曜の地下迷宮にあった。そこでは過去の記憶が幻となって現れ、仲間たちはそれぞれ最も恐れている光景と向き合う。</p><p>迷宮の最奥で、灰冠を作った王の記憶が語りかける。王は最初から世界を支配したかったわけではない。終わりのない戦争で大切な人々を失い、二度と誰も傷つかない世界を願ったのだ。</p><p>だが、悲しみを消すことは、喜びや選ぶ自由まで消すことだった。</p>',choices:[['王の過ちを受け止め、封印の方法を探す','forgive'],['王の記憶を断ち切り、灯火を守る','resist'],['王の願いの一部を受け入れ、別の道を探す','balance']]},
+ {title:'第9章：六つの灯火',tag:'最終決戦への準備',scene:'<p>六つの灯火が揃い、世界各地の空に光の柱が立つ。各地で出会った人々がルミナスへ集まり、最後の戦いに備え始めた。</p><p>仲間たちは、灰冠を完全に壊すのか、封印し直すのか、それとも人々の意思を守る新たな仕組みへ変えるのか、意見を交わす。</p><p>あなたのこれまでの選択が、各地の協力者や仲間の覚悟を形作っている。今夜が最後の作戦会議となる。</p>',choices:[['灰冠を破壊し、二度と使えなくする','destroy'],['灰冠を再封印し、守護者を置く','seal_final'],['灰冠を作り替え、力を皆で分かち合う','renew']]},
+ {title:'第10章：灰冠城',tag:'最終決戦',scene:'<p>空に浮かぶ灰冠城。城の内部では、失われた町や懐かしい人々の幻が再現されていた。進むほどに幻は鮮明になり、仲間たちの心を揺さぶる。</p><p>玉座の間で、灰冠の王の意識が最後の姿を現す。「選ぶ者よ。苦しみのない世界を拒むのか。それとも、自由と引き換えに痛みを受け入れるのか」</p><p>六つの灯火が輝き、あなたの答えを待つ。仲間たちも、それぞれの誓いを胸に武器を構えた。</p>',choices:[['仲間と共に王へ立ち向かう','final_courage'],['王の孤独に語りかけ、戦いを終わらせる道を探す','final_mercy'],['灰冠の制御権を奪い、力を止める','final_will']]},
+ {title:'終章：新しい夜明け',tag:'エンディング',scene:'',choices:[]}
  ];
  function active(){let a=[];try{a=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}let i=-1;for(let n=0;n<a.length;n++)if(a[n]&&(!a[i]||a[n].updated>a[i].updated))i=n;if(i<0)return null;return {a,i,rec:a[i]};}
- function saveChoice(code){let x=active();if(!x)return;let h=x.rec.hero;h.story=h.story||{chapter:0,choices:[],flags:{}};h.story.choices.push({chapter:page,choice:code});h.story.flags[code]=(h.story.flags[code]||0)+1;h.story.chapter=Math.max(h.story.chapter,page+1);x.a[x.i].updated=Date.now();localStorage.setItem(key,JSON.stringify(x.a));}
- function render(){let x=active();if(!x){$('storyScene').innerHTML='セーブデータがありません。先にNEW GAMEを開始してね。';$('storyChoices').innerHTML='';return;}
-  let h=x.rec.hero;h.story=h.story||{chapter:0,choices:[],flags:{}};let c=chapters[page];$('storyChapter').textContent=c.title;$('storyProgress').textContent=c.tag;$('storyBar').style.width=((page+1)/chapters.length*100)+'%';$('storyScene').innerHTML=c.scene;
-  $('storyChoices').innerHTML=c.choices.map((v,i)=>`<button data-story-choice="${i}" style="text-align:left;padding:12px">${v[0]}</button>`).join('');
-  $('storyFlag').textContent='これまでの選択：'+h.story.choices.length+'件';$('storyContinue').disabled=true;$('storyContinue').textContent=page===chapters.length-1?'章を完了':'次へ進む';selected=null;
+ function storyOf(x){let h=x.rec.hero||(x.rec.hero={});h.story=h.story||{chapter:0,choices:[],flags:{},companions:[],lights:[],bonds:{},completed:false};h.story.choices=h.story.choices||[];h.story.flags=h.story.flags||{};h.story.companions=h.story.companions||[];h.story.lights=h.story.lights||[];h.story.bonds=h.story.bonds||{};return h.story;}
+ function saveStory(st,x){x.a[x.i].updated=Date.now();localStorage.setItem(key,JSON.stringify(x.a));}
+ function addCompanion(st,name){if(!st.companions.includes(name))st.companions.push(name);}
+ const lampNames=['森の灯火','水鏡の灯火','砂塵の灯火','風哭きの灯火','雷光の灯火','聖光の灯火'];
+ const objectives=['リナとセインから異変の情報を集め、森へ向かう','黒霧の獣を退け、行方不明者の痕跡を探す','祠の封印を調べ、アリアの運命を決める','水鏡の街の水門を解き、神殿の灯火を探す','砂に埋もれた王国の記録と斥候カイルの目的を確かめる','風の民の信頼を得て、峠の灯火を守る','暴走する炉心を止め、工都の住民を救う','聖都の教団に隠された真実を明らかにする','黒曜迷宮で王の記憶と最後の灯火に向き合う','六つの灯火を集め、各地の協力者と最終作戦を立てる','灰冠城へ進み、王の意識と最後の選択に決着をつける'];
+ function renderJournal(st){
+  const names=st.companions.length?st.companions.join('・'):'まだ加入していない';
+  const lights=st.lights.length?st.lights.map(i=>lampNames[i]).join('・'):'まだ見つかっていない';
+  const bondNames=Object.keys(st.bonds).filter(k=>st.bonds[k]>0);
+  const bonds=bondNames.length?bondNames.map(k=>k+'（絆 '+st.bonds[k]+'）').join('・'):'仲間との絆イベントはこれから';
+  const obj=st.completed?'メインストーリーをクリア。':(objectives[page]||'最終決戦へ向かう');
+  $('storyJournal').innerHTML='<b style="color:#e4cb8d">冒険日誌</b><p style="margin:5px 0"><b>現在の目的：</b>'+obj+'</p><p style="margin:5px 0"><b>仲間：</b>'+names+'</p><p style="margin:5px 0"><b>絆の記録：</b>'+bonds+'</p><p style="margin:5px 0"><b>集めた灯火：</b>'+lights+'（'+st.lights.length+'/6）</p>';
  }
- root.addEventListener('click',e=>{let b=e.target.closest('button[data-story-choice]');if(!b)return;let c=chapters[page].choices[+b.dataset.storyChoice];saveChoice(c[1]);selected=c[1];root.querySelectorAll('[data-story-choice]').forEach(x=>x.disabled=true);b.style.borderColor='#e2c477';$('storyContinue').disabled=false;$('storyFlag').textContent='選択を記録したよ：'+c[0];});
- $('storyContinue').addEventListener('click',()=>{if(selected===null)return;if(page<chapters.length-1){page++;render()}else{let x=active();if(x){x.rec.hero.story.chapter=1;x.rec.hero.story.chapterOneCleared=true;x.a[x.i].updated=Date.now();localStorage.setItem(key,JSON.stringify(x.a));}$('storyScene').innerHTML='<h3>第1章クリア</h3><p>ルミナスの異変を追う旅が始まった。あなたの選択は今後の物語に引き継がれるよ。</p><p>次の章では、新たな仲間との出会いと最初の大きな分岐が待っている。</p>';$('storyChoices').innerHTML='';$('storyContinue').disabled=true;$('storyContinue').textContent='章クリア済み';$('storyFlag').textContent='クリア記録をセーブしました。';}});
- $('rpgStoryOpen')?.addEventListener('click',()=>{root.style.display='block';let x=active();page=Math.min(3,x?.rec.hero.story?.chapter||0);render()});
+ function endingFor(st){
+  const f=st.flags, choices=st.choices.map(v=>v.choice);
+  const allCompanions=['アリア','セラ','カイル'].every(n=>st.companions.includes(n));
+  const trueRoute=st.lights.length===6&&allCompanions&&choices.includes('renew')&&choices.includes('final_will');
+  if(trueRoute)return {id:'renewal',name:'真エンディング「分かち合う灯火」',body:'六つの灯火を集め、三人の仲間と最後まで歩み、あなたは灰冠を新しい形へ作り替えた。力は一人の王にも、ひとつの組織にも属さない。人々はそれぞれの意思で灯火を守り、過ちを語り継ぐ。王の記憶は静かに消え、長い夜の向こうから本当の朝が訪れた。'};
+  if((f.kind||0)+(f.mercy||0)+(f.alliance||0)+(f.forgive||0)+(f.final_mercy||0)>=3)return {id:'dawn',name:'エンディング「暁の約束」',body:'あなたは王の孤独を理解しながらも、人々の自由を守る道を選んだ。灰冠は静かに眠り、各地の人々は互いに手を取り合う。リナは広場の鐘を鳴らし、仲間たちは新しい旅の約束を交わした。'};
+  if((f.destroy||0)+(f.resist||0)+(f.bold||0)+(f.final_courage||0)+(f.final_will||0)>=2)return {id:'liberation',name:'エンディング「自由への帰還」',body:'あなたは灰冠の力を完全に断ち切った。空の紋様は消え、長く続いた異変も終わりを迎える。魔法の便利さは失われたが、人々は自分たちの手で暮らしを立て直す。仲間たちは、選ぶ自由こそ守るべき宝だと語った。'};
+  return {id:'seal',name:'エンディング「静かな封印」',body:'あなたは六つの灯火を使い、灰冠を再び封じた。世界は救われたが、封印を守る新たな責任が残された。仲間たちは各地に散り、次の世代へ真実を伝える役目を担う。ルミナスの鐘が鳴る。その音は、平和が永遠ではないことも告げていた。'};
+ }
+ function renderEnding(st,x){
+  const e=endingFor(st);st.completed=true;st.ending=e.id;st.chapter=chapters.length;saveStory(st,x);
+  $('storyChapter').textContent='物語完結';$('storyProgress').textContent=e.name;$('storyBar').style.width='100%';
+  $('storyScene').innerHTML='<h3 style="color:#e4cb8d">'+e.name+'</h3><p>'+e.body+'</p><p><b>旅を共にした仲間：</b>'+(st.companions.length?st.companions.join('・'):'まだ誰も正式加入していない')+'</p><p>これまでの選択 '+st.choices.length+' 件。集めた灯火 '+st.lights.length+'/6。あなたの物語はここで一つの結末を迎えた。</p><h3>エピローグ</h3><p>数週間後、ルミナスの広場には各地から旅人が集まった。リナは新しい鐘の綱を握り、セインは灰冠の記録を誰もが読める場所へ移した。あなたの旅路は終わったが、選択の結果は人々の暮らしの中に残り続ける。</p>';
+  renderJournal(st);$('storyChoices').innerHTML='';$('storyContinue').disabled=true;$('storyContinue').textContent='物語クリア';$('storyFlag').textContent='クリアデータを保存しました。';
+ }
+ function render(){
+  let x=active();if(!x){$('storyScene').innerHTML='セーブデータがありません。先にNEW GAMEを開始してね。';$('storyChoices').innerHTML='';return;}
+  let st=storyOf(x);if(st.completed){renderEnding(st,x);return;}
+  page=Math.max(0,Math.min(chapters.length-2,st.chapter||0));const c=chapters[page];
+  $('storyChapter').textContent=c.title;$('storyProgress').textContent=c.tag;$('storyBar').style.width=((page+1)/(chapters.length-1)*100)+'%';$('storyScene').innerHTML=c.scene;renderJournal(st);
+  const battle=storyBattle(st,page);
+  $('storyScene').insertAdjacentHTML('beforeend',battlePanel(battle,page));
+  $('storyChoices').innerHTML=c.choices.map((v,i)=>`<button data-story-choice="${i}" ${battle.won?'':'disabled'} style="text-align:left;padding:12px">${v[0]}</button>`).join('');
+  $('storyFlag').textContent=battle.won?'探索・戦闘を突破。物語の選択ができるよ。':'遺跡を進み、立ちはだかる敵を突破しよう。';
+  $('storyContinue').disabled=true;$('storyContinue').textContent=page===chapters.length-2?'最終決戦へ':'次へ進む';selected=null;
+ }
+
+ const battleNames=['灰霧の追跡獣','祠の封印守り','水底の守護像','砂塵の双頭獣','峠の風喰らい','暴走した雷装兵','聖都の審問騎士','黒曜の記憶喰らい','灯火を狙う影','灰冠城の門番','灰冠の王'];
+ const battleLore=['霧の中から獣が飛び出した。','古い祠の守護者が目を覚ました。','水底の神殿で石像が動き出す。','砂に埋もれた王国の番人が立ちはだかる。','峠を吹き抜ける風が獣の形を取った。','炉心の魔力で機械兵が暴走している。','聖堂の騎士が道を塞ぐ。','迷宮が記憶を喰らう怪物を生み出した。','六つの灯火に引き寄せられた影が現れた。','灰冠城の門を守る最後の番人。','王の意識が玉座の間で姿を現した。'];
+ function storyBattle(st,n){
+  st.battles=st.battles||{};
+  if(!st.battles[n])st.battles[n]={hp:110,mp:30,enemy: n===10?190:(n===8||n===9?145:85+n*5),maxEnemy:n===10?190:(n===8||n===9?145:85+n*5),potions:3,won:false,log:battleLore[n]};
+  return st.battles[n];
+ }
+ function battlePanel(b,n){
+  const pct=Math.max(0,b.enemy/b.maxEnemy*100),hp=Math.max(0,b.hp/110*100);
+  return `<div class="rpg-panel" style="margin-top:14px;border:1px solid #9b8152;background:linear-gradient(145deg,#17283b,#0a1421)">
+   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#e8cb8a">探索戦闘：${battleNames[n]}</b><small>エリア ${n+1}/11</small></div>
+   <p style="margin:7px 0;color:#c5d0dc">${battleLore[n]}</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div><small>主人公 HP ${b.hp}/110</small><div style="height:9px;background:#382b32;border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:${hp}%;background:#5fb783"></i></div><small>MP ${b.mp}/30 ・ 薬 ${b.potions}</small></div>
+    <div><small>${battleNames[n]} HP ${b.enemy}/${b.maxEnemy}</small><div style="height:9px;background:#382b32;border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:#c76c65"></i></div><small>${b.won?'撃破済み':'敵の行動に注意'}</small></div>
+   </div>
+   <p style="margin:9px 0;color:#e5d5ae">${b.log}</p>
+   ${b.won?'<b style="color:#91d5a8">突破成功！物語の選択肢が解放されたよ。</b>':`<div class="rpg-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px">
+    <button data-story-battle="attack">通常攻撃</button><button data-story-battle="skill" ${b.mp<10?'disabled':''}>強攻撃（MP10）</button>
+    <button data-story-battle="guard">防御</button><button data-story-battle="potion" ${b.potions<1||b.hp>=110?'disabled':''}>薬を使う</button>
+   </div>`}
+  </div>`;
+ }
+ root.addEventListener('click',e=>{
+  const action=e.target.closest('button[data-story-battle]');if(!action)return;
+  const x=active();if(!x)return;const st=storyOf(x),b=storyBattle(st,page);if(b.won)return;
+  const act=action.dataset.storyBattle;let dmg=0,guard=false;
+  if(act==='attack'){dmg=18+Math.floor(Math.random()*9);b.log='あなたは間合いを詰めて攻撃！ '+dmg+' ダメージ。';}
+  if(act==='skill'&&b.mp>=10){b.mp-=10;dmg=32+Math.floor(Math.random()*13);b.log='力を込めた一撃！ '+dmg+' ダメージ。';}
+  if(act==='guard'){guard=true;b.log='守りを固めた。敵の反撃を軽減する。';}
+  if(act==='potion'&&b.potions>0&&b.hp<110){b.potions--;const heal=Math.min(35,110-b.hp);b.hp+=heal;b.log='薬を使い HPを'+heal+'回復した。';}
+  b.enemy=Math.max(0,b.enemy-dmg);
+  if(b.enemy<=0){b.won=true;b.log=battleNames[page]+'を撃破！道が開けた。';}
+  else {const hit=guard?Math.max(3,Math.floor(7+Math.random()*8)):Math.floor(11+Math.random()*12);b.hp=Math.max(0,b.hp-hit);b.log+=' '+battleNames[page]+'の反撃！ '+hit+' ダメージ。';
+   if(b.hp<=0){b.hp=75;b.mp=Math.max(0,b.mp-5);b.log+=' あなたは仲間に救出され、体勢を立て直した（HP75）。';}
+  }
+  saveStory(st,x);render();
+ });
+
+ root.addEventListener('click',e=>{
+  let b=e.target.closest('button[data-story-choice]');if(!b)return;let x=active();if(!x)return;let st=storyOf(x);if(!storyBattle(st,page).won)return;let c=chapters[page].choices[+b.dataset.storyChoice];if(!c)return;
+  st.choices.push({chapter:page,choice:c[1]});st.flags[c[1]]=(st.flags[c[1]]||0)+1;
+  if(c[1]==='recruit_aria'||c[1]==='listen_aria')addCompanion(st,'アリア');
+  if(c[1]==='recruit_sera')addCompanion(st,'セラ');
+  if(c[1]==='recruit_kyle')addCompanion(st,'カイル');
+  if(c[1]==='bond'){st.companions.forEach(n=>{st.bonds[n]=(st.bonds[n]||0)+1;});}
+  saveStory(st,x);selected=c[1];root.querySelectorAll('[data-story-choice]').forEach(y=>y.disabled=true);b.style.borderColor='#e2c477';$('storyContinue').disabled=false;$('storyFlag').textContent='選択を記録：'+c[0]+' ／ 仲間 '+st.companions.length+' 人';
+ });
+ $('storyContinue').addEventListener('click',()=>{
+  if(selected===null)return;let x=active();if(!x)return;let st=storyOf(x);
+  if(page<chapters.length-2){
+   if(page>=2&&page<=7){const lamp=page-2;if(!st.lights.includes(lamp))st.lights.push(lamp);}
+   st.chapter=page+1;saveStory(st,x);page++;render()
+  }
+  else renderEnding(st,x);
+ });
+ $('rpgStoryOpen')?.addEventListener('click',()=>{root.style.display='block';let x=active();page=Math.min(chapters.length-2,x?.rec.hero.story?.chapter||0);render()});
  $('rpgStoryClose')?.addEventListener('click',()=>root.style.display='none');
 })();
 </script>

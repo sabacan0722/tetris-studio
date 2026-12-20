@@ -2828,22 +2828,38 @@ const chestPanel=document.createElement("div");chestPanel.className="economyCard
 let lastQuestDate=dateKey();setInterval(()=>{if(dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&dateKey()!==lastQuestDate){lastQuestDate=dateKey();resetQuestPeriods();saveEconomy();}});
 
 setLayout();
-// Android WebViewなどでメニューカードのpointerup後にclickが発生しない場合の補助。
-// メニューカードだけpointerup時に標準clickを明示的に発火し、既存のonclick処理を利用する。
-(function installMenuPointerClickBridge(){
- let lastPointerId=null;
- document.addEventListener("pointerup",e=>{
-  const button=e.target?.closest?.("button.menuCard[id]");
-  if(!button||button.disabled||lastPointerId===e.pointerId)return;
-  lastPointerId=e.pointerId;
+// Android WebView向け入力ブリッジ。
+// 通常ボタンはpointerupからclickを明示発火し、画面ごとの既存onclickをそのまま使う。
+// 長押し・連続入力を使うゲーム操作ボタンは対象外にしてpointerdown処理を維持する。
+(function installUnifiedButtonInputBridge(){
+ const holdSelector='.controls button,.duoControls button,#puyoControls button,.storyDpad button,[data-hold-input]';
+ let pressed=null, pointerId=null, syntheticTarget=null, syntheticAt=0;
+ document.addEventListener('pointerdown',e=>{
+  const b=e.target?.closest?.('button');
+  if(!b||b.disabled||b.closest(holdSelector)){pressed=null;pointerId=null;return;}
+  pressed=b;pointerId=e.pointerId;
+ },{capture:true,passive:true});
+ document.addEventListener('pointerup',e=>{
+  const b=e.target?.closest?.('button');
+  const valid=!!(b&&b===pressed&&pointerId===e.pointerId&&!b.disabled&&!b.closest(holdSelector));
+  pressed=null;pointerId=null;
+  if(!valid)return;
+  // WebViewが通常のclickを生成しない端末でも既存のclick/onclickへ届ける。
   e.preventDefault();
-  button.click();
-  queueMicrotask(()=>{if(lastPointerId===e.pointerId)lastPointerId=null;});
+  syntheticTarget=b;syntheticAt=Date.now();
+  b.click();
  },{capture:true,passive:false});
+ // 一部WebViewがpreventDefault後にもtrusted clickを追加する場合の二重実行防止。
+ document.addEventListener('click',e=>{
+  if(syntheticTarget&&e.isTrusted&&e.target?.closest?.('button')===syntheticTarget&&Date.now()-syntheticAt<700){
+   e.preventDefault();e.stopImmediatePropagation();syntheticTarget=null;
+  }
+ },true);
+ const clear=()=>{pressed=null;pointerId=null;};
+ document.addEventListener('pointercancel',clear,true);
+ window.addEventListener('blur',clear);
 })();
-// タッチ・マウス操作は標準のclickイベントに一本化する。
-// pointerupで先に画面遷移させてclickを抑止する旧処理は、端末によって
-// 次のタップまで巻き込んで無効化することがあるため使用しない。
+// タッチ・マウスとも通常ボタンの確定処理はclickイベントに統一する。
 
 // Navigation safety net: if a menu/back button handler fails to change screens,
 // retry its known navigation action once after the normal click handlers finish.

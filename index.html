@@ -880,6 +880,21 @@ canvas.matchBoard{width:100%;max-width:180px;height:auto;border:2px solid #53627
 const W=10,H=22,S=30,C={I:"#36d9e8",O:"#f4d64e",T:"#a879f5",S:"#63d77b",Z:"#f06470",J:"#548cff",L:"#ff9d45"};
 const SH={I:[[0,1],[1,1],[2,1],[3,1]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[1,0],[0,1],[1,1],[2,1]],S:[[1,0],[2,0],[0,1],[1,1]],Z:[[0,0],[1,0],[1,1],[2,1]],J:[[0,0],[0,1],[1,1],[2,1]],L:[[2,0],[0,1],[1,1],[2,1]]};
 const types=Object.keys(SH),$=id=>document.getElementById(id);
+// Initialize cosmetic catalog before any early rendering or game-start callbacks can use it.
+const CUSTOMIZATION_CATALOG=[
+ {id:"motion_float",slot:"motion",name:"ふわり待機モーション",emoji:"🪽",desc:"キャラクターの立ち絵がゆっくり上下に動く",style:"float"},
+ {id:"motion_sway",slot:"motion",name:"ゆらめき待機モーション",emoji:"🌙",desc:"キャラクターの立ち絵が左右にゆれる",style:"sway"},
+ {id:"motion_pulse",slot:"motion",name:"オーラ待機モーション",emoji:"✨",desc:"キャラクターの立ち絵が淡く脈動する",style:"pulse"},
+ {id:"chain_neon",slot:"chain",name:"ネオンチェイン",emoji:"💠",desc:"連鎖・REN表示が青白く発光する",style:"neon"},
+ {id:"chain_flare",slot:"chain",name:"フレアチェイン",emoji:"🔥",desc:"連鎖・REN表示が炎のように広がる",style:"flare"},
+ {id:"chain_rainbow",slot:"chain",name:"レインボーチェイン",emoji:"🌈",desc:"連鎖・REN表示が虹色に輝く",style:"rainbow"},
+ {id:"attack_lightning",slot:"attack",name:"ライトニングバースト",emoji:"⚡",desc:"火力送信時に稲妻の演出が出る",style:"lightning"},
+ {id:"attack_stardust",slot:"attack",name:"スターダストショット",emoji:"✨",desc:"火力送信時に星が弾ける",style:"stardust"},
+ {id:"garbage_crystal",slot:"garbage",name:"クリスタルおじゃま",emoji:"💎",desc:"おじゃまぷよ・ブロックが結晶風になる",style:"crystal"},
+ {id:"garbage_meteor",slot:"garbage",name:"メテオおじゃま",emoji:"☄️",desc:"おじゃまぷよ・ブロックが隕石風になる",style:"meteor"},
+ {id:"special_tspin",slot:"special",name:"Tスピン・閃光",emoji:"🌟",desc:"Tスピン成立時に閃光演出が出る",style:"flash"},
+ {id:"special_allclear",slot:"special",name:"オールクリア・花火",emoji:"🎆",desc:"全消し時に花火演出が出る",style:"fireworks"}
+];
 // Firebase web configuration supplied by the project owner.
 const firebaseConfig={apiKey:"AIzaSyDwMQvOeWMrSrGDuLIPkgNfWpwvVW4Dh9Y",authDomain:"tetris-studio.firebaseapp.com",databaseURL:"https://tetris-studio-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"tetris-studio",storageBucket:"tetris-studio.firebasestorage.app",messagingSenderId:"874393842457",appId:"1:874393842457:web:d61f37a54ac65aeeaf0b88",measurementId:"G-TH8MN68SDP"};
 let fbAuth=null,fbDb=null,fbUser=null,fbReady=Promise.resolve(false),roomListListener=null;
@@ -2648,20 +2663,7 @@ refreshOnlineMyCharacterOptions();
 // 通常プレイの初期キャラクターも、設定済みのマイキャラに合わせる。
 selectedChar1=getOnlineCharacterId();
 let outfitShopCharacterId="momo";
-const CUSTOMIZATION_CATALOG=[
- {id:"motion_float",slot:"motion",name:"ふわり待機モーション",emoji:"🪽",desc:"キャラクターの立ち絵がゆっくり上下に動く",style:"float"},
- {id:"motion_sway",slot:"motion",name:"ゆらめき待機モーション",emoji:"🌙",desc:"キャラクターの立ち絵が左右にゆれる",style:"sway"},
- {id:"motion_pulse",slot:"motion",name:"オーラ待機モーション",emoji:"✨",desc:"キャラクターの立ち絵が淡く脈動する",style:"pulse"},
- {id:"chain_neon",slot:"chain",name:"ネオンチェイン",emoji:"💠",desc:"連鎖・REN表示が青白く発光する",style:"neon"},
- {id:"chain_flare",slot:"chain",name:"フレアチェイン",emoji:"🔥",desc:"連鎖・REN表示が炎のように広がる",style:"flare"},
- {id:"chain_rainbow",slot:"chain",name:"レインボーチェイン",emoji:"🌈",desc:"連鎖・REN表示が虹色に輝く",style:"rainbow"},
- {id:"attack_lightning",slot:"attack",name:"ライトニングバースト",emoji:"⚡",desc:"火力送信時に稲妻の演出が出る",style:"lightning"},
- {id:"attack_stardust",slot:"attack",name:"スターダストショット",emoji:"✨",desc:"火力送信時に星が弾ける",style:"stardust"},
- {id:"garbage_crystal",slot:"garbage",name:"クリスタルおじゃま",emoji:"💎",desc:"おじゃまぷよ・ブロックが結晶風になる",style:"crystal"},
- {id:"garbage_meteor",slot:"garbage",name:"メテオおじゃま",emoji:"☄️",desc:"おじゃまぷよ・ブロックが隕石風になる",style:"meteor"},
- {id:"special_tspin",slot:"special",name:"Tスピン・閃光",emoji:"🌟",desc:"Tスピン成立時に閃光演出が出る",style:"flash"},
- {id:"special_allclear",slot:"special",name:"オールクリア・花火",emoji:"🎆",desc:"全消し時に花火演出が出る",style:"fireworks"}
-];
+
 function getEquippedCustomization(slot){return CUSTOMIZATION_CATALOG.find(x=>x.id===economy?.equippedCustomizations?.[slot])||null;}
 function equipCustomization(id){const item=CUSTOMIZATION_CATALOG.find(x=>x.id===id);if(!item||!economy.customizationOwned.includes(id))return;economy.equippedCustomizations[item.slot]=id;saveEconomy();renderGachaInventory();}
 function showCustomizationEvent(kind,count=1){const area=$("puyoGame")?.classList.contains("active")?$("puyoBoard")?.parentElement:$("panelGame")?.classList.contains("active")?$("panelBoard")?.parentElement:$("cpuArea")||$("game");if(!area)return;if(!area.style.position)area.style.position="relative";const old=area.querySelector(".onlineCombatFx");if(old)old.remove();const item=kind==="send"?getEquippedCustomization("attack"):kind==="cancel"?getEquippedCustomization("attack"):kind==="ren"?getEquippedCustomization("chain"):kind==="tspin"||kind==="allclear"?getEquippedCustomization("special"):null;const el=document.createElement("div");el.className="onlineCombatFx "+(kind==="cancel"?"cancel":"send")+" fx-"+(item?.style||"default")+" fx-"+kind;const labels={send:"火力送信！",cancel:"相殺！",ren:"REN！",tspin:"T-SPIN！",allclear:"ALL CLEAR！"};el.textContent=(labels[kind]||"SPECIAL！")+(count>1?" "+count:"");area.appendChild(el);setTimeout(()=>el.remove(),1100);}
@@ -2936,65 +2938,3 @@ if(!firstSetupDone){
 $("freeClear").onclick=()=>{free=empty();drawFree()};$("freeSave").onclick=()=>download({kind:"PuzzleStudioFreeBoard",board:free},"puzzle-studio-board.json");
 })();
 </script>
-<script>
-// 入力不具合の切り分け用診断。通常のゲーム処理・操作割り当ては変更しない。
-(function installPuzzleStudioInputDiagnostics(){
-  if(window.__psInputDiagnosticsInstalled)return;
-  window.__psInputDiagnosticsInstalled=true;
-  let clickSerial=0,lastAction=null,lastErrorAt=0,hideTimer=null;
-  const panel=document.createElement('div');
-  panel.id='psInputDiagnostic';
-  panel.setAttribute('role','status');
-  panel.style.cssText='position:fixed;z-index:2147483647;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;padding:12px 14px;border:2px solid #ffbf47;border-radius:12px;background:#171d2b;color:#fff;font:600 13px/1.55 system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 5px 24px #0009;display:none;pointer-events:none;';
-  document.body.appendChild(panel);
-  function activeScreen(){return document.querySelector('.screen.active')?.id||'(active screen not found)';}
-  function report(message){
-    panel.textContent='操作診断：'+message;
-    panel.style.display='block';
-    if(hideTimer)clearTimeout(hideTimer);
-    hideTimer=setTimeout(()=>{panel.style.display='none';},15000);
-  }
-  function menuButton(target){return target?.closest?.('button.menuCard[id]')||null;}
-  document.addEventListener('click',e=>{
-    const b=menuButton(e.target);
-    if(!b)return;
-    clickSerial++;
-    const record={id:b.id,before:activeScreen(),serial:clickSerial};
-    lastAction=record;
-    setTimeout(()=>{
-      if(lastAction!==record||clickSerial!==record.serial||lastErrorAt>Date.now()-900)return;
-      const after=activeScreen();
-      if(after===record.before){
-        report('クリックイベントは届きましたが、画面が切り替わりませんでした。\n対象：'+record.id+'\n画面：'+record.before);
-      }
-    },850);
-  },true);
-  let pointerDownButton=null,pointerDownId=null;
-  document.addEventListener('pointerdown',e=>{
-    pointerDownButton=menuButton(e.target);
-    pointerDownId=e.pointerId;
-  },true);
-  document.addEventListener('pointerup',e=>{
-    const b=pointerDownButton&&pointerDownId===e.pointerId?pointerDownButton:null;
-    pointerDownButton=null;pointerDownId=null;
-    if(!b)return;
-    const before=clickSerial;
-    setTimeout(()=>{
-      if(clickSerial===before){
-        report('タップ位置は認識されましたが、クリックイベントが発生していません。\n対象：'+b.id+'\nこの情報でタッチ入力経路を絞れます。');
-      }
-    },250);
-  },true);
-  window.addEventListener('error',e=>{
-    lastErrorAt=Date.now();
-    const msg=String(e.message||e.error?.message||'不明なJavaScriptエラー').slice(0,240);
-    report('ボタン処理中にJavaScriptエラーが発生しました。\n'+msg+'\n対象：'+(lastAction?.id||'特定できません')+'\n画面：'+activeScreen());
-  });
-  window.addEventListener('unhandledrejection',e=>{
-    lastErrorAt=Date.now();
-    const reason=e.reason?.message||e.reason||'不明な非同期エラー';
-    report('非同期処理でエラーが発生しました。\n'+String(reason).slice(0,240)+'\n対象：'+(lastAction?.id||'特定できません'));
-  });
-})();
-</script>
-</body></html>

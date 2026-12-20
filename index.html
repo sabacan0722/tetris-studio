@@ -32,8 +32,8 @@ main{max-width:850px;margin:auto;padding:12px;background:radial-gradient(ellipse
 .menuTitle h2{margin:0 0 5px;font-size:26px;color:#70411e;text-shadow:0 1px #fff}
 .menuTitle small{color:#8b5a2d;font-weight:700}
 .menuGrid{display:grid;gap:12px;max-width:520px;margin:auto}
-.menuCard{display:flex;align-items:center;gap:13px;text-align:left;padding:16px;background:linear-gradient(145deg,#fffef6,#ffe6a3);border:3px solid #fff;min-height:76px;color:#58391f;text-shadow:none;box-shadow:0 5px 0 #c17c32,0 7px 10px #633b1e30}
-.menuCard small{color:#94643a}
+.menuCard{position:relative;z-index:2;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:13px;text-align:left;padding:16px;background:linear-gradient(145deg,#fffef6,#ffe6a3);border:3px solid #fff;min-height:76px;color:#58391f;text-shadow:none;box-shadow:0 5px 0 #c17c32,0 7px 10px #633b1e30}
+.menuCard small{color:#94643a;pointer-events:none}.menuCard>*{pointer-events:none}
 .menuCard .emoji{display:grid;place-items:center;min-width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#fff,#ffcf6b);border:2px solid #f2ad48;box-shadow:inset 0 2px #fff;font-size:27px}
 .menuCard .emoji{font-size:27px}.menuCard strong{display:block;font-size:16px}.menuCard small{display:block;font-weight:400;margin-top:3px}
 .toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
@@ -911,7 +911,7 @@ async function submitSoloRankingForCurrent(){
   const better=!old||Number(metric.sortValue)<Number(old.sortValue);
   if(better){
    await ref.set({uid:fbUser.uid,name:getPlayerName().slice(0,12)||"プレイヤー",mode,sortValue:metric.sortValue,score:metric.score,lines:metric.lines,maxRen:metric.maxRen||0,timeMs:metric.timeMs||0,durationMs,metricLabel:metric.metricLabel,updatedAt:firebase.database.ServerValue.TIMESTAMP});
-   economy.titleStats=economy.titleStats||{};economy.titleStats.rankingSubmissions=(Number(economy.titleStats.rankingSubmissions)||0)+1;try{localStorage.setItem(ECON_KEY,JSON.stringify(economy));}catch(_){}
+   economy.titleStats=economy.titleStats||{};economy.titleStats.rankingSubmissions=(Number(economy.titleStats.rankingSubmissions)||0)+1;try{localStorage.setItem(ECON_KEY,JSON.stringify(economy));}catch(_){}if(typeof renderTitles==="function")renderTitles();
    setFirebaseStatus("世界ランキングに記録を送信しました。");
   }else{
    setFirebaseStatus("今回の記録は自己ベストを更新しませんでした。");
@@ -1611,7 +1611,7 @@ document.addEventListener("focusin",e=>{if(menuNavIsGameplay())return;const item
 if(!menuPadLoopStarted){menuPadLoopStarted=true;window.addEventListener("gamepadconnected",()=>{if(!menuNavIsGameplay())menuNavFocus(menuNavIndex);const h=$("controllerNavHint");if(h)h.classList.add("show");});requestAnimationFrame(menuNavLoop);}
 window.addEventListener("keydown",e=>{if(controlCaptureActive()||menuNavIsGameplay()||$("controlHelpModal")?.classList.contains("show"))return;const k=e.key.toLowerCase();const navKeys=["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d","enter"," ","escape","backspace"];if(!navKeys.includes(k))return;if(e.target&&e.target.matches("input,textarea,[contenteditable=true]")&&k!=="escape")return;e.preventDefault();e.stopPropagation();if(menuSelectEditing&&document.activeElement?.matches("select")){if(k.startsWith("arrow")||["w","a","s","d"].includes(k)){menuNavAdjustSelect((k==="arrowdown"||k==="s"||k==="arrowright"||k==="d")?1:-1);return;}if(k==="escape"||k==="backspace"){menuNavBack();return;}if(k==="enter"||k===" "){menuNavBack();return;}}if(k==="arrowup"||k==="w")menuNavMove(0,-1);else if(k==="arrowdown"||k==="s")menuNavMove(0,1);else if(k==="arrowleft"||k==="a")menuNavMove(-1,0);else if(k==="arrowright"||k==="d")menuNavMove(1,0);else if(k==="enter"||k===" ")menuNavActivate();else menuNavBack();},true);
 // タッチ操作はブラウザ標準のclick処理に任せ、既存の各ボタンイベントを妨げない。
-function show(id){if(id!=="game")$("soloProgressHud")?.classList.remove("show");if(["game","duoGame","panelGame","puyoGame"].includes(id)){economy.titleStats=economy.titleStats||{};economy.titleStats.playCount=(Number(economy.titleStats.playCount)||0)+1;saveEconomy();}if(id!=="characterSelect")stopCharacterSelectBgm();if(!["game","duoGame","puyoGame","panelGame","characterSelect"].includes(id)){stopMusic();duoPaused=true;paused=true;}if(id!=="puyoGame")cancelAnimationFrame(puyoRaf);document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",renPractice:"RENれんしゅう：中開け4列",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[mode],free:"自由配置で譜面を作成",puyoMenu:"ぷよぷよ",puyoGame:"ぷよぷよ",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";const helpT=$("controlHelpTetrisBtn"),helpP=$("controlHelpPuyoBtn"),helpN=$("controlHelpPanelBtn");if(helpT)helpT.style.display=(id==="game"&&!(["onlineBattle","online40","onlineSpectator"].includes(mode)))?"":"none";if(helpP)helpP.style.display=(id==="puyoGame"&&puyoMode!=="online")?"":"none";if(helpN)helpN.style.display=(id==="panelGame"&&!panelOnlineMode&&!onlineCrossMode)?"":"none";menuNavScreen="";menuNavIndex=0;requestAnimationFrame(()=>menuNavFocus(0));cancelAnimationFrame(raf)}
+function show(id){if(id!=="game")$("soloProgressHud")?.classList.remove("show");if(["game","duoGame","panelGame","puyoGame"].includes(id)){economy.titleStats=economy.titleStats||{};economy.titleStats.playCount=(Number(economy.titleStats.playCount)||0)+1;saveEconomy();if(typeof renderTitles==="function")renderTitles();}if(id!=="characterSelect")stopCharacterSelectBgm();if(!["game","duoGame","puyoGame","panelGame","characterSelect"].includes(id)){stopMusic();duoPaused=true;paused=true;}if(id!=="puyoGame")cancelAnimationFrame(puyoRaf);document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");$("homeBtn").style.display=id==="menu"?"none":"block";const badge=$("currentModeBadge");badge.style.display=(id==="menu")?"none":"inline-block";const names={mainMenu:"メインメニュー",soloMenu:"ひとりで",settings:"設定",cpuMenu:"CPU対戦のルール選択",endlessMenu:"とことんモードのルール選択",game:({normal:"通常プレイ",record:"プレイして譜面を作成",endless:"とことん：エンドレス",endless40:"とことん：40 LINE",renPractice:"RENれんしゅう：中開け4列",active:"アクティブ：地形攻略",survival:"サバイバル",cpu40:"CPU 40 LINE対決",cpuBattle:"CPU通常対戦",onlineBattle:"オンライン通常対戦",online40:"オンライン40 LINE対決",onlineSpectator:"オンライン観戦"})[mode],free:"自由配置で譜面を作成",puyoMenu:"ぷよぷよ",puyoGame:"ぷよぷよ",duoGame:"ふたりで対戦"};badge.textContent=names[id]||"モード選択";const helpT=$("controlHelpTetrisBtn"),helpP=$("controlHelpPuyoBtn"),helpN=$("controlHelpPanelBtn");if(helpT)helpT.style.display=(id==="game"&&!(["onlineBattle","online40","onlineSpectator"].includes(mode)))?"":"none";if(helpP)helpP.style.display=(id==="puyoGame"&&puyoMode!=="online")?"":"none";if(helpN)helpN.style.display=(id==="panelGame"&&!panelOnlineMode&&!onlineCrossMode)?"":"none";menuNavScreen="";menuNavIndex=0;requestAnimationFrame(()=>menuNavFocus(0));cancelAnimationFrame(raf)}
 function drawBoard(canvas,s,ghost=true){
  const c=canvas.getContext("2d"),VISIBLE=20,TOP=H-VISIBLE; // 盤面表示は20段。内部22段目は天井判定用に保持する。
  c.clearRect(0,0,canvas.width,canvas.height);if(boardTintOpacity>0){c.fillStyle=hexToRgba(boardTintColor,boardTintOpacity/100);c.fillRect(0,0,canvas.width,canvas.height);}
@@ -2481,7 +2481,7 @@ economy.outfitsOwned=Array.from(new Set(Array.isArray(economy.outfitsOwned)?econ
 // 装備中の衣装が所持一覧から欠けている場合は、装備情報を優先して所持一覧にも保持する。
 for(const [owner,outfitId] of Object.entries(economy.equippedOutfits||{})){const equipped=OUTFIT_CATALOG.find(it=>it.id===outfitId);if(equipped&&(!equipped.characterId||equipped.characterId===owner)&&!economy.outfitsOwned.includes(outfitId))economy.outfitsOwned.push(outfitId);}try{localStorage.setItem(ECON_KEY,JSON.stringify(economy))}catch(e){}
 // コラボガチャ抽選回数を称号進行に記録（1回引くボタンごとに加算）
-document.addEventListener("click",e=>{if(e.target&&["pullKudanCoinBtn","pullKudanTicketBtn"].includes(e.target.id)){economy.titleStats=economy.titleStats||{};economy.titleStats.kudanGachaPulls=(Number(economy.titleStats.kudanGachaPulls)||0)+1;try{localStorage.setItem("puzzleStudio_economy",JSON.stringify(economy));}catch(_){} }});
+document.addEventListener("click",e=>{const pullButton=e.target?.closest?.("#pullKudanCoinBtn,#pullKudanTicketBtn");if(pullButton){economy.titleStats=economy.titleStats||{};economy.titleStats.kudanGachaPulls=(Number(economy.titleStats.kudanGachaPulls)||0)+1;try{localStorage.setItem("puzzleStudio_economy",JSON.stringify(economy));}catch(_){}if(typeof renderTitles==="function")renderTitles(); }});
 // 称号用の累計ログイン日数・プレイ回数はローカル保存。毎日1回だけログイン日を加算。
 economy.titleStats={totalLoginDays:0,lastLoginDate:"",playCount:0,...(economy.titleStats||{})};
 (function updateTitleLoginStats(){
@@ -2800,6 +2800,17 @@ setLayout();
   duoBtn:()=>requestMode("duo"),
   internetBtn:()=>{show("internetLobby");initFirebase();refreshPublicRooms();},
   storyOpenBtn:()=>storyOpen(),
+  titlesOpenBtn:()=>{renderTitles();show("titlesScreen");},
+  titlesBackBtn:()=>show("mainMenu"),
+  noticeOpenBtn:()=>show("noticeMenu"),
+  loginBonusOpenBtn:()=>show("loginBonusMenu"),
+  shopOpenBtn:()=>show("shopMenu"),
+  questOpenBtn:()=>show("questMenu"),
+  gachaOpenBtn:()=>show("gachaMenu"),
+  puyoBackBtn:()=>show("soloMenu"),
+  soloPanelBtn:()=>panelStart(false),
+  soloPanelVsBtn:()=>panelStart(true),
+  soloRankingOpenBtn:()=>openSoloRankings(),
   mainSettingsBtn:()=>{refreshCharacterBgmChoices();show("settings");},
   mainBackBtn:()=>show("menu"),
   soloBackBtn:()=>show("mainMenu"),

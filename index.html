@@ -2678,12 +2678,81 @@ function drawFreePiece(ctx,type,color,x,y,cell=22){if(!type)return;for(const [cx
 $("freeChartImage").onclick=()=>{const out=document.createElement("canvas");out.width=900;out.height=1120;const c=out.getContext("2d");const grad=c.createLinearGradient(0,0,900,1120);grad.addColorStop(0,"#17233d");grad.addColorStop(1,"#314b70");c.fillStyle=grad;c.fillRect(0,0,900,1120);c.fillStyle="#fff3c4";c.font="bold 42px system-ui";c.fillText("PUZZLE STUDIO",45,65);c.font="bold 30px system-ui";c.fillText("譜面",48,112);c.drawImage($("freeBoard"),45,145,450,900);c.strokeStyle="#f8d78b";c.lineWidth=5;c.strokeRect(45,145,450,900);c.fillStyle="#fff";c.font="bold 24px system-ui";c.fillText("HOLD",550,180);if(freeChartHold){drawFreePiece(c,freeChartHold,freeChartHoldColor,555,205,25)}else{c.font="22px system-ui";c.fillText("なし",555,230)}c.font="bold 24px system-ui";c.fillText("NEXT",550,330);freeChartNext.forEach((t,i)=>{c.fillStyle="#fff";c.font="bold 20px system-ui";c.fillText(`${i+1}. ${t}`,550,375+i*135);drawFreePiece(c,t,freeChartNextColors[i],630,350+i*135,24);});const a=document.createElement("a");a.download="puzzle-studio-free-chart.png";a.href=out.toDataURL("image/png");a.click();};
 updateFreeChartPreview();
 [...Object.entries(C),["GRAY","#718096"]].forEach(([k,v])=>{let b=document.createElement("button");b.style.cssText=`width:${k==="GRAY"?34:28}px;height:28px;padding:0;background:${v};border:2px solid #fff`;if(k==="GRAY"){b.textContent="灰";b.style.fontSize="11px";b.style.color="#fff";b.style.textShadow="0 1px 2px #263445";b.title="灰色の地形ブロック";b.setAttribute("aria-label","灰色の地形ブロック");}else{b.title=k+"ブロック";b.setAttribute("aria-label",k+"ブロック");}b.onclick=()=>selected=v;$("palette").append(b)});
+function drawFree(){
+ const board=$("freeBoard");
+ if(!board)return;
+ const ctx=board.getContext("2d");
+ if(!ctx)return;
+ const cellW=board.width/W,cellH=board.height/H;
+ ctx.clearRect(0,0,board.width,board.height);
+ ctx.fillStyle="#fff8e7";
+ ctx.fillRect(0,0,board.width,board.height);
+ // Grid
+ ctx.strokeStyle="rgba(45,55,72,.42)";
+ ctx.lineWidth=1;
+ for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*cellW+.5,0);ctx.lineTo(x*cellW+.5,board.height);ctx.stroke();}
+ for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*cellH+.5);ctx.lineTo(board.width,y*cellH+.5);ctx.stroke();}
+ // Placed blocks
+ for(let y=0;y<H;y++){
+  for(let x=0;x<W;x++){
+   const color=free?.[y]?.[x];
+   if(!color)continue;
+   ctx.fillStyle=color;
+   ctx.fillRect(x*cellW+1,y*cellH+1,cellW-2,cellH-2);
+   ctx.strokeStyle="rgba(35,35,35,.55)";
+   ctx.lineWidth=1;
+   ctx.strokeRect(x*cellW+1.5,y*cellH+1.5,cellW-3,cellH-3);
+   ctx.fillStyle="rgba(255,255,255,.18)";
+   ctx.fillRect(x*cellW+2,y*cellH+2,cellW-4,Math.max(2,cellH*.13));
+  }
+ }
+}
 function freePoint(e){const r=$("freeBoard").getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);return[x,y]}
 // スマホでスクロール操作に奪われないようにし、タップ位置を確実に保持する。
 $("freeBoard").style.touchAction="none";
-$("freeBoard").addEventListener("pointerdown",e=>{e.preventDefault();const board=$("freeBoard");try{board.setPointerCapture(e.pointerId)}catch(_){};pressCell=freePoint(e);freeHoldTimer=setTimeout(()=>{if(pressCell){const[x,y]=pressCell;if(x>=0&&x<W&&y>=0&&y<H&&free[y])free[y][x]=null;drawFree();pressCell=null}},550)});
-$("freeBoard").addEventListener("pointerup",e=>{e.preventDefault();clearTimeout(freeHoldTimer);if(!pressCell)return;const[x,y]=freePoint(e);if(x>=0&&x<W&&y>=0&&y<H&&free[y])free[y][x]=selected;pressCell=null;drawFree()});
-$("freeBoard").addEventListener("pointercancel",()=>{clearTimeout(freeHoldTimer);pressCell=null});
+$("freeBoard").style.userSelect="none";
+let freePointerMoved=false,freeLongPressed=false,freeLastPaint="";
+function paintFreeAt(e,erase=false){
+ const [x,y]=freePoint(e);
+ if(x<0||x>=W||y<0||y>=H)return;
+ if(!free[y])return;
+ const value=erase?null:selected;
+ if(free[y][x]!==value){free[y][x]=value;drawFree();}
+ freeLastPaint=x+","+y;
+}
+$("freeBoard").addEventListener("pointerdown",e=>{
+ if(e.pointerType==="mouse"&&e.button!==0)return;
+ e.preventDefault();
+ freePointerMoved=false;freeLongPressed=false;freeLastPaint="";
+ pressCell=freePoint(e);
+ try{$("freeBoard").setPointerCapture(e.pointerId)}catch(_){}
+ freeHoldTimer=setTimeout(()=>{
+  if(pressCell){freeLongPressed=true;paintFreeAt(e,true);pressCell=null;}
+ },650);
+});
+$("freeBoard").addEventListener("pointermove",e=>{
+ if(!pressCell)return;
+ if(Math.hypot(e.movementX||0,e.movementY||0)>2)freePointerMoved=true;
+ if(freePointerMoved&&!freeLongPressed){
+  clearTimeout(freeHoldTimer);
+  const [x,y]=freePoint(e),key=x+","+y;
+  if(key!==freeLastPaint)paintFreeAt(e,false);
+ }
+});
+$("freeBoard").addEventListener("pointerup",e=>{
+ e.preventDefault();clearTimeout(freeHoldTimer);
+ if(pressCell&&!freeLongPressed){
+  const [x,y]=freePoint(e);
+  if(x>=0&&x<W&&y>=0&&y<H&&free[y]){
+   if(freePointerMoved){if(freeLastPaint!==x+","+y)paintFreeAt(e,false);}
+   else paintFreeAt(e,false);
+  }
+ }
+ pressCell=null;freePointerMoved=false;freeLongPressed=false;
+});
+["pointercancel","lostpointercapture"].forEach(ev=>$("freeBoard").addEventListener(ev,()=>{
+ clearTimeout(freeHoldTimer);pressCell=null;freePointerMoved=false;freeLongPressed=false;
+}));
 $("freeBoard").addEventListener("contextmenu",e=>e.preventDefault());
 
 // --- Gacha, shared coins, quests and character growth ---
